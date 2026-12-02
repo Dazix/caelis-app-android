@@ -631,7 +631,7 @@ The project maintains comprehensive automated test coverage:
     1. Push to the `internal` branch uploads to **Internal testing** (`internal`).
     2. Push to `main` uploads to **Closed testing** (`alpha`), the track counted for the 12-testers rule.
     3. Publishing a GitHub pre-release builds the tag and uploads it to **Open testing** (`beta`).
-    4. Publishing a full GitHub release (or turning a pre-release into one) promotes the `beta` release to `production` via `scripts/promote_release.py` without recompilation.
+    4. Publishing a full GitHub release (or turning a pre-release into one) promotes the `beta` release to `production` via `scripts/promote_release.py` without recompilation when `beta` was built from the release's commit; otherwise the tag is tested, built and uploaded straight to `production`.
   - `scripts/promote_release.py` manages Google Play Developer API track promotions.
   - `scripts/build_release_bundle.sh` enables secure local signing without plaintext credentials.
   - Gradle Configuration Cache enabled for fast builds.

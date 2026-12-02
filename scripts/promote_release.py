@@ -9,6 +9,7 @@ beta -> production) without recompiling or re-uploading the Android App Bundle.
 import argparse
 import json
 import os
+import re
 import sys
 from typing import Any, Dict, List, Optional
 
@@ -49,7 +50,37 @@ def parse_arguments() -> argparse.Namespace:
         action="store_true",
         help="Simulate the promotion without committing changes to Google Play.",
     )
+    parser.add_argument(
+        "--expect-commit",
+        help=(
+            "Promote only a source release built from this commit (the `[sha]` the deploy puts in every "
+            "release name). Anything else, an empty track included, is reported as `promoted=false` in "
+            "$GITHUB_OUTPUT and exits 0, so the caller can build the commit itself."
+        ),
+    )
     return parser.parse_args()
+
+
+RELEASE_NAME_COMMIT = re.compile(r"\[([0-9a-f]{7,40})\]\s*$")
+
+
+def built_from(release_name: Optional[str], commit: str) -> bool:
+    """
+    Whether a release the deploy named `<label> [<short sha>]` was built from [commit]. A name without
+    that suffix (renamed by hand in the Console, or from before the convention) answers no: promoting
+    a binary nobody can trace to the tag is the mistake this check exists to prevent.
+    """
+    if not release_name:
+        return False
+    match = RELEASE_NAME_COMMIT.search(release_name.strip())
+    return bool(match) and commit.strip().lower().startswith(match.group(1))
+
+
+def write_output(key: str, value: str) -> None:
+    path = os.environ.get("GITHUB_OUTPUT")
+    if path:
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write(f"{key}={value}\n")
 
 
 def get_credentials(key_input: Optional[str]) -> Any:
@@ -100,7 +131,9 @@ def promote_release(
     credentials: Any,
     release_name: Optional[str] = None,
     dry_run: bool = False,
-) -> None:
+    expect_commit: Optional[str] = None,
+) -> bool:
+    """True once the source release is on the target track; False only when [expect_commit] refused it."""
     try:
         from googleapiclient.discovery import build
         from googleapiclient.errors import HttpError
@@ -130,6 +163,17 @@ def promote_release(
         ).execute()
 
         releases: List[Dict[str, Any]] = track_data.get("releases", [])
+        if expect_commit:
+            candidate = next((r for r in releases if r.get("versionCodes")), None)
+            name = candidate.get("name") if candidate else None
+            if not built_from(name, expect_commit):
+                print(
+                    f"Not promoting: the active '{from_track}' release ({name!r}) was not built from "
+                    f"{expect_commit[:7]}."
+                )
+                edits.delete(packageName=package_name, editId=edit_id).execute()
+                return False
+
         if not releases:
             print(
                 f"Error: No releases found in source track '{from_track}'.",
@@ -202,6 +246,7 @@ def promote_release(
             print(
                 f"SUCCESS: Release {version_codes} ('{final_release_name}') successfully promoted from '{from_track}' to '{to_track}'! (Commit ID: {commit_result.get('id', edit_id)})"
             )
+        return True
 
     except HttpError as err:
         print(f"Google Play API HTTP Error: {err}", file=sys.stderr)
@@ -222,14 +267,17 @@ def promote_release(
 def main() -> None:
     args = parse_arguments()
     credentials = get_credentials(args.key_json)
-    promote_release(
+    promoted = promote_release(
         package_name=args.package_name,
         from_track=args.from_track,
         to_track=args.to_track,
         credentials=credentials,
         release_name=args.release_name,
         dry_run=args.dry_run,
+        expect_commit=args.expect_commit,
     )
+    # A dry run promotes nothing, and a caller must not take it for a promotion and skip its own build.
+    write_output("promoted", "true" if promoted and not args.dry_run else "false")
 
 
 if __name__ == "__main__":
