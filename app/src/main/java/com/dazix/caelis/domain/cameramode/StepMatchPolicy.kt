@@ -19,8 +19,9 @@ sealed interface StepTarget {
 }
 
 /**
- * Finds a recorded step on the live screen. "Unknown means do not tap" (AGENTS.md) applies to every
- * answer that is not [StepTarget.Element] or [StepTarget.Position]: the replay stops there.
+ * Finds a recorded step on the live screen. "Unknown means do not tap"
+ * (docs/invariants/intervalometer-and-overlay.md) applies to every answer that is not
+ * [StepTarget.Element] or [StepTarget.Position]: the replay stops there.
  *
  * Order, strongest first, visible elements only:
  *  1. view id and label both equal;
