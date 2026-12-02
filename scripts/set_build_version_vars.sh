@@ -82,6 +82,10 @@ case "$TRACK" in
             echo "Error: --tag is required for production track" >&2
             exit 1
         fi
+        # Used only when production builds the tag itself (beta was not built from it); a promotion
+        # keeps beta's binary and with it beta's version name, which is derived the same way.
+        SEMVER=$(echo "$TAG" | sed -E 's/^v//; s/-.*//')
+        emit_var "version_name" "${SEMVER} [${SHORT_SHA}]"
         emit_var "release_name" "${TAG} [${SHORT_SHA}]"
         ;;
     *)

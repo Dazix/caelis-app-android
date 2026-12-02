@@ -4,7 +4,8 @@ name: Deploy to Google Play
 #   push to `internal`  -> internal testing (`internal`)
 #   push to `main`      -> closed testing (`alpha`, the track the 12-testers-for-14-days rule counts)
 #   GitHub pre-release  -> open testing (`beta`)
-#   GitHub release      -> production, promoted from `beta` without a rebuild
+#   GitHub release      -> production: `beta` promoted without a rebuild when it was built from the
+#                          release's commit, otherwise the tag tested, built and uploaded here
 on:
   push:
     branches: [main, internal]
@@ -208,14 +209,22 @@ jobs:
           whatsNewDirectory: ${{ steps.notes.outputs.dir }}
           status: completed
 
-  promote_beta_to_production:
-    name: Promote Beta to Production (Zero Compilation)
+  # A release needs no pre-release before it. When beta holds a build of the release's own commit (the
+  # usual path: a pre-release, reviewed and tried in open testing, then turned into a release), that
+  # binary is promoted without a rebuild. Otherwise the tag is tested, built and uploaded to production
+  # here. Comparing commits rather than trusting "whatever beta has" also stops a release from shipping
+  # a newer or older pre-release's binary under its tag.
+  release_to_production:
+    name: Release to Production
     if: github.event_name == 'release' && github.event.release.prerelease == false
     runs-on: ubuntu-latest
     environment: production
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          # A build here computes its notes against the release before this one, so its history is needed.
+          fetch-depth: 0
 
       - name: Set up Python 3
         uses: actions/setup-python@v7
@@ -234,15 +243,87 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
         run: ./scripts/set_build_version_vars.sh --track production --sha "$SHA" --tag "$TAG"
 
-      # The release notes are beta's, computed from release-notes/ when the pre-release was built and
-      # promoted with it; the GitHub release body is not sent (it was one text for every language).
-      - name: Promote Release (beta -> production)
+      # The notes are beta's, computed from release-notes/ when the pre-release was built and promoted
+      # with it; the GitHub release body is not sent (it was one text for every language). A beta release
+      # from another commit, an empty beta or a name without its `[sha]` is not promoted (`promoted=false`)
+      # and the steps below build the tag instead; an API failure fails the job and builds nothing.
+      - name: Promote beta if it was built from this commit
+        id: promote
         env:
           PLAY_STORE_JSON_KEY: ${{ secrets.PLAY_STORE_JSON_KEY }}
           RELEASE_NAME: ${{ steps.vars.outputs.release_name }}
+          SHA: ${{ github.sha }}
         run: |
           python scripts/promote_release.py \
             --package-name com.dazix.caelis \
             --from-track beta \
             --to-track production \
-            --release-name "$RELEASE_NAME"
+            --release-name "$RELEASE_NAME" \
+            --expect-commit "$SHA"
+
+      - name: Check repository portability
+        if: steps.promote.outputs.promoted != 'true'
+        run: ./scripts/check_portability.sh
+
+      # `releases/latest` already names this release while its workflow runs, so the base is the release
+      # before it. Before the build, so notes Play would refuse fail in seconds.
+      - name: Compute release notes
+        id: notes
+        if: steps.promote.outputs.promoted != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+          OUT_DIR: ${{ runner.temp }}/whatsnew
+        run: |
+          python3 scripts/release_notes.py build --base-previous-release "$REPOSITORY" --current-tag "$TAG" --out "$OUT_DIR"
+          if [ -n "$(ls -A "$OUT_DIR")" ]; then echo "dir=$OUT_DIR" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Set up Android build environment
+        if: steps.promote.outputs.promoted != 'true'
+        uses: ./.github/actions/setup-android-env
+
+      # The same gate a pre-release passes in `validate`: nothing reaches production untested because it
+      # skipped open testing.
+      - name: Assemble, unit-test and lint
+        if: steps.promote.outputs.promoted != 'true'
+        run: >-
+          ./gradlew --no-daemon
+          :app:assembleDebug
+          :app:testDebugUnitTest
+          :app:assembleDebugAndroidTest
+          :app:lintDebug
+
+      - name: Check the unit-test result XML
+        if: steps.promote.outputs.promoted != 'true'
+        run: python3 scripts/check_test_results.py app/build/test-results/testDebugUnitTest
+
+      - name: Decode Keystore
+        if: steps.promote.outputs.promoted != 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: ./scripts/decode_keystore.sh "$RUNNER_TEMP/keystore.jks"
+
+      - name: Build Production Bundle
+        if: steps.promote.outputs.promoted != 'true'
+        env:
+          ANDROID_VERSION_CODE: ${{ github.run_number }}
+          ANDROID_VERSION_NAME: ${{ steps.vars.outputs.version_name }}
+          SIGNING_KEY_STORE_PATH: ${{ runner.temp }}/keystore.jks
+          SIGNING_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew --no-daemon :app:bundleRelease
+
+      - name: Upload to Google Play (Production Track)
+        if: steps.promote.outputs.promoted != 'true'
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_JSON_KEY }}
+          packageName: com.dazix.caelis
+          releaseFiles: app/build/outputs/bundle/release/app-release.aab
+          mappingFile: app/build/outputs/mapping/release/mapping.txt
+          track: production
+          releaseName: ${{ steps.vars.outputs.release_name }}
+          whatsNewDirectory: ${{ steps.notes.outputs.dir }}
+          status: completed

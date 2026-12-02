@@ -489,7 +489,9 @@ Each of these was found by review or on the device and is now covered by a test.
 - **Release notes are computed from git, never committed by the pipeline.** `scripts/release_notes.py`
   sends the lines of `release-notes/<locale>.txt` added since the latest GitHub release (the API's
   `releases/latest`, which skips pre-releases); production promotes beta's notes and the release body is
-  not sent. A job that commits would need `contents: write` next to the Play key, letting a compromised
+  not sent. A release whose commit beta was not built from is built for production itself, with notes
+  against the release before it (`--base-previous-release`: during its own run `latest` already names
+  it). A job that commits would need `contents: write` next to the Play key, letting a compromised
   build dependency push to `main` or move a tag, and its commit would land after the tag it describes.
   The `release notes` check is not a required status check (the owner merges past the ruleset, below),
   so a red check does not block a merge; the deploy stops before the upload instead. Only a 404 means

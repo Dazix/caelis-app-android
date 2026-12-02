@@ -163,6 +163,27 @@ class LatestReleaseTest(unittest.TestCase):
             rn.latest_release_tag("o/r", self.runner(1, stderr="gh: Bad credentials (HTTP 401)"))
 
 
+class PreviousReleaseTest(unittest.TestCase):
+    runner = staticmethod(LatestReleaseTest.runner)
+
+    def test_the_release_being_built_is_skipped(self) -> None:
+        self.assertEqual("v1.0.0", rn.previous_release_tag("o/r", "v1.1.0", self.runner(0, "v1.1.0\nv1.0.0\n")))
+
+    def test_the_newest_other_release_when_the_current_one_is_not_listed_yet(self) -> None:
+        self.assertEqual("v1.0.0", rn.previous_release_tag("o/r", "v1.1.0", self.runner(0, "v1.0.0\nv0.9.0\n")))
+
+    def test_no_other_release(self) -> None:
+        self.assertIsNone(rn.previous_release_tag("o/r", "v1.0.0", self.runner(0, "v1.0.0\n")))
+        self.assertIsNone(rn.previous_release_tag("o/r", "v1.0.0", self.runner(0, "")))
+
+    def test_a_failure_is_not_taken_for_no_release(self) -> None:
+        with self.assertRaisesRegex(rn.NotesError, "HTTP 401"):
+            rn.previous_release_tag("o/r", "v1.0.0", self.runner(1, stderr="gh: Bad credentials (HTTP 401)"))
+
+    def test_the_option_needs_the_current_tag(self) -> None:
+        self.assertEqual(1, rn.main(["check", "--base-previous-release", "o/r"]))
+
+
 class RepositoryNotesTest(unittest.TestCase):
     """The repository's own notes, as they stand: what the next build would send."""
 

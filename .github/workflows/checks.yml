@@ -30,9 +30,9 @@ jobs:
       # The notes this pull request would put on Play once merged to main: every line added since the
       # last release, in every listing language, within Play's 500 characters. Caught here, not in the
       # deploy.
-      - name: Test the release notes script
+      - name: Test the release scripts
         if: success() || failure()
-        run: python3 -m unittest discover -s scripts -p 'test_release_notes.py'
+        run: python3 -m unittest discover -s scripts -p 'test_*release*.py'
 
       - name: Check the notes against the last release
         if: success() || failure()
