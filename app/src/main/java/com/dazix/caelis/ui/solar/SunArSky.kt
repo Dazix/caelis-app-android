@@ -528,8 +528,8 @@ internal class SunArMarks {
         fontScale: Float,
     ) {
         val sp = density * fontScale
-        grid.horizonTextPaint.textSize = 5.3f * sp
-        grid.gridTextPaint.textSize = 4.5f * sp
+        grid.horizonTextPaint.textSize = 10.5f * density
+        grid.gridTextPaint.textSize = 9.0f * density
         if (scene === builtScene && solar === builtSolar && lunar === builtLunar && badges === builtBadges &&
             density == builtDensity && fontScale == builtFontScale && grid.contentKey == builtGridKey &&
             peaks.revision == builtPeaksRevision
