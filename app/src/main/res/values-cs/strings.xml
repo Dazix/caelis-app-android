@@ -111,6 +111,11 @@
     <string name="studio_session_pick">Vyberte sérii</string>
     <string name="studio_session_change">změnit sérii</string>
     <string name="studio_session_selected">Vybráno</string>
+    <string name="studio_session_delete_named">Odstranit sérii %1$s</string>
+    <string name="studio_session_delete_title">Odstranit sérii?</string>
+    <string name="studio_session_delete_body">Odebere sérii ze seznamu ve Studiu. Fotky a videa zůstanou v telefonu.</string>
+    <string name="studio_session_delete">Odstranit</string>
+    <string name="studio_session_delete_cancel">Zrušit</string>
     <string name="studio_job_preparing">Načítám fotky…</string>
     <string name="studio_job_done_video">Uloženo do Filmy/Caelis</string>
     <plurals name="studio_session_videos">

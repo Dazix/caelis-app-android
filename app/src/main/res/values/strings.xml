@@ -104,6 +104,11 @@
     <string name="studio_session_pick">Choose a session</string>
     <string name="studio_session_change">change session</string>
     <string name="studio_session_selected">Selected</string>
+    <string name="studio_session_delete_named">Remove session %1$s</string>
+    <string name="studio_session_delete_title">Remove session?</string>
+    <string name="studio_session_delete_body">Removes this session from the Studio list. Its photos and videos stay on your phone.</string>
+    <string name="studio_session_delete">Remove</string>
+    <string name="studio_session_delete_cancel">Cancel</string>
     <string name="studio_job_preparing">Reading photos…</string>
     <string name="studio_job_done_video">Saved to Movies/Caelis</string>
     <plurals name="studio_session_videos">

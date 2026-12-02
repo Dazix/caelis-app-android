@@ -65,4 +65,16 @@ class SessionHistoryTest {
         assertEquals(listOf(good), SessionHistoryCodec.decode(text))
         assertTrue(SessionHistoryCodec.decode(null).isEmpty())
     }
+
+    @Test
+    fun removeDropsOnlyTheMatchingSessionAndKeepsOrder() {
+        val list = listOf(record(3000), record(2000), record(1000))
+        assertEquals(listOf(record(3000), record(1000)), SessionHistory.remove(list, 2000))
+    }
+
+    @Test
+    fun removeOfUnknownStartLeavesListUnchanged() {
+        val list = listOf(record(3000), record(1000))
+        assertEquals(list, SessionHistory.remove(list, 9999))
+    }
 }

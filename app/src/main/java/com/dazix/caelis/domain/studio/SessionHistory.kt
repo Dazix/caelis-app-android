@@ -38,6 +38,10 @@ object SessionHistory {
         (listOf(record) + list.filter { it.startWallMs != record.startWallMs })
             .sortedByDescending { it.startWallMs }
             .take(MAX)
+
+    /** Drops the session identified by [startWallMs], keeping the remaining order intact. */
+    fun remove(list: List<SessionRecord>, startWallMs: Long): List<SessionRecord> =
+        list.filter { it.startWallMs != startWallMs }
 }
 
 /** One line per record, `|`-separated, with `\` escapes; a damaged line is dropped, never fatal. */

@@ -18,11 +18,18 @@ class SessionHistoryStore(context: Context) {
 
     fun all(): List<SessionRecord> = SessionHistoryCodec.decode(prefs.getString(KEY, null))
 
-    fun add(record: SessionRecord) {
-        prefs.edit(commit = true) { putString(KEY, SessionHistoryCodec.encode(SessionHistory.add(all(), record))) }
+    fun add(record: SessionRecord) = update { SessionHistory.add(it, record) }
+
+    fun remove(startWallMs: Long) = update { SessionHistory.remove(it, startWallMs) }
+
+    // Read, change and write under one lock: the engine adds on stop while Studio may be removing,
+    // and two unguarded read-modify-writes would lose one of them (a new session gone, a removed one back).
+    private fun update(change: (List<SessionRecord>) -> List<SessionRecord>) = synchronized(LOCK) {
+        prefs.edit(commit = true) { putString(KEY, SessionHistoryCodec.encode(change(all()))) }
     }
 
     private companion object {
         const val KEY = "records"
+        val LOCK = Any()
     }
 }

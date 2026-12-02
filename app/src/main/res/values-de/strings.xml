@@ -103,6 +103,11 @@
     <string name="studio_session_pick">Serie wählen</string>
     <string name="studio_session_change">Serie ändern</string>
     <string name="studio_session_selected">Ausgewählt</string>
+    <string name="studio_session_delete_named">Serie %1$s entfernen</string>
+    <string name="studio_session_delete_title">Serie entfernen?</string>
+    <string name="studio_session_delete_body">Entfernt diese Serie aus der Liste im Studio. Fotos und Videos bleiben auf dem Gerät.</string>
+    <string name="studio_session_delete">Entfernen</string>
+    <string name="studio_session_delete_cancel">Abbrechen</string>
     <string name="studio_job_preparing">Fotos werden gelesen…</string>
     <string name="studio_job_done_video">In Filme/Caelis gespeichert</string>
     <plurals name="studio_session_videos">

@@ -111,6 +111,11 @@
     <string name="studio_session_pick">Wybierz serię</string>
     <string name="studio_session_change">zmień serię</string>
     <string name="studio_session_selected">Wybrano</string>
+    <string name="studio_session_delete_named">Usuń serię %1$s</string>
+    <string name="studio_session_delete_title">Usunąć serię?</string>
+    <string name="studio_session_delete_body">Usuwa serię z listy w Studio. Zdjęcia i filmy pozostają na telefonie.</string>
+    <string name="studio_session_delete">Usuń</string>
+    <string name="studio_session_delete_cancel">Anuluj</string>
     <string name="studio_job_preparing">Wczytuję zdjęcia…</string>
     <string name="studio_job_done_video">Zapisano w Filmy/Caelis</string>
     <plurals name="studio_session_videos">

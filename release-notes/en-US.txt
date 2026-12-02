@@ -5,3 +5,4 @@
 Night and Astro: next shot one interval after the photo is done; mode set at start
 Pixel Camera: night mode no longer opens its settings
 Your own camera modes: record the taps and swipes in any camera app
+Studio: remove a session from the list; sessions without photos go last

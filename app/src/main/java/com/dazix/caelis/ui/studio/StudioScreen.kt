@@ -55,6 +55,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
@@ -137,7 +138,7 @@ fun StudioScreen(
             selected = selected,
             job = state.job?.takeIf { it.sessionStart == selectedStart },
             fps = options.fps,
-            canPick = state.sessions.size > 1 && !running,
+            canPick = state.sessions.isNotEmpty() && !running,
             onPick = { picking = true },
             onStart = { action -> selected?.let { viewModel.start(it.record, action) } },
             onCancel = viewModel::cancel,
@@ -147,13 +148,13 @@ fun StudioScreen(
         OptionsCard(
             options = options,
             enabled = !running,
-            // The framing preview pages through the chosen session's photos (the newest session until one is picked).
+            // The framing preview pages through the chosen session's photos (until one is picked, the first listed: the newest that is not known to be empty).
             previewUris = (selected ?: state.sessions.firstOrNull())?.photoUris.orEmpty(),
             onChange = viewModel::updateOptions,
         )
     }
 
-    if (picking) {
+    if (picking && state.sessions.isNotEmpty()) {
         SessionSheet(
             sessions = state.sessions,
             selectedStart = selectedStart,
@@ -161,6 +162,11 @@ fun StudioScreen(
             onPick = { start ->
                 picked = start
                 picking = false
+            },
+            onDelete = { start ->
+                if (picked == start) picked = null
+                if (state.sessions.size <= 1) picking = false
+                viewModel.removeSession(start)
             },
             onDismiss = { picking = false },
         )
@@ -403,7 +409,10 @@ private fun SessionPicker(selected: StudioSession?, fps: Int, canPick: Boolean, 
     }
 }
 
-/** Every finished session, newest first; the chosen one carries a check, not only a colour. */
+/**
+ * Every finished session, newest first with empty sessions (no photos and no videos) at the end;
+ * the chosen one carries a check, not only a colour, and each row can be removed from the list.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SessionSheet(
@@ -411,12 +420,14 @@ private fun SessionSheet(
     selectedStart: Long?,
     fps: Int,
     onPick: (Long) -> Unit,
+    onDelete: (Long) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
+    var deleteCandidate by remember { mutableStateOf<StudioSession?>(null) }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             modifier = Modifier
@@ -431,6 +442,7 @@ private fun SessionSheet(
             )
             sessions.forEach { session ->
                 val start = session.record.startWallMs
+                val period = sessionPeriod(session)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -451,7 +463,7 @@ private fun SessionSheet(
                         )
                     }
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(text = sessionPeriod(session), style = MaterialTheme.typography.bodyLarge)
+                        Text(text = period, style = MaterialTheme.typography.bodyLarge)
                         Text(
                             text = sessionDetail(session, fps),
                             style = MaterialTheme.typography.bodySmall,
@@ -467,9 +479,41 @@ private fun SessionSheet(
                                 .size(24.dp),
                         )
                     }
+                    IconButton(onClick = { deleteCandidate = session }) {
+                        Icon(
+                            imageVector = AppIcons.Delete,
+                            contentDescription = stringResource(R.string.studio_session_delete_named, period),
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+                    }
                 }
             }
         }
+    }
+    deleteCandidate?.let { session ->
+        AlertDialog(
+            onDismissRequest = { deleteCandidate = null },
+            title = { Text(stringResource(R.string.studio_session_delete_title)) },
+            text = { Text(stringResource(R.string.studio_session_delete_body)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onDelete(session.record.startWallMs)
+                        deleteCandidate = null
+                    },
+                ) {
+                    Text(
+                        text = stringResource(R.string.studio_session_delete),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteCandidate = null }) {
+                    Text(stringResource(R.string.studio_session_delete_cancel))
+                }
+            },
+        )
     }
 }
 
