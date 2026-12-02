@@ -3,3 +3,4 @@ Nočný režim a astro: ďalšia snímka až interval po dokončení; režim hne
 Pixel Camera: nočný režim už neotvára nastavenia
 Vlastné režimy fotoaparátu: nahrajte ťuknutia a ťahania v akejkoľvek aplikácii
 Štúdio: sériu možno odobrať zo zoznamu; série bez fotiek sú na konci
+Slnko AR: väčšie popisky svetových strán a výškových stupňov
