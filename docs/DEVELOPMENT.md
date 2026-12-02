@@ -496,6 +496,9 @@ retrying while the camera is still writing them.
   `res/raw-xx/sky_names.tsv` and the language's plural forms in `TranslationParityTest`, which then
   names anything still missing. The store listing, `metadata/android/xx-XX/` with the images rendered
   from `design/play-store/*.html?lang=xx`, goes live on merge rather than with a release, so it follows
-  in a PR of its own once a release speaks the language.
+  in a PR of its own once a release speaks the language: the strings PR adds the language to the test's
+  `listingPending`, the listing PR removes it. The system's per-app language picker (Android 13+) needs
+  nothing more: AGP generates the locale config from the `values-<language>` directories
+  (`generateLocaleConfig`, with `res/resources.properties` saying `values/` is `en-US`).
 
-`CLAUDE.md` is the same material in the form a coding agent needs it.
+`AGENTS.md` (read by every coding agent; `CLAUDE.md` only imports it) is the same material in the form a coding agent needs it.
