@@ -449,6 +449,16 @@
     <string name="sun_ar_solar_noon">Pravé poludnie</string>
     <string name="sun_ar_day_length">Dĺžka dňa</string>
     <string name="sun_ar_golden_hour">Zlatá hodinka</string>
+    <string name="sun_ar_blue_hour">Modrá hodinka</string>
+    <string name="sun_ar_morning">ráno</string>
+    <string name="sun_ar_evening">večer</string>
+    <string name="sun_ar_light_hours_on_arc">Zlatá a modrá hodinka</string>
+    <string name="sun_ar_light_hours_on_arc_desc">Vyfarbiť ich na dráhe slnka</string>
+    <string name="sun_ar_light_hours_info">O zlatej a modrej hodinke</string>
+    <string name="sun_ar_golden_hour_info">Slnko je medzi 6° nad a 4° pod obzorom. Mäkké teplé svetlo a dlhé tiene: najlepší čas na krajinu aj portrét.</string>
+    <string name="sun_ar_blue_hour_info">Slnko je 4° až 6° pod obzorom. Obloha je sýto modrá a vyrovná sa svetlám mesta: čas na nočné mesto a dlhé expozície.</string>
+    <string name="sun_ar_light_hours_info_terrain">Časy platia pre rovný obzor. Kopce zlatú hodinku skrátia; na dráhe je úsek za terénom užší.</string>
+    <string name="sun_ar_light_hours_info_close">Zavrieť</string>
 
     <!-- Terrain horizon -->
     <string name="horizon_section_title">Horizont terénu</string>

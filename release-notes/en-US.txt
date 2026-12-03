@@ -7,3 +7,4 @@ Pixel Camera: night mode no longer opens its settings
 Your own camera modes: record the taps and swipes in any camera app
 Studio: remove a session from the list; sessions without photos go last
 Sun AR: larger cardinal direction and altitude labels
+Sun AR: golden and blue hour on the sun’s path; tap one for its times

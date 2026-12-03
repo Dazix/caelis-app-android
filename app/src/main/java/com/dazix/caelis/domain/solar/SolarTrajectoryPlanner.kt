@@ -60,6 +60,8 @@ data class SolarTrajectory(
     val sunsetMarker: SolarMarkerPoint?,
     val solarNoonMarker: SolarMarkerPoint,
     val dayTimes: SolarDayTimes,
+    val goldenHour: LightHourTimes = LightHourTimes(),
+    val blueHour: LightHourTimes = LightHourTimes(),
 )
 
 object SolarTrajectoryPlanner {
@@ -166,6 +168,44 @@ object SolarTrajectoryPlanner {
             sunsetMarker = sunsetMarker,
             solarNoonMarker = solarNoonMarker,
             dayTimes = dayTimes,
+            goldenHour = lightHourTimes(
+                dayTimes.goldenHourMorningStartUtc, dayTimes.goldenHourMorningEndUtc,
+                dayTimes.goldenHourEveningStartUtc, dayTimes.goldenHourEveningEndUtc, zoneId,
+            ),
+            blueHour = lightHourTimes(
+                dayTimes.blueHourMorningStartUtc, dayTimes.blueHourMorningEndUtc,
+                dayTimes.blueHourEveningStartUtc, dayTimes.blueHourEveningEndUtc, zoneId,
+            ),
         )
     }
+
+    /**
+     * The morning and evening windows of one band as "HH:mm–HH:mm" in [zoneId]. When the sun enters
+     * the band in the morning and leaves it in the evening without ever crossing its other edge (a
+     * winter day far north, where the sun never climbs over 6°), the band lasts the whole day: one
+     * window from the morning entry to the evening exit, shown as the morning one. A window missing
+     * either end is null.
+     */
+    internal fun lightHourTimes(
+        morningStart: Instant?,
+        morningEnd: Instant?,
+        eveningStart: Instant?,
+        eveningEnd: Instant?,
+        zoneId: ZoneId,
+    ): LightHourTimes {
+        fun window(start: Instant?, end: Instant?): String? {
+            if (start == null || end == null) return null
+            return "${start.atZone(zoneId).toLocalTime().format(TIME_FORMATTER)}–${end.atZone(zoneId).toLocalTime().format(TIME_FORMATTER)}"
+        }
+        if (morningEnd == null && eveningStart == null) {
+            return LightHourTimes(morning = window(morningStart, eveningEnd), evening = null)
+        }
+        return LightHourTimes(morning = window(morningStart, morningEnd), evening = window(eveningStart, eveningEnd))
+    }
 }
+
+/** A light band's windows of the day, formatted in the observer's zone; null where there is none. */
+data class LightHourTimes(
+    val morning: String? = null,
+    val evening: String? = null,
+)

@@ -426,6 +426,16 @@
     <string name="sun_ar_solar_noon">Solar noon</string>
     <string name="sun_ar_day_length">Day length</string>
     <string name="sun_ar_golden_hour">Golden hour</string>
+    <string name="sun_ar_blue_hour">Blue hour</string>
+    <string name="sun_ar_morning">Morning</string>
+    <string name="sun_ar_evening">Evening</string>
+    <string name="sun_ar_light_hours_on_arc">Golden and blue hour</string>
+    <string name="sun_ar_light_hours_on_arc_desc">Colour them on the sun’s path</string>
+    <string name="sun_ar_light_hours_info">About the golden and blue hour</string>
+    <string name="sun_ar_golden_hour_info">The sun is between 6° above and 4° below the horizon. Soft, warm light and long shadows: the best time for landscapes and portraits.</string>
+    <string name="sun_ar_blue_hour_info">The sun is 4° to 6° below the horizon. The sky turns deep blue and matches city lights: the time for cityscapes and long exposures.</string>
+    <string name="sun_ar_light_hours_info_terrain">Times are for a flat horizon. Hills cut the golden hour short; on the path, the part behind the terrain is narrower.</string>
+    <string name="sun_ar_light_hours_info_close">Close</string>
 
     <!-- Terrain horizon -->
     <string name="horizon_section_title">Terrain horizon</string>

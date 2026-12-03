@@ -151,6 +151,8 @@ data class SunArUiState(
         illuminationFraction = 0.5,
     ),
     val keepScreenOn: Boolean = false,
+    /** Golden and blue hour coloured on the sun's arc. */
+    val lightHours: Boolean = true,
     val isCalibrated: Boolean = false,
     /** A pan holds the sensors; only under a virtual place, see [Observer.dragPans]. */
     val isPanned: Boolean = false,
@@ -306,6 +308,13 @@ class SunArViewModel(application: Application) : AndroidViewModel(application) {
         false,
     )
 
+    /** Whether the golden and blue hour are coloured on the sun's arc (default on). */
+    val lightHours: StateFlow<Boolean> = settingsStore.sunArLightHours.stateIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        true,
+    )
+
     val isSensorTrackingPaused: StateFlow<Boolean> = orientationTracker.isSensorTrackingPaused.asStateFlow()
 
     val panAzimuthOffset = MutableStateFlow(0f)
@@ -413,6 +422,7 @@ class SunArViewModel(application: Application) : AndroidViewModel(application) {
         places,
         placeSyncEnabled,
         isSensorTrackingPaused,
+        lightHours,
     ) { args: Array<Any?> ->
         val date = args[0] as LocalDate
         val interval = args[1] as BubbleInterval
@@ -438,6 +448,7 @@ class SunArViewModel(application: Application) : AndroidViewModel(application) {
         val placeList = args[20] as List<SavedPlace>
         val sync = args[21] as Boolean
         val panned = args[22] as Boolean
+        val bands = args[23] as Boolean
 
         SunArUiState(
             selectedDate = date,
@@ -450,6 +461,7 @@ class SunArViewModel(application: Application) : AndroidViewModel(application) {
             currentSunPosition = sunPos,
             currentMoonPosition = moonPos,
             keepScreenOn = keepOn,
+            lightHours = bands,
             isCalibrated = calib,
             isPanned = panned,
             cameraFov = fov,
@@ -1138,6 +1150,13 @@ class SunArViewModel(application: Application) : AndroidViewModel(application) {
     fun setKeepScreenOn(enabled: Boolean) {
         viewModelScope.launch {
             settingsStore.saveSunArKeepScreenOn(enabled)
+        }
+    }
+
+    fun toggleLightHours() {
+        val enabled = !lightHours.value
+        viewModelScope.launch {
+            settingsStore.saveSunArLightHours(enabled)
         }
     }
 

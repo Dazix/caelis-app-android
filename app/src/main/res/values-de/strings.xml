@@ -425,6 +425,16 @@
     <string name="sun_ar_solar_noon">Sonnenhöchststand</string>
     <string name="sun_ar_day_length">Tageslänge</string>
     <string name="sun_ar_golden_hour">Goldene Stunde</string>
+    <string name="sun_ar_blue_hour">Blaue Stunde</string>
+    <string name="sun_ar_morning">morgens</string>
+    <string name="sun_ar_evening">abends</string>
+    <string name="sun_ar_light_hours_on_arc">Goldene und blaue Stunde</string>
+    <string name="sun_ar_light_hours_on_arc_desc">Auf der Sonnenbahn einfärben</string>
+    <string name="sun_ar_light_hours_info">Über die goldene und blaue Stunde</string>
+    <string name="sun_ar_golden_hour_info">Die Sonne steht zwischen 6° über und 4° unter dem Horizont. Weiches, warmes Licht und lange Schatten: die beste Zeit für Landschaft und Porträt.</string>
+    <string name="sun_ar_blue_hour_info">Die Sonne steht 4° bis 6° unter dem Horizont. Der Himmel wird tiefblau und passt zu den Lichtern der Stadt: Zeit für Stadtansichten und Langzeitbelichtungen.</string>
+    <string name="sun_ar_light_hours_info_terrain">Die Zeiten gelten für einen flachen Horizont. Berge verkürzen die goldene Stunde; auf der Bahn ist der Teil hinter dem Gelände schmaler.</string>
+    <string name="sun_ar_light_hours_info_close">Schließen</string>
 
     <!-- Terrain horizon -->
     <string name="horizon_section_title">Geländehorizont</string>

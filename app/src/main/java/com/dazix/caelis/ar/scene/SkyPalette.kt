@@ -15,6 +15,14 @@ val NormalGrid = Color(0x664DD0E1)
 val NormalNightArc = Color(0x44FFB300)
 
 /**
+ * The stretches of the sun's day arc in the golden and the blue hour (`LightHours`), and the dots
+ * beside their times in the sheet. The golden one is deeper than [NormalGoldSolar] and drawn wider,
+ * so it reads as a band on the arc rather than the arc's own colour.
+ */
+val GoldenHourArc = Color(0xFFFF8F00)
+val BlueHourArc = Color(0xFF2979FF)
+
+/**
  * The real terrain skyline. Deliberately a different hue from [NormalHorizon]: the two lines are
  * drawn together and the whole point is telling the mathematical horizon apart from the ground.
  */

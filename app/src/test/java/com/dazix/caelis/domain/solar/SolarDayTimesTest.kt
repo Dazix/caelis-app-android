@@ -139,6 +139,49 @@ class SolarDayTimesTest {
     }
 
     @Test
+    fun `blue hour lies right below the golden hour in Prague`() {
+        val date = LocalDate.of(2026, 3, 20)
+        val times = SolarDayTimesCalculator.calculate(date, prague, pragueZone)
+
+        val blueMorningStart = times.blueHourMorningStartUtc ?: error("Morning blue hour start was null")
+        val blueMorningEnd = times.blueHourMorningEndUtc ?: error("Morning blue hour end was null")
+        val blueEveningStart = times.blueHourEveningStartUtc ?: error("Evening blue hour start was null")
+        val blueEveningEnd = times.blueHourEveningEndUtc ?: error("Evening blue hour end was null")
+
+        // The two bands share their -4° edge: no gap and no overlap between them.
+        assertEquals(times.goldenHourMorningStartUtc, blueMorningEnd)
+        assertEquals(times.goldenHourEveningEndUtc, blueEveningStart)
+        assertTrue(blueMorningStart < blueMorningEnd)
+        assertTrue(blueEveningStart < blueEveningEnd)
+
+        // At the equinox at 50° N the sun sinks 2° in roughly 10-15 minutes.
+        val morningMinutes = (blueMorningEnd.epochSecond - blueMorningStart.epochSecond) / 60.0
+        val eveningMinutes = (blueEveningEnd.epochSecond - blueEveningStart.epochSecond) / 60.0
+        assertTrue("Morning blue hour ~12 min, got $morningMinutes", morningMinutes in 9.0..16.0)
+        assertTrue("Evening blue hour ~12 min, got $eveningMinutes", eveningMinutes in 9.0..16.0)
+
+        // Each crossing is where the sun really stands at the band's edge.
+        val atStart = SolarPositionCalculator.computePosition(blueMorningStart, prague).apparentElevationDegrees
+        val atEnd = SolarPositionCalculator.computePosition(blueEveningEnd, prague).apparentElevationDegrees
+        assertEquals(LightHours.BLUE_BOTTOM_DEGREES, atStart, 0.02)
+        assertEquals(LightHours.BLUE_BOTTOM_DEGREES, atEnd, 0.02)
+    }
+
+    @Test
+    fun `in Tromso's polar night the sun stays in the golden band all day`() {
+        // Noon at 69.6° N on the solstice: about -3°, inside the golden band and never over +6°.
+        val date = LocalDate.of(2026, 12, 21)
+        val times = SolarDayTimesCalculator.calculate(date, tromso, osloZone)
+
+        assertNotNull(times.goldenHourMorningStartUtc)
+        assertNull(times.goldenHourMorningEndUtc)
+        assertNull(times.goldenHourEveningStartUtc)
+        assertNotNull(times.goldenHourEveningEndUtc)
+        assertNotNull(times.blueHourMorningStartUtc)
+        assertNotNull(times.blueHourEveningEndUtc)
+    }
+
+    @Test
     fun `calculates solar events on spring DST changeover day`() {
         // Europe/Prague DST starts on 2026-03-29 (23-hour day)
         val date = LocalDate.of(2026, 3, 29)

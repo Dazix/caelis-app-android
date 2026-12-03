@@ -495,6 +495,16 @@ class SettingsMappingTest {
     }
 
     @Test
+    fun `sun ar light hours default to on and survive a round trip`() {
+        assertTrue(SettingsMapping.readSunArLightHours(emptyPreferences()))
+        val prefs = mutablePreferencesOf()
+        SettingsMapping.writeSunArLightHours(prefs, false)
+        assertEquals(false, SettingsMapping.readSunArLightHours(prefs))
+        SettingsMapping.writeSunArLightHours(prefs, true)
+        assertEquals(true, SettingsMapping.readSunArLightHours(prefs))
+    }
+
+    @Test
     fun `sun ar red vision mode defaults to false and survives round trip`() {
         assertFalse(SettingsMapping.readSunArRedVisionMode(emptyPreferences()))
 
