@@ -449,6 +449,16 @@
     <string name="sun_ar_solar_noon">Południe słoneczne</string>
     <string name="sun_ar_day_length">Długość dnia</string>
     <string name="sun_ar_golden_hour">Złota godzina</string>
+    <string name="sun_ar_blue_hour">Niebieska godzina</string>
+    <string name="sun_ar_morning">rano</string>
+    <string name="sun_ar_evening">wieczór</string>
+    <string name="sun_ar_light_hours_on_arc">Złota i niebieska godzina</string>
+    <string name="sun_ar_light_hours_on_arc_desc">Zaznacz je kolorem na drodze słońca</string>
+    <string name="sun_ar_light_hours_info">O złotej i niebieskiej godzinie</string>
+    <string name="sun_ar_golden_hour_info">Słońce jest między 6° nad a 4° pod horyzontem. Miękkie, ciepłe światło i długie cienie: najlepszy czas na krajobraz i portret.</string>
+    <string name="sun_ar_blue_hour_info">Słońce jest 4° do 6° pod horyzontem. Niebo staje się głęboko niebieskie i równoważy światła miasta: czas na miasto nocą i długie ekspozycje.</string>
+    <string name="sun_ar_light_hours_info_terrain">Godziny dotyczą płaskiego horyzontu. Wzgórza skracają złotą godzinę; na drodze odcinek za terenem jest węższy.</string>
+    <string name="sun_ar_light_hours_info_close">Zamknij</string>
 
     <!-- Terrain horizon -->
     <string name="horizon_section_title">Horyzont terenu</string>

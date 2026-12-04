@@ -64,6 +64,9 @@ class SettingsStore(context: Context) {
 
     val sunArKeepScreenOn: Flow<Boolean> = preferences.map { SettingsMapping.readSunArKeepScreenOn(it) }
 
+    /** Whether Sun AR colours the golden and blue hour on the sun's arc. */
+    val sunArLightHours: Flow<Boolean> = preferences.map { SettingsMapping.readSunArLightHours(it) }
+
     val notificationPermissionPrompted: Flow<Boolean> =
         preferences.map { SettingsMapping.readNotificationPermissionPrompted(it) }
 
@@ -193,6 +196,10 @@ class SettingsStore(context: Context) {
 
     suspend fun saveSunArKeepScreenOn(enabled: Boolean) {
         dataStore.edit { SettingsMapping.writeSunArKeepScreenOn(it, enabled) }
+    }
+
+    suspend fun saveSunArLightHours(enabled: Boolean) {
+        dataStore.edit { SettingsMapping.writeSunArLightHours(it, enabled) }
     }
 
     suspend fun saveSunArRedVisionMode(enabled: Boolean) {
@@ -409,6 +416,7 @@ internal object SettingsMapping {
     private val ADV_DIM_OVERLAY = booleanPreferencesKey("advanced_dim_overlay")
     private val ADV_HANDHELD_WARNING = booleanPreferencesKey("advanced_handheld_warning")
     private val SUN_AR_KEEP_SCREEN_ON = booleanPreferencesKey("sun_ar_keep_screen_on")
+    private val SUN_AR_LIGHT_HOURS = booleanPreferencesKey("sun_ar_light_hours")
     private val SUN_AR_RED_VISION_MODE = booleanPreferencesKey("sun_ar_red_vision_mode")
     /**
      * One compass correction per phone, shared by every AR screen.
@@ -687,6 +695,13 @@ internal object SettingsMapping {
 
     fun writeSunArKeepScreenOn(prefs: MutablePreferences, enabled: Boolean) {
         prefs[SUN_AR_KEEP_SCREEN_ON] = enabled
+    }
+
+    fun readSunArLightHours(prefs: Preferences): Boolean =
+        prefs[SUN_AR_LIGHT_HOURS] ?: true
+
+    fun writeSunArLightHours(prefs: MutablePreferences, enabled: Boolean) {
+        prefs[SUN_AR_LIGHT_HOURS] = enabled
     }
 
     fun readSunArRedVisionMode(prefs: Preferences): Boolean =

@@ -7,7 +7,8 @@
 //
 // Per-vertex data (see LineBatch):
 //   position = this endpoint (model space)           custom0 = (other endpoint xyz, side +-1)
-//   custom1  = (t: 0 at A / 1 at B, widthPx, gapPx, dashPx)
+//   custom1  = (t: 0 at A / 1 at B, widthPx, gapPx, dashPx); a negative dashPx is not a dash but
+//              round caps at open polyline ends: -1 at A, -2 at B, -3 at both (LineBatch)
 //   color    = straight RGBA, already themed for night vision on the CPU
 //   custom2.x = progress of the owning constellation (1 = whole line, full alpha), a small
 //               dynamic buffer; it scales both the drawn length and the alpha, as on the Canvas
@@ -104,6 +105,12 @@ vertex {
             }
         }
         float2 offsetPx = offsetDir * side * extent * miter;
+        // A round cap reaches half a width past its end: the quad is lengthened there, and the
+        // fragment draws the cap around the end point.
+        float caps = info.w < 0.0 ? floor(-info.w + 0.5) : 0.0;
+        bool roundThis = t < 0.5 ? mod(caps, 2.0) > 0.5 : caps > 1.5;
+        float capReach = roundThis && !thisClipped ? extent : 0.0;
+        offsetPx += (t < 0.5 ? -dir : dir) * capReach;
         placeAt(material, cThis + float4(offsetPx / halfRes * cThis.w, 0.0, 0.0));
 
         // A clipped end is off screen: no gap to leave there.
@@ -111,7 +118,7 @@ vertex {
         bool bClipped = t < 0.5 ? otherClipped : thisClipped;
         float gapA = aClipped ? 0.0 : info.z;
         float gapB = bClipped ? 0.0 : info.z;
-        float along = t < 0.5 ? 0.0 : len;
+        float along = t < 0.5 ? -capReach : len + capReach;
         float w = cThis.w;
         material.lineAlong = float4(along, len, gapA, gapB) * w;
         material.lineAcross = float4(side * extent * w, halfWidth * w, info.w * w, w);
@@ -131,23 +138,28 @@ fragment {
         float gapB = along.w;
         float p = variable_lineProgress.x;
 
+        float dash = across.z;
+        float caps = dash < 0.0 ? floor(-dash + 0.5) : 0.0;
+        bool roundA = mod(caps, 2.0) > 0.5;
+        bool roundB = caps > 1.5;
         // A segment too short to leave both gaps is not drawn at all (Canvas: length > 2.1 * gap).
-        bool visible = s >= gapA && s <= len - gapB && len > 1.05 * (gapA + gapB);
+        // A round cap lies outside the segment, before A or after B.
+        bool visible = (roundA || s >= gapA) && (roundB || s <= len - gapB) && len > 1.05 * (gapA + gapB);
         if (visible && p < 0.99) {
             float trimmed = max(len - gapA - gapB, 0.0);
             float halfLen = 0.5 * p * trimmed;
             visible = (s - gapA) <= halfLen || (len - gapB - s) <= halfLen;
         }
-        float dash = across.z;
         if (visible && dash > 0.0) {
             visible = mod(s, 2.0 * dash) <= dash;
         }
         // An end that leaves a gap at a star is rounded: the line is a capsule whose cap centres
-        // sit half a width inside the gap's edge, so it still stops where the gap begins. Ends
-        // without a gap (grid, arcs, glyphs, polyline joints, an end off screen) stay square.
+        // sit half a width inside the gap's edge, so it still stops where the gap begins. A round
+        // cap (the sun arc's golden and blue hours) is centred on the end itself. Ends without
+        // either (grid, arcs, glyphs, polyline joints, an end off screen) stay square.
         float halfWidth = across.y;
-        float capA = gapA > 0.0 ? gapA + halfWidth : -1e9;
-        float capB = gapB > 0.0 ? len - gapB - halfWidth : 1e9;
+        float capA = roundA ? 0.0 : (gapA > 0.0 ? gapA + halfWidth : -1e9);
+        float capB = roundB ? len : (gapB > 0.0 ? len - gapB - halfWidth : 1e9);
         if (capA > capB) {
             float mid = 0.5 * (capA + capB);
             capA = mid;

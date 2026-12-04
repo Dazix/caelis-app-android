@@ -4,3 +4,4 @@ Pixel Camera: noční režim už neotevírá nastavení
 Vlastní režimy fotoaparátu: nahrajte klepnutí a tažení v jakékoli aplikaci
 Studio: sérii lze odebrat ze seznamu; série bez fotek jsou na konci
 Slunce AR: větší popisky světových stran a výškových stupňů
+Slunce AR: zlatá a modrá hodinka na dráze slunce; klepnutím zobrazíte časy
