@@ -988,6 +988,19 @@ class SettingsMappingTest {
     }
 
     @Test
+    fun `forecast consent tells never asked from no, under its own documented key`() {
+        assertNull(SettingsMapping.readForecastConsent(emptyPreferences()))
+        val prefs = mutablePreferencesOf()
+        SettingsMapping.writeForecastConsent(prefs, false)
+        assertEquals(false, SettingsMapping.readForecastConsent(prefs))
+        SettingsMapping.writeForecastConsent(prefs, true)
+        assertEquals(true, SettingsMapping.readForecastConsent(prefs))
+        // The key name is the on-disk contract, and it is not the terrain's: one consent never grants the other.
+        assertEquals(setOf("forecast_network_consent"), prefs.asMap().keys.map { it.name }.toSet())
+        assertNull(SettingsMapping.readHorizon(prefs).networkConsent)
+    }
+
+    @Test
     fun `ARCore consent is stored under its own documented keys`() {
         val prefs = mutablePreferencesOf()
         SettingsMapping.writeArCore(prefs, ArCoreSettings(arCoreConsent = true, geospatialConsent = true))

@@ -54,9 +54,27 @@ class PlaceSelectionPolicyTest {
 
     @Test
     fun `a deleted place falls back to GPS wherever it was chosen`() {
-        val s = PlaceSelection(sync = false, shared = "alps", sunAr = "alps", nightSky = "tatra")
+        val s = PlaceSelection(sync = false, shared = "alps", sunAr = "alps", nightSky = "tatra", forecast = "alps")
         val after = p.onPlaceDeleted(s, "alps")
-        assertEquals(PlaceSelection(sync = false, shared = null, sunAr = null, nightSky = "tatra"), after)
+        assertEquals(PlaceSelection(sync = false, shared = null, sunAr = null, nightSky = "tatra", forecast = null), after)
+    }
+
+    @Test
+    fun `the forecast always chooses on its own, sync or not`() {
+        // The AR screens' shared choice may be GPS, and the forecast never sends the phone's position:
+        // it shows a saved place or nothing, so sync must neither feed it GPS nor take its place away.
+        val s = p.select(PlaceSelection(sunAr = "alps"), PlaceScreen.FORECAST, "tatra")
+        assertEquals("tatra", p.selectedFor(s, PlaceScreen.FORECAST))
+        assertEquals("alps", p.selectedFor(s, SUN_AR))
+        val synced = p.setSync(s, true, SUN_AR)
+        assertEquals("alps", p.selectedFor(synced, NIGHT_SKY))
+        assertEquals("tatra", p.selectedFor(synced, PlaceScreen.FORECAST))
+        val chosenWhileSynced = p.select(synced, PlaceScreen.FORECAST, "krkonose")
+        assertEquals("krkonose", p.selectedFor(chosenWhileSynced, PlaceScreen.FORECAST))
+        assertEquals("alps", p.selectedFor(chosenWhileSynced, SUN_AR))
+        val unsynced = p.setSync(p.select(chosenWhileSynced, NIGHT_SKY, null), false, NIGHT_SKY)
+        assertEquals("krkonose", p.selectedFor(unsynced, PlaceScreen.FORECAST))
+        assertEquals(null, p.selectedFor(unsynced, SUN_AR))
     }
 
     @Test

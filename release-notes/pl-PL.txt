@@ -3,5 +3,5 @@ Tryb nocny i astro: kolejne zdjęcie odstęp po zakończeniu; tryb od razu po st
 Pixel Camera: tryb nocny nie otwiera już ustawień
 Własne tryby aparatu: nagraj stuknięcia i przesunięcia w każdej aplikacji
 Studio: serię można usunąć z listy; serie bez zdjęć są na końcu
-Słońce AR: większe etykiety kierunków świata i stopni wysokości
-Słońce AR: złota i niebieska godzina na drodze słońca; stuknij, by zobaczyć godziny
+Słońce AR: większe etykiety; złota i niebieska godzina na drodze słońca
+Nowa karta Prognoza: wschód, zachód, mgła, nocne niebo i zorza na 7 dni (online tylko za Twoją zgodą)

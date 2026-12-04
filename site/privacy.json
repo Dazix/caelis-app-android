@@ -18,7 +18,7 @@
         "The app has no account, no advertising, no analytics and no tracking.",
         "The developer does not receive any of your personal data from the app.",
         "Your location, camera picture and photos are processed only on your phone.",
-        "The only thing the app downloads is terrain elevation and peak names, and only after you agree.",
+        "The app downloads only terrain elevation and peak names, and, in the Forecast, weather data and a space-weather forecast – each only after you agree.",
         "Google ARCore is optional and off by default."
       ]},
       {"h": "Data processed only on your phone", "p": [
@@ -31,9 +31,10 @@
         "<strong>Settings.</strong> Your intervalometer settings, calibrations and choices (including your consents) are stored on the phone."
       ]},
       {"h": "What is sent over the internet", "p": [
-        "The only network requests the app itself makes are downloads of terrain elevation tiles and peak names. They are made only after you allow terrain downloads in the app, and can be switched off at any time in Settings.",
-        "Each request asks for one map square of 1° × 1° by its name (for example N50E015). This reveals the approximate area (roughly 70 × 110 km) you are in or chose, but not your position, and the app sends no identifiers. The files come from Amazon Web Services (public elevation tiles, s3.amazonaws.com) and from GitHub (peak names, raw.githubusercontent.com). As with any internet connection, these providers see your IP address and the request, under their own privacy policies: [AWS](https://aws.amazon.com/privacy/) and [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).",
-        "All connections use HTTPS. Without your consent to terrain downloads the app makes no network requests at all."
+        "The network requests the app itself makes are of two kinds: downloads of terrain elevation tiles and peak names, and the weather and space-weather requests of the Forecast screen. Each kind is made only after you allow it in the app (terrain downloads and the Forecast have separate consents), and each can be switched off at any time in Settings.",
+        "<strong>Terrain.</strong> Each request asks for one map square of 1° × 1° by its name (for example N50E015). This reveals the approximate area (roughly 70 × 110 km) you are in or chose, but not your position, and the app sends no identifiers. The files come from Amazon Web Services (public elevation tiles, s3.amazonaws.com) and from GitHub (peak names, raw.githubusercontent.com). As with any internet connection, these providers see your IP address and the request, under their own privacy policies: [AWS](https://aws.amazon.com/privacy/) and [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).",
+        "<strong>Forecast.</strong> The Forecast screen asks for your consent the first time you open it. The app then sends Open-Meteo (api.open-meteo.com) the position you are forecasting for (a saved place you chose; your current location is never sent), rounded to 0.1° (roughly 10 km), plus points 30 and 80 km from it toward sunrise and sunset, also rounded, and the list of weather variables it wants. Nothing else is sent: no identifiers, no cookies, no request body. It asks NOAA's Space Weather Prediction Center (services.swpc.noaa.gov) for its public Kp forecast; that request contains nothing about you. As with any internet connection, these providers see your IP address and the request, under their own privacy policies: [Open-Meteo](https://open-meteo.com/en/terms#privacy) and [NOAA](https://www.weather.gov/privacy). Without the INTERNET permission, or after you withdraw consent, the Forecast shows that it is unavailable. The consent is checked before every request, so withdrawing it stops the next one. Forecasts are kept briefly in the app's cache (one hour for weather, 30 minutes for the Kp forecast) under file names that are a hash of the rounded points, not coordinates, and an older forecast is shown with its age when there is no connection.",
+        "All connections use HTTPS. Without your consent the app makes no network requests of its own for these purposes; the one other component that can contact a server is the optional ARCore below."
       ]},
       {"h": "Google ARCore (optional)", "p": [
         "The app can use Google Play Services for AR (ARCore), a separate component made and operated by Google, to track the phone more steadily. It is off by default and starts only if you turn it on in Settings and only while an AR screen is open.",
@@ -41,14 +42,14 @@
       ]},
       {"h": "Google Play and backups", "p": [
         "The app is distributed through Google Play, which processes data about installs and updates under the [Google Privacy Policy](https://policies.google.com/privacy). Through Google Play Console the developer sees only aggregated, anonymous statistics and crash reports that Google provides; these do not identify you.",
-        "If Android backup is turned on, Android may back up the app's settings to your Google account. Saved places, terrain horizons and downloaded terrain are excluded from the cloud backup because they reveal where you have been."
+        "If Android backup is turned on, Android may back up the app's settings to your Google account. Saved places, terrain horizons and downloaded terrain are excluded from the cloud backup because they reveal where you have been. The Forecast cache lives in the app's cache, which Android does not back up."
       ]},
       {"h": "Sharing, sale and retention", "p": [
         "The developer does not sell, rent or share your data, and does not receive it in the first place. Data stored by the app stays on your phone until you delete it in the app, clear the app's data or uninstall the app.",
         "If you write to the developer by e-mail, your message and address are used only to answer you and are deleted when no longer needed."
       ]},
       {"h": "How your data is protected", "p": [
-        "Everything the app stores (settings, saved places, terrain horizons) is kept in the app's private storage on your phone, which Android does not let other apps read. Nothing is synchronised to a server of the developer, because there is none. The app's logs do not record your location. Downloads use encrypted HTTPS connections, and a downloaded file is checked before it is used."
+        "Everything the app stores (settings, saved places, terrain horizons) is kept in the app's private storage on your phone, which Android does not let other apps read. Nothing is synchronised to a server of the developer, because there is none. The app's logs do not record your location. Downloads and forecast requests use encrypted HTTPS connections, and a downloaded file is checked before it is used."
       ]},
       {"h": "Children", "p": [
         "The app collects no personal data from anyone, including children."
@@ -79,7 +80,7 @@
         "Aplikace nemá účet, reklamy, analytiku ani sledování.",
         "Vývojář od aplikace nedostává žádné vaše osobní údaje.",
         "Poloha, obraz z fotoaparátu a fotky se zpracovávají jen ve vašem telefonu.",
-        "Jediné, co aplikace stahuje, jsou výšková data terénu a názvy vrcholů, a to jen s vaším souhlasem.",
+        "Aplikace stahuje jen výšková data terénu a názvy vrcholů a v Předpovědi data o počasí a předpověď kosmického počasí – vždy jen s vaším souhlasem.",
         "Google ARCore je volitelné a ve výchozím stavu vypnuté."
       ]},
       {"h": "Údaje zpracovávané jen ve vašem telefonu", "p": [
@@ -92,9 +93,10 @@
         "<strong>Nastavení.</strong> Nastavení intervalometru, kalibrace a vaše volby (včetně souhlasů) se ukládají v telefonu."
       ]},
       {"h": "Co se posílá přes internet", "p": [
-        "Jediné síťové požadavky, které aplikace sama dělá, jsou stahování výškových dlaždic terénu a názvů vrcholů. Proběhnou jen poté, co stahování terénu v aplikaci povolíte, a v Nastavení je můžete kdykoli vypnout.",
-        "Každý požadavek žádá o jeden mapový čtverec 1° × 1° podle jeho názvu (například N50E015). Ten prozradí přibližnou oblast (zhruba 70 × 110 km), ve které jste nebo kterou jste vybrali, ne však vaši polohu, a aplikace neposílá žádné identifikátory. Soubory pocházejí z Amazon Web Services (veřejné výškové dlaždice, s3.amazonaws.com) a z GitHubu (názvy vrcholů, raw.githubusercontent.com). Jako u každého připojení k internetu tito poskytovatelé vidí vaši IP adresu a požadavek, podle svých vlastních zásad: [AWS](https://aws.amazon.com/privacy/) a [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).",
-        "Všechna spojení používají HTTPS. Bez souhlasu se stahováním terénu aplikace nedělá žádné síťové požadavky."
+        "Síťové požadavky, které aplikace sama dělá, jsou dvojího druhu: stahování výškových dlaždic terénu a názvů vrcholů a požadavky na počasí a kosmické počasí na obrazovce Předpověď. Každý druh proběhne jen poté, co ho v aplikaci povolíte (stahování terénu a Předpověď mají každé vlastní souhlas), a v Nastavení ho můžete kdykoli vypnout.",
+        "<strong>Terén.</strong> Každý požadavek žádá o jeden mapový čtverec 1° × 1° podle jeho názvu (například N50E015). Ten prozradí přibližnou oblast (zhruba 70 × 110 km), ve které jste nebo kterou jste vybrali, ne však vaši polohu, a aplikace neposílá žádné identifikátory. Soubory pocházejí z Amazon Web Services (veřejné výškové dlaždice, s3.amazonaws.com) a z GitHubu (názvy vrcholů, raw.githubusercontent.com). Jako u každého připojení k internetu tito poskytovatelé vidí vaši IP adresu a požadavek, podle svých vlastních zásad: [AWS](https://aws.amazon.com/privacy/) a [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).",
+        "<strong>Předpověď.</strong> Obrazovka Předpověď se na souhlas zeptá při prvním otevření. Aplikace pak pošle službě Open-Meteo (api.open-meteo.com) polohu, pro kterou předpověď děláte (uložené místo, které jste zvolili; vaše aktuální poloha se nikdy neposílá), zaokrouhlenou na 0,1° (zhruba 10 km), dále body 30 a 80 km od ní směrem k východu a západu Slunce, také zaokrouhlené, a seznam požadovaných veličin počasí. Nic dalšího se neposílá: žádné identifikátory, cookies ani tělo požadavku. Od Střediska pro předpověď kosmického počasí NOAA (services.swpc.noaa.gov) si vyžádá jeho veřejnou předpověď indexu Kp; tento požadavek o vás neobsahuje nic. Jako při každém připojení k internetu tito poskytovatelé vidí vaši IP adresu a požadavek, podle svých zásad ochrany soukromí: [Open-Meteo](https://open-meteo.com/en/terms#privacy) a [NOAA](https://www.weather.gov/privacy). Bez oprávnění INTERNET nebo po odvolání souhlasu Předpověď oznámí, že je nedostupná. Souhlas se ověřuje před každým požadavkem, takže jeho odvolání zastaví hned ten další. Předpovědi se krátce uchovávají v mezipaměti aplikace (hodinu u počasí, 30 minut u předpovědi Kp) pod názvy souborů, které jsou hash zaokrouhlených bodů, ne souřadnice, a starší předpověď se bez připojení zobrazí s údajem o stáří.",
+        "Všechna spojení používají HTTPS. Bez vašeho souhlasu aplikace pro tyto účely nedělá žádné vlastní síťové požadavky; jedinou další součástí, která může kontaktovat server, je volitelný ARCore níže."
       ]},
       {"h": "Google ARCore (volitelné)", "p": [
         "Aplikace může pro stabilnější sledování telefonu použít Služby Google Play pro AR (ARCore), samostatnou součást, kterou vyrábí a provozuje Google. Ve výchozím stavu je vypnutá a spustí se jen tehdy, když ji zapnete v Nastavení, a jen během otevřené AR obrazovky.",
@@ -102,14 +104,14 @@
       ]},
       {"h": "Google Play a zálohy", "p": [
         "Aplikace se distribuuje přes Google Play, který zpracovává údaje o instalacích a aktualizacích podle [zásad ochrany soukromí Google](https://policies.google.com/privacy?hl=cs). V Google Play Console vidí vývojář jen souhrnné anonymní statistiky a hlášení o pádech, které poskytuje Google; ty vás neidentifikují.",
-        "Pokud máte zapnutou zálohu Androidu, může Android zálohovat nastavení aplikace do vašeho účtu Google. Uložená místa, terénní horizonty a stažený terén jsou ze zálohy do cloudu vyloučeny, protože prozrazují, kde jste byli."
+        "Pokud máte zapnutou zálohu Androidu, může Android zálohovat nastavení aplikace do vašeho účtu Google. Uložená místa, terénní horizonty a stažený terén jsou ze zálohy do cloudu vyloučeny, protože prozrazují, kde jste byli. Mezipaměť Předpovědi je v mezipaměti aplikace, kterou Android nezálohuje."
       ]},
       {"h": "Sdílení, prodej a uchovávání", "p": [
         "Vývojář vaše údaje neprodává, nepronajímá ani nesdílí a vůbec je nedostává. Údaje uložené aplikací zůstávají v telefonu, dokud je v aplikaci nesmažete, nevymažete data aplikace nebo aplikaci neodinstalujete.",
         "Pokud vývojáři napíšete e-mail, vaši zprávu a adresu použije jen k odpovědi a smaže je, jakmile nebudou potřeba."
       ]},
       {"h": "Jak jsou vaše údaje chráněny", "p": [
-        "Vše, co aplikace ukládá (nastavení, uložená místa, terénní horizonty), je v soukromém úložišti aplikace ve vašem telefonu, které Android jiným aplikacím nedovolí číst. Nic se nesynchronizuje na server vývojáře, protože žádný není. Záznamy (logy) aplikace vaši polohu neobsahují. Stahování probíhá přes šifrované spojení HTTPS a stažený soubor se před použitím kontroluje."
+        "Vše, co aplikace ukládá (nastavení, uložená místa, terénní horizonty), je v soukromém úložišti aplikace ve vašem telefonu, které Android jiným aplikacím nedovolí číst. Nic se nesynchronizuje na server vývojáře, protože žádný není. Záznamy (logy) aplikace vaši polohu neobsahují. Stahování a požadavky Předpovědi probíhají přes šifrované spojení HTTPS a stažený soubor se před použitím kontroluje."
       ]},
       {"h": "Děti", "p": [
         "Aplikace neshromažďuje žádné osobní údaje od nikoho, ani od dětí."
@@ -140,7 +142,7 @@
         "Aplikácia nemá účet, reklamy, analytiku ani sledovanie.",
         "Vývojár od aplikácie nedostáva žiadne vaše osobné údaje.",
         "Poloha, obraz z fotoaparátu a fotky sa spracúvajú len vo vašom telefóne.",
-        "Jediné, čo aplikácia sťahuje, sú výškové dáta terénu a názvy vrchov, a to len s vaším súhlasom.",
+        "Aplikácia sťahuje len výškové dáta terénu a názvy vrchov a v Predpovedi dáta o počasí a predpoveď vesmírneho počasia – vždy len s vaším súhlasom.",
         "Google ARCore je voliteľné a predvolene vypnuté."
       ]},
       {"h": "Údaje spracúvané len vo vašom telefóne", "p": [
@@ -153,9 +155,10 @@
         "<strong>Nastavenia.</strong> Nastavenia intervalometra, kalibrácie a vaše voľby (vrátane súhlasov) sa ukladajú v telefóne."
       ]},
       {"h": "Čo sa posiela cez internet", "p": [
-        "Jediné sieťové požiadavky, ktoré aplikácia sama robí, sú sťahovanie výškových dlaždíc terénu a názvov vrchov. Prebehnú len potom, čo sťahovanie terénu v aplikácii povolíte, a v Nastaveniach ich môžete kedykoľvek vypnúť.",
-        "Každá požiadavka žiada o jeden mapový štvorec 1° × 1° podľa jeho názvu (napríklad N50E015). Ten prezradí približnú oblasť (zhruba 70 × 110 km), v ktorej ste alebo ktorú ste vybrali, nie však vašu polohu, a aplikácia neposiela žiadne identifikátory. Súbory pochádzajú z Amazon Web Services (verejné výškové dlaždice, s3.amazonaws.com) a z GitHubu (názvy vrchov, raw.githubusercontent.com). Ako pri každom pripojení na internet títo poskytovatelia vidia vašu IP adresu a požiadavku, podľa svojich vlastných zásad: [AWS](https://aws.amazon.com/privacy/) a [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).",
-        "Všetky spojenia používajú HTTPS. Bez súhlasu so sťahovaním terénu aplikácia nerobí žiadne sieťové požiadavky."
+        "Sieťové požiadavky, ktoré aplikácia sama robí, sú dvojakého druhu: sťahovanie výškových dlaždíc terénu a názvov vrchov a požiadavky na počasie a vesmírne počasie na obrazovke Predpoveď. Každý druh prebehne len potom, čo ho v aplikácii povolíte (sťahovanie terénu a Predpoveď majú každé vlastný súhlas), a v Nastaveniach ho môžete kedykoľvek vypnúť.",
+        "<strong>Terén.</strong> Každá požiadavka žiada o jeden mapový štvorec 1° × 1° podľa jeho názvu (napríklad N50E015). Ten prezradí približnú oblasť (zhruba 70 × 110 km), v ktorej ste alebo ktorú ste vybrali, nie však vašu polohu, a aplikácia neposiela žiadne identifikátory. Súbory pochádzajú z Amazon Web Services (verejné výškové dlaždice, s3.amazonaws.com) a z GitHubu (názvy vrchov, raw.githubusercontent.com). Ako pri každom pripojení na internet títo poskytovatelia vidia vašu IP adresu a požiadavku, podľa svojich vlastných zásad: [AWS](https://aws.amazon.com/privacy/) a [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).",
+        "<strong>Predpoveď.</strong> Obrazovka Predpoveď sa na súhlas opýta pri prvom otvorení. Aplikácia potom pošle službe Open-Meteo (api.open-meteo.com) polohu, pre ktorú predpoveď robíte (uložené miesto, ktoré ste zvolili; vaša aktuálna poloha sa nikdy neposiela), zaokrúhlenú na 0,1° (zhruba 10 km), ďalej body 30 a 80 km od nej smerom k východu a západu Slnka, tiež zaokrúhlené, a zoznam požadovaných veličín počasia. Nič iné sa neposiela: žiadne identifikátory, cookies ani telo požiadavky. Od Strediska pre predpoveď vesmírneho počasia NOAA (services.swpc.noaa.gov) si vyžiada jeho verejnú predpoveď indexu Kp; táto požiadavka o vás neobsahuje nič. Ako pri každom pripojení na internet títo poskytovatelia vidia vašu IP adresu a požiadavku podľa svojich zásad ochrany súkromia: [Open-Meteo](https://open-meteo.com/en/terms#privacy) a [NOAA](https://www.weather.gov/privacy). Bez oprávnenia INTERNET alebo po odvolaní súhlasu Predpoveď oznámi, že je nedostupná. Súhlas sa overuje pred každou požiadavkou, takže jeho odvolanie zastaví hneď tú ďalšiu. Predpovede sa krátko uchovávajú v medzipamäti aplikácie (hodinu pri počasí, 30 minút pri predpovedi Kp) pod názvami súborov, ktoré sú hash zaokrúhlených bodov, nie súradnice, a staršia predpoveď sa bez pripojenia zobrazí s údajom o veku.",
+        "Všetky spojenia používajú HTTPS. Bez vášho súhlasu aplikácia na tieto účely nerobí žiadne vlastné sieťové požiadavky; jedinou ďalšou súčasťou, ktorá môže kontaktovať server, je voliteľný ARCore nižšie."
       ]},
       {"h": "Google ARCore (voliteľné)", "p": [
         "Aplikácia môže na stabilnejšie sledovanie telefónu použiť Služby Google Play pre AR (ARCore), samostatný komponent, ktorý vyrába a prevádzkuje Google. Predvolene je vypnutý a spustí sa len vtedy, keď ho zapnete v Nastaveniach, a len počas otvorenej AR obrazovky.",
@@ -163,14 +166,14 @@
       ]},
       {"h": "Google Play a zálohy", "p": [
         "Aplikácia sa distribuuje cez Google Play, ktorý spracúva údaje o inštaláciách a aktualizáciách podľa [zásad ochrany súkromia Google](https://policies.google.com/privacy?hl=sk). V Google Play Console vidí vývojár len súhrnné anonymné štatistiky a hlásenia o pádoch, ktoré poskytuje Google; tie vás neidentifikujú.",
-        "Ak máte zapnutú zálohu Androidu, Android môže zálohovať nastavenia aplikácie do vášho účtu Google. Uložené miesta, terénne horizonty a stiahnutý terén sú zo zálohy do cloudu vylúčené, pretože prezrádzajú, kde ste boli."
+        "Ak máte zapnutú zálohu Androidu, Android môže zálohovať nastavenia aplikácie do vášho účtu Google. Uložené miesta, terénne horizonty a stiahnutý terén sú zo zálohy do cloudu vylúčené, pretože prezrádzajú, kde ste boli. Medzipamäť Predpovede je v medzipamäti aplikácie, ktorú Android nezálohuje."
       ]},
       {"h": "Zdieľanie, predaj a uchovávanie", "p": [
         "Vývojár vaše údaje nepredáva, neprenajíma ani nezdieľa a vôbec ich nedostáva. Údaje uložené aplikáciou zostávajú v telefóne, kým ich v aplikácii nezmažete, nevymažete dáta aplikácie alebo aplikáciu neodinštalujete.",
         "Ak vývojárovi napíšete e-mail, vašu správu a adresu použije len na odpoveď a vymaže ich, keď už nebudú potrebné."
       ]},
       {"h": "Ako sú vaše údaje chránené", "p": [
-        "Všetko, čo aplikácia ukladá (nastavenia, uložené miesta, terénne horizonty), je v súkromnom úložisku aplikácie vo vašom telefóne, ktoré Android iným aplikáciám nedovolí čítať. Nič sa nesynchronizuje na server vývojára, pretože žiadny nie je. Záznamy (logy) aplikácie vašu polohu neobsahujú. Sťahovanie prebieha cez šifrované spojenie HTTPS a stiahnutý súbor sa pred použitím kontroluje."
+        "Všetko, čo aplikácia ukladá (nastavenia, uložené miesta, terénne horizonty), je v súkromnom úložisku aplikácie vo vašom telefóne, ktoré Android iným aplikáciám nedovolí čítať. Nič sa nesynchronizuje na server vývojára, pretože žiadny nie je. Záznamy (logy) aplikácie vašu polohu neobsahujú. Sťahovanie a požiadavky Predpovede prebiehajú cez šifrované spojenie HTTPS a stiahnutý súbor sa pred použitím kontroluje."
       ]},
       {"h": "Deti", "p": [
         "Aplikácia nezhromažďuje žiadne osobné údaje od nikoho, ani od detí."
@@ -201,7 +204,7 @@
         "Aplikacja nie ma konta, reklam, analityki ani śledzenia.",
         "Deweloper nie otrzymuje z aplikacji żadnych Twoich danych osobowych.",
         "Lokalizacja, obraz z aparatu i zdjęcia są przetwarzane wyłącznie na Twoim telefonie.",
-        "Jedyne, co aplikacja pobiera, to dane wysokościowe terenu i nazwy szczytów, i to tylko za Twoją zgodą.",
+        "Aplikacja pobiera tylko dane wysokościowe terenu i nazwy szczytów, a w Prognozie dane o pogodzie i prognozę pogody kosmicznej – zawsze tylko za Twoją zgodą.",
         "Google ARCore jest opcjonalne i domyślnie wyłączone."
       ]},
       {"h": "Dane przetwarzane tylko na Twoim telefonie", "p": [
@@ -214,9 +217,10 @@
         "<strong>Ustawienia.</strong> Ustawienia interwałometru, kalibracje i Twoje wybory (w tym zgody) są przechowywane na telefonie."
       ]},
       {"h": "Co jest wysyłane przez internet", "p": [
-        "Jedyne żądania sieciowe, które wykonuje sama aplikacja, to pobieranie kafelków wysokościowych terenu i nazw szczytów. Odbywają się dopiero po zezwoleniu w aplikacji na pobieranie terenu i w Ustawieniach można je w każdej chwili wyłączyć.",
-        "Każde żądanie dotyczy jednego kwadratu mapy 1° × 1° wskazanego nazwą (na przykład N50E015). Ujawnia ona przybliżony obszar (około 70 × 110 km), w którym jesteś lub który wybrałeś, ale nie Twoją pozycję, a aplikacja nie wysyła żadnych identyfikatorów. Pliki pochodzą z Amazon Web Services (publiczne kafelki wysokościowe, s3.amazonaws.com) i z GitHuba (nazwy szczytów, raw.githubusercontent.com). Jak przy każdym połączeniu z internetem ci dostawcy widzą Twój adres IP i żądanie, zgodnie z własnymi zasadami: [AWS](https://aws.amazon.com/privacy/) i [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).",
-        "Wszystkie połączenia używają HTTPS. Bez zgody na pobieranie terenu aplikacja nie wykonuje żadnych żądań sieciowych."
+        "Żądania sieciowe, które wykonuje sama aplikacja, są dwojakiego rodzaju: pobieranie kafelków wysokościowych terenu i nazw szczytów oraz żądania o pogodę i pogodę kosmiczną na ekranie Prognoza. Każdy rodzaj odbywa się dopiero po zezwoleniu na niego w aplikacji (pobieranie terenu i Prognoza mają osobne zgody) i w Ustawieniach można go w każdej chwili wyłączyć.",
+        "<strong>Teren.</strong> Każde żądanie dotyczy jednego kwadratu mapy 1° × 1° wskazanego nazwą (na przykład N50E015). Ujawnia ona przybliżony obszar (około 70 × 110 km), w którym jesteś lub który wybrałeś, ale nie Twoją pozycję, a aplikacja nie wysyła żadnych identyfikatorów. Pliki pochodzą z Amazon Web Services (publiczne kafelki wysokościowe, s3.amazonaws.com) i z GitHuba (nazwy szczytów, raw.githubusercontent.com). Jak przy każdym połączeniu z internetem ci dostawcy widzą Twój adres IP i żądanie, zgodnie z własnymi zasadami: [AWS](https://aws.amazon.com/privacy/) i [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).",
+        "<strong>Prognoza.</strong> Ekran Prognoza prosi o zgodę przy pierwszym otwarciu. Aplikacja wysyła wtedy do Open-Meteo (api.open-meteo.com) pozycję, dla której robiona jest prognoza (wybrane zapisane miejsce; Twoja bieżąca lokalizacja nigdy nie jest wysyłana), zaokrągloną do 0,1° (około 10 km), a także punkty oddalone o 30 i 80 km w kierunku wschodu i zachodu Słońca, również zaokrąglone, oraz listę żądanych wielkości pogodowych. Nic więcej nie jest wysyłane: żadnych identyfikatorów, plików cookie ani treści żądania. Od Centrum Prognoz Pogody Kosmicznej NOAA (services.swpc.noaa.gov) pobiera jego publiczną prognozę indeksu Kp; to żądanie nie zawiera nic o Tobie. Jak przy każdym połączeniu z internetem, ci dostawcy widzą Twój adres IP i żądanie, zgodnie z własnymi politykami prywatności: [Open-Meteo](https://open-meteo.com/en/terms#privacy) i [NOAA](https://www.weather.gov/privacy). Bez uprawnienia INTERNET lub po wycofaniu zgody Prognoza informuje, że jest niedostępna. Zgoda jest sprawdzana przed każdym żądaniem, więc jej wycofanie zatrzymuje następne. Prognozy są krótko przechowywane w pamięci podręcznej aplikacji (godzinę dla pogody, 30 minut dla prognozy Kp) pod nazwami plików będącymi skrótem zaokrąglonych punktów, a nie współrzędnymi, a starsza prognoza jest bez połączenia pokazywana z informacją o wieku.",
+        "Wszystkie połączenia używają HTTPS. Bez Twojej zgody aplikacja nie wykonuje w tych celach żadnych własnych żądań sieciowych; jedynym innym składnikiem, który może łączyć się z serwerem, jest opcjonalny ARCore poniżej."
       ]},
       {"h": "Google ARCore (opcjonalnie)", "p": [
         "Aplikacja może używać Usług Google Play dla AR (ARCore), oddzielnego komponentu tworzonego i obsługiwanego przez Google, aby stabilniej śledzić telefon. Domyślnie jest wyłączony i uruchamia się tylko wtedy, gdy włączysz go w Ustawieniach, i tylko gdy otwarty jest ekran AR.",
@@ -224,14 +228,14 @@
       ]},
       {"h": "Google Play i kopie zapasowe", "p": [
         "Aplikacja jest dystrybuowana przez Google Play, który przetwarza dane o instalacjach i aktualizacjach zgodnie z [Polityką prywatności Google](https://policies.google.com/privacy?hl=pl). W Google Play Console deweloper widzi tylko zbiorcze, anonimowe statystyki i raporty o awariach dostarczane przez Google; nie identyfikują one Ciebie.",
-        "Jeśli kopia zapasowa Androida jest włączona, Android może zapisywać ustawienia aplikacji na Twoim koncie Google. Zapisane miejsca, horyzonty terenu i pobrany teren są wyłączone z kopii w chmurze, ponieważ zdradzają, gdzie byłeś."
+        "Jeśli kopia zapasowa Androida jest włączona, Android może zapisywać ustawienia aplikacji na Twoim koncie Google. Zapisane miejsca, horyzonty terenu i pobrany teren są wyłączone z kopii w chmurze, ponieważ zdradzają, gdzie byłeś. Pamięć podręczna Prognozy znajduje się w pamięci podręcznej aplikacji, której Android nie archiwizuje."
       ]},
       {"h": "Udostępnianie, sprzedaż i przechowywanie", "p": [
         "Deweloper nie sprzedaje, nie wynajmuje ani nie udostępnia Twoich danych, a w ogóle ich nie otrzymuje. Dane zapisane przez aplikację pozostają na telefonie, dopóki nie usuniesz ich w aplikacji, nie wyczyścisz danych aplikacji lub jej nie odinstalujesz.",
         "Jeśli napiszesz do dewelopera e-mail, Twoja wiadomość i adres zostaną użyte tylko do odpowiedzi i usunięte, gdy nie będą już potrzebne."
       ]},
       {"h": "Jak chronione są Twoje dane", "p": [
-        "Wszystko, co aplikacja zapisuje (ustawienia, zapisane miejsca, horyzonty terenu), znajduje się w prywatnej pamięci aplikacji na Twoim telefonie, do której Android nie pozwala innym aplikacjom zaglądać. Nic nie jest synchronizowane z serwerem dewelopera, bo takiego nie ma. Logi aplikacji nie zawierają Twojej lokalizacji. Pobieranie odbywa się przez szyfrowane połączenia HTTPS, a pobrany plik jest sprawdzany przed użyciem."
+        "Wszystko, co aplikacja zapisuje (ustawienia, zapisane miejsca, horyzonty terenu), znajduje się w prywatnej pamięci aplikacji na Twoim telefonie, do której Android nie pozwala innym aplikacjom zaglądać. Nic nie jest synchronizowane z serwerem dewelopera, bo takiego nie ma. Logi aplikacji nie zawierają Twojej lokalizacji. Pobieranie i żądania Prognozy odbywają się przez szyfrowane połączenia HTTPS, a pobrany plik jest sprawdzany przed użyciem."
       ]},
       {"h": "Dzieci", "p": [
         "Aplikacja nie zbiera żadnych danych osobowych od nikogo, w tym od dzieci."
@@ -262,7 +266,7 @@
         "Die App hat kein Konto, keine Werbung, keine Analyse und kein Tracking.",
         "Der Entwickler erhält von der App keine Ihrer personenbezogenen Daten.",
         "Standort, Kamerabild und Fotos werden nur auf Ihrem Telefon verarbeitet.",
-        "Die App lädt nur Höhendaten des Geländes und Gipfelnamen herunter, und nur mit Ihrer Zustimmung.",
+        "Die App lädt nur Höhendaten des Geländes und Gipfelnamen sowie in der Vorhersage Wetterdaten und eine Weltraumwetter-Vorhersage herunter – jeweils nur mit Ihrer Zustimmung.",
         "Google ARCore ist optional und standardmäßig aus."
       ]},
       {"h": "Daten, die nur auf Ihrem Telefon verarbeitet werden", "p": [
@@ -275,9 +279,10 @@
         "<strong>Einstellungen.</strong> Intervallometer-Einstellungen, Kalibrierungen und Ihre Auswahl (einschließlich Zustimmungen) werden auf dem Telefon gespeichert."
       ]},
       {"h": "Was über das Internet gesendet wird", "p": [
-        "Die einzigen Netzwerkanfragen, die die App selbst stellt, sind Downloads von Höhenkacheln des Geländes und von Gipfelnamen. Sie erfolgen erst, nachdem Sie Gelände-Downloads in der App erlaubt haben, und lassen sich in den Einstellungen jederzeit abschalten.",
-        "Jede Anfrage fordert ein Kartenquadrat von 1° × 1° über seinen Namen an (zum Beispiel N50E015). Dieser verrät das ungefähre Gebiet (etwa 70 × 110 km), in dem Sie sind oder das Sie gewählt haben, nicht aber Ihre Position, und die App sendet keine Kennungen. Die Dateien stammen von Amazon Web Services (öffentliche Höhenkacheln, s3.amazonaws.com) und von GitHub (Gipfelnamen, raw.githubusercontent.com). Wie bei jeder Internetverbindung sehen diese Anbieter Ihre IP-Adresse und die Anfrage, nach ihren eigenen Datenschutzbestimmungen: [AWS](https://aws.amazon.com/privacy/) und [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).",
-        "Alle Verbindungen nutzen HTTPS. Ohne Zustimmung zu Gelände-Downloads stellt die App überhaupt keine Netzwerkanfragen."
+        "Die Netzwerkanfragen, die die App selbst stellt, sind von zwei Arten: Downloads von Höhenkacheln des Geländes und von Gipfelnamen sowie die Wetter- und Weltraumwetter-Anfragen des Bildschirms Vorhersage. Jede Art erfolgt erst, nachdem Sie sie in der App erlaubt haben (Gelände-Downloads und Vorhersage haben jeweils eine eigene Zustimmung), und lässt sich in den Einstellungen jederzeit abschalten.",
+        "<strong>Gelände.</strong> Jede Anfrage fordert ein Kartenquadrat von 1° × 1° über seinen Namen an (zum Beispiel N50E015). Dieser verrät das ungefähre Gebiet (etwa 70 × 110 km), in dem Sie sind oder das Sie gewählt haben, nicht aber Ihre Position, und die App sendet keine Kennungen. Die Dateien stammen von Amazon Web Services (öffentliche Höhenkacheln, s3.amazonaws.com) und von GitHub (Gipfelnamen, raw.githubusercontent.com). Wie bei jeder Internetverbindung sehen diese Anbieter Ihre IP-Adresse und die Anfrage, nach ihren eigenen Datenschutzbestimmungen: [AWS](https://aws.amazon.com/privacy/) und [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).",
+        "<strong>Vorhersage.</strong> Der Bildschirm Vorhersage fragt beim ersten Öffnen nach Ihrer Zustimmung. Danach sendet die App an Open-Meteo (api.open-meteo.com) die Position, für die die Vorhersage erstellt wird (einen gewählten gespeicherten Ort; Ihr aktueller Standort wird nie gesendet), auf 0,1° gerundet (etwa 10 km), dazu Punkte 30 und 80 km davon entfernt in Richtung Sonnenaufgang und Sonnenuntergang, ebenfalls gerundet, sowie die Liste der gewünschten Wettergrößen. Nichts weiter wird gesendet: keine Kennungen, keine Cookies, kein Anfragetext. Beim Space Weather Prediction Center der NOAA (services.swpc.noaa.gov) ruft sie dessen öffentliche Kp-Vorhersage ab; diese Anfrage enthält nichts über Sie. Wie bei jeder Internetverbindung sehen diese Anbieter Ihre IP-Adresse und die Anfrage, gemäß ihren eigenen Datenschutzbestimmungen: [Open-Meteo](https://open-meteo.com/en/terms#privacy) und [NOAA](https://www.weather.gov/privacy). Ohne die Berechtigung INTERNET oder nach Widerruf der Zustimmung zeigt die Vorhersage an, dass sie nicht verfügbar ist. Die Zustimmung wird vor jeder Anfrage geprüft, ein Widerruf stoppt also schon die nächste. Vorhersagen werden kurz im Cache der App gehalten (eine Stunde für das Wetter, 30 Minuten für die Kp-Vorhersage), unter Dateinamen, die ein Hash der gerundeten Punkte sind und keine Koordinaten, und eine ältere Vorhersage wird ohne Verbindung mit Altersangabe angezeigt.",
+        "Alle Verbindungen nutzen HTTPS. Ohne Ihre Zustimmung stellt die App zu diesen Zwecken keine eigenen Netzwerkanfragen; die einzige weitere Komponente, die einen Server kontaktieren kann, ist das optionale ARCore weiter unten."
       ]},
       {"h": "Google ARCore (optional)", "p": [
         "Die App kann die Google Play-Dienste für AR (ARCore) nutzen, eine eigenständige Komponente, die Google herstellt und betreibt, um das Telefon stabiler zu verfolgen. Sie ist standardmäßig aus und startet nur, wenn Sie sie in den Einstellungen einschalten, und nur solange ein AR-Bildschirm geöffnet ist.",
@@ -285,14 +290,14 @@
       ]},
       {"h": "Google Play und Sicherungen", "p": [
         "Die App wird über Google Play vertrieben, das Daten zu Installationen und Updates nach der [Datenschutzerklärung von Google](https://policies.google.com/privacy?hl=de) verarbeitet. In der Google Play Console sieht der Entwickler nur zusammengefasste, anonyme Statistiken und Absturzberichte, die Google bereitstellt; diese identifizieren Sie nicht.",
-        "Ist die Android-Sicherung eingeschaltet, kann Android die Einstellungen der App in Ihrem Google-Konto sichern. Gespeicherte Orte, Geländehorizonte und heruntergeladenes Gelände sind von der Cloud-Sicherung ausgenommen, weil sie verraten, wo Sie waren."
+        "Ist die Android-Sicherung eingeschaltet, kann Android die Einstellungen der App in Ihrem Google-Konto sichern. Gespeicherte Orte, Geländehorizonte und heruntergeladenes Gelände sind von der Cloud-Sicherung ausgenommen, weil sie verraten, wo Sie waren. Der Cache der Vorhersage liegt im Cache der App, den Android nicht sichert."
       ]},
       {"h": "Weitergabe, Verkauf und Speicherdauer", "p": [
         "Der Entwickler verkauft, vermietet oder teilt Ihre Daten nicht und erhält sie gar nicht erst. Von der App gespeicherte Daten bleiben auf dem Telefon, bis Sie sie in der App löschen, die App-Daten löschen oder die App deinstallieren.",
         "Wenn Sie dem Entwickler eine E-Mail schreiben, werden Nachricht und Adresse nur zur Antwort verwendet und gelöscht, sobald sie nicht mehr gebraucht werden."
       ]},
       {"h": "Wie Ihre Daten geschützt sind", "p": [
-        "Alles, was die App speichert (Einstellungen, gespeicherte Orte, Geländehorizonte), liegt im privaten Speicher der App auf Ihrem Telefon, den Android anderen Apps nicht zu lesen erlaubt. Nichts wird mit einem Server des Entwicklers synchronisiert, denn es gibt keinen. Die Protokolle der App enthalten Ihren Standort nicht. Downloads laufen über verschlüsselte HTTPS-Verbindungen, und eine heruntergeladene Datei wird vor der Verwendung geprüft."
+        "Alles, was die App speichert (Einstellungen, gespeicherte Orte, Geländehorizonte), liegt im privaten Speicher der App auf Ihrem Telefon, den Android anderen Apps nicht zu lesen erlaubt. Nichts wird mit einem Server des Entwicklers synchronisiert, denn es gibt keinen. Die Protokolle der App enthalten Ihren Standort nicht. Downloads und Vorhersage-Anfragen laufen über verschlüsselte HTTPS-Verbindungen, und eine heruntergeladene Datei wird vor der Verwendung geprüft."
       ]},
       {"h": "Kinder", "p": [
         "Die App erhebt von niemandem personenbezogene Daten, auch nicht von Kindern."

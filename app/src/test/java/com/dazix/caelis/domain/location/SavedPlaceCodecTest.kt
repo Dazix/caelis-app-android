@@ -51,9 +51,19 @@ class SavedPlaceCodecTest {
 
     @Test
     fun `the selection survives a round trip, empty slots as GPS`() {
-        val selection = PlaceSelection(sync = true, shared = "a1", sunAr = null, nightSky = "b\t2")
+        val selection = PlaceSelection(sync = true, shared = "a1", sunAr = null, nightSky = "b\t2", forecast = "c3")
         assertEquals(selection, SavedPlaceCodec.decodeSelection(SavedPlaceCodec.encodeSelection(selection)))
         assertEquals(PlaceSelection(), SavedPlaceCodec.decodeSelection(SavedPlaceCodec.encodeSelection(PlaceSelection())))
+    }
+
+    @Test
+    fun `a selection written before the forecast slot existed still reads, the forecast as GPS`() {
+        // Four slots, exactly what the app wrote before the forecast screen.
+        val old = "0\t\talps\ttatra"
+        assertEquals(
+            PlaceSelection(sync = false, shared = null, sunAr = "alps", nightSky = "tatra", forecast = null),
+            SavedPlaceCodec.decodeSelection(old),
+        )
     }
 
     @Test

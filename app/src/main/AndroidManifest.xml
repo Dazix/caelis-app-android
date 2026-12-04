@@ -39,22 +39,27 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!--
-      The only two network permissions, and the only reason either is here: fetching terrain
-      elevation tiles for the real-horizon layer in the AR views.
+      The only two network permissions, and the only reasons either is here: fetching terrain
+      elevation tiles (and peak names) for the real-horizon layer in the AR views, and the weather
+      and Kp data of the Forecast screen.
 
       `INTERNET` is a `normal` permission - granted at install, no runtime API, and on stock Android
       the user cannot revoke it. So the guarantee this app used to get from the operating system is
       gone, and what replaces it is checkable in the source instead:
 
-        * every socket is opened in data/horizon/DemTileDownloader.kt, and NetworkIsolationTest
-          fails the build if a second place ever appears;
-        * nothing is sent but a 1-degree tile name in a URL path - no identifiers, no fine
-          coordinates, no request body;
-        * DemTileDownloader consults the stored consent on every call, so revoking it in Settings
-          takes effect immediately;
+        * every socket is opened in exactly two files, data/horizon/DemTileDownloader.kt and
+          data/forecast/ForecastClient.kt, and NetworkIsolationTest fails the build if a third
+          place ever appears;
+        * the terrain download sends nothing but a 1-degree tile name in a URL path; the forecast
+          sends the chosen saved place's position (never the phone's own) rounded to 0.1 degree (and points 30 and 80 km toward sunrise and
+          sunset, also rounded) to Open-Meteo and nothing about the user to NOAA SWPC - no
+          identifiers, no cookies, no request body;
+        * each has its own stored consent (terrain, and forecast_network_consent), consulted on
+          every call, so revoking one in Settings takes effect immediately;
         * deleting the INTERNET line below is a supported way to build from source without any
           network at all. NetworkAvailability.hasInternetPermission() notices at runtime, the app
-          hides the download entirely, and the hand-import path still delivers the whole feature.
+          hides the download entirely, the Forecast screen says it is unavailable, and the
+          hand-import path still delivers the whole terrain feature.
 
       One more consumer, and it is not a socket of this app: the ARCore Geospatial API (off unless
       the user turns it on twice in Settings) is documented to require the host app to hold

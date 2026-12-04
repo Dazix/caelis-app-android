@@ -52,12 +52,13 @@ fun PlacesButton(
     size: Dp = 44.dp,
     containerColor: Color = Color.Transparent,
     borderColor: Color = Color.Transparent,
+    idleDescription: String = stringResource(R.string.places_button_gps),
 ) {
     val active = place != null
     val description = if (place != null) {
         stringResource(R.string.places_button_virtual, place.name)
     } else {
-        stringResource(R.string.places_button_gps)
+        idleDescription
     }
     Box(modifier = modifier.size(size)) {
         // The circle is drawn by this box, not by the IconButton: the button enforces a 48dp touch

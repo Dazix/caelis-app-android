@@ -82,6 +82,20 @@ Built-in augmented reality module for planning solar and lunar time-lapses (suns
 - **Red Vision Mode**: Astrophotography dark red theme (`#FFFF1744`) preserving night adaptation.
 - **Two-Row Floating HUD**: Row 1 with GPS fix status & location, Row 2 with Compass Azimuth and Lens FOV.
 
+**Forecast (7-day photographer's forecast)**
+
+Fifth bottom-bar destination (the bar scrolls sideways when the labels do not fit), for a saved place
+you choose (never the phone's own position):
+
+- **Sunrise/sunset score**: canvas (mid + high cloud), the horizon window (low cloud 30 and 80 km toward the
+  Sun's azimuth), local low cloud and rain, plus an hourly cloud-layer timeline.
+- **Fog**: morning radiation fog and sea of fog (inversion from the 925/850/700 hPa levels against the
+  viewpoint height).
+- **Night sky and aurora**: night score (astronomical darkness, cloud, Moon) and the aurora outlook (NOAA
+  SWPC 3-day Kp forecast against geomagnetic latitude).
+- **Data**: Open-Meteo (CC BY 4.0) and NOAA SWPC, fetched only with the forecast's own consent; see
+  [Network and ARCore](#network-and-arcore) for what is sent. Attribution is on the screen and in Settings.
+
 **Night Sky AR (Real-Time 60 FPS Astrophotography & Planetarium)**
 
 Augmented reality planetarium for night sky framing, astrophotography alignment, and celestial navigation:
@@ -143,28 +157,45 @@ Austrian form.
 
 ## Network and ARCore
 
-**Network.** The app declares `INTERNET` for exactly one thing: fetching terrain elevation tiles, and
-the names of the peaks on them, for the real-horizon layer in the AR views, and only after you say yes.
-Nothing else in the app opens a connection, there is no analytics of any kind, and all that is ever sent
-is the name of a 1°×1° map square — no coordinates, no identifiers, no request body. Elevation comes from
-the Tilezen tiles on AWS; peak names come from the public
-[`Dazix/caelis-landmarks`](https://github.com/Dazix/caelis-landmarks) repository, pinned to the tag `v1`
-so an installed app only ever downloads a format it can read. (The one optional exception is Google's
-ARCore, which is off by default and is not this app's traffic; see the paragraph on it below.)
+**Network.** The app declares `INTERNET` for two things, each behind its own consent and each opened
+only after you say yes. There is no analytics of any kind and no request body.
+
+- **Terrain**: elevation tiles and the names of the peaks on them, for the real-horizon layer in the AR
+  views. All that is sent is the name of a 1°×1° map square — no coordinates, no identifiers. Elevation
+  comes from the Tilezen tiles on AWS; peak names come from the public
+  [`Dazix/caelis-landmarks`](https://github.com/Dazix/caelis-landmarks) repository, pinned to the tag `v1`
+  so an installed app only ever downloads a format it can read.
+- **Forecast**: weather for the Forecast screen. To Open-Meteo (`api.open-meteo.com`) goes the chosen
+  saved place's position rounded to 0.1° (~10 km; never the phone's own position, the screen does not use GPS), the points 30 and 80 km toward sunrise and sunset (also rounded) and
+  the variable list; to NOAA SWPC (`services.swpc.noaa.gov`, the 3-day Kp forecast) goes nothing about
+  you, no query at all. No identifiers, no cookies; the servers see the IP address like any website.
+  Consent is its own (`forecast_network_consent`, null until the first open of the screen asks; a switch
+  in Settings), separate from terrain. Responses are cached in `cacheDir/forecast/` (not backed up; file
+  names are a SHA-256 of the rounded points, no coordinates spelled out; TTL 1 h weather, 30 min Kp), and
+  stale data is shown with its age. Without the `INTERNET` permission the screen says the forecast is
+  unavailable.
+
+Data sources and attribution (shown on the screen and in Settings): "Weather data by Open-Meteo.com
+(CC BY 4.0). Kp forecast by NOAA Space Weather Prediction Center."
+
+(The one optional exception to all of this is Google's ARCore, which is off by default and is not this
+app's traffic; see the paragraph on it below.)
 
 `INTERNET` is a `normal` permission: Android grants it at install time and gives you no switch to
 revoke it, so this is a promise the source keeps rather than one the operating system enforces. Three
 things make it checkable instead of merely stated:
 
-- every socket in the app is opened in [`DemTileDownloader.kt`](../app/src/main/java/com/dazix/caelis/data/horizon/DemTileDownloader.kt),
-  and `NetworkIsolationTest` fails the build if a second place ever appears;
-- the consent flag is read on every call, so revoking it in Settings takes effect immediately;
+- every socket in the app is opened in one of two files,
+  [`DemTileDownloader.kt`](../app/src/main/java/com/dazix/caelis/data/horizon/DemTileDownloader.kt) and
+  [`ForecastClient.kt`](../app/src/main/java/com/dazix/caelis/data/forecast/ForecastClient.kt), and
+  `NetworkIsolationTest` lists exactly these two and fails the build if a third place ever appears;
+- each consent flag is read on every call, so revoking it in Settings takes effect immediately;
 - **deleting the `INTERNET` line from the manifest is a supported way to build this from source.**
-  The app notices at runtime, hides the download entirely, and the terrain horizon still works from a
-  file you import by hand.
+  The app notices at runtime, hides the download entirely, says the forecast is unavailable, and the
+  terrain horizon still works from a file you import by hand.
 
-**ARCore is the one exception to "nothing else leaves the device", it is off by default, and it is
-Google's traffic rather than this app's.** The AR screens can optionally use Google's ARCore for a
+**ARCore is the one exception to "nothing else leaves the device" (apart from the two consented uses
+above), it is off by default, and it is Google's traffic rather than this app's.** The AR screens can optionally use Google's ARCore for a
 steadier pose. ARCore is not code in this app: it is *Google Play Services for AR*, a separate package
 that the `com.google.ar:core` library talks to. With the **Use ARCore** switch in Settings turned on,
 that package sends Google device identifiers, usage data and diagnostics while an AR screen is open.
@@ -189,7 +220,7 @@ the claims above about what the app itself sends do not describe it.
   console.
 
 What the network-isolation test now proves is therefore narrower, and worth saying plainly: it covers
-**this app's own code** (one file opens sockets; one file may start ARCore, and only behind consent; the
+**this app's own code** (two files open sockets; one file may start ARCore, and only behind consent; the
 permission set is pinned), not what a Google component does once you have allowed it to run.
 
 ---
@@ -327,6 +358,7 @@ camera, and the broadcast entry points that start a session from a shell.
 scripts/run_tests.sh caelis # CAELIS core, service, overlay, calibration, network isolation (379 tests)
 scripts/run_tests.sh solar          # Sun & Moon trajectory, ephemeris, terrain horizon, skyline matching (828 tests)
 scripts/run_tests.sh nightsky       # Night sky AR, Meeus celestial math, FlatBuffers catalog, star/DSO renderer (495 tests)
+scripts/run_tests.sh forecast       # Forecast: domain.forecast, data.forecast (Robolectric: org.json is stubbed on the plain JVM), ui.forecast, TwilightCalculator, domain.location, data.location
 
 # 2. Full gate before final commit (all suites + assemble + Android Lint):
 scripts/run_tests.sh all
@@ -355,7 +387,9 @@ com.dazix.caelis
 ├── domain/          pure Kotlin, no Android imports — schedule, ramp maths, stop conditions, session state
 │   ├── horizon/     pure Kotlin terrain horizon — .hgt decoder, ray-marched skyline with curvature & refraction,
 │   │                which named peaks stand on it (`LandmarkVisibility`) and the `.peaks` tile codec
-│   ├── solar/       pure Kotlin solar & lunar ephemeris, day times, trajectory planner, PSA/Meeus algorithms
+│   ├── solar/       pure Kotlin solar & lunar ephemeris, day times, twilight, trajectory planner, PSA/Meeus algorithms
+│   ├── forecast/    pure Kotlin photographer's forecast — request points, golden-hour score, fog outlook, night-sky score,
+│   │                aurora outlook (Kp vs geomagnetic latitude), per-day planner
 │   └── nightsky/    pure Kotlin celestial astronomy (Meeus GMST/LST, J2000.0 RA/Dec to Az/Alt, frustum culling,
 │                    star optics, planetary ephemeris, constellation tables, DSOs, meteor showers, visibility schedule, search index)
 ├── ar/              AR projection (R^T matrix), crop-aware FOV calculator, rotation & location providers, the camera
@@ -364,7 +398,8 @@ com.dazix.caelis
 │   │                place ARCore is started), the hand-over between them and who owns the camera
 │   └── scene/       the Filament sky renderer both AR screens draw with, including the camera picture
 ├── data/            DataStore settings (incl. the ARCore consent), calibrations, and the process-wide session snapshot
-│   ├── horizon/     elevation and peak tile download (the only network code), import, mmap cache, profile codec
+│   ├── horizon/     elevation and peak tile download (one of the two network files), import, mmap cache, profile codec
+│   ├── forecast/    `ForecastClient` (the other network file: Open-Meteo and NOAA SWPC), codec, hashed-name cache, repository
 │   └── nightsky/    FlatBuffers zero-copy binary catalog schemas and generated accessors (Star, Constellation, Dso, MeteorShower)
 ├── service/         ShutterAccessibilityService (owns the session), SessionEngine, ShutterDispatcher,
 │                    CameraProfile(s), RunStateStore (durable run), SessionAlarmReceiver
@@ -374,6 +409,7 @@ com.dazix.caelis
 ├── monitor/         battery and storage
 └── ui/              activity, Compose screens (Home, Setup, Ramp, Advanced, Permissions, Settings), Material 3 Expressive theme
     ├── solar/       Sun AR screen, ViewModel, and 60 FPS zero-allocation 3D celestial canvas renderer
+    ├── forecast/    Forecast screen (fifth bottom-bar destination), charts, ViewModel
     └── nightsky/    Night Sky AR screen, ViewModel, 60 FPS batch star & DSO renderer, search bar, Virtual Clock, bottom sheets, AGSL shaders
 ```
 
@@ -455,7 +491,10 @@ retrying while the camera is still writing them.
 - **The terrain horizon cost the app its "no network permission" guarantee.** That was a real
   argument in an app holding the accessibility permission, and it is now a code-level promise instead
   of a system-enforced one. The compensation is the isolation above, the one-line manifest edit that
-  takes it back, and a hand-import path that is a first-class citizen rather than a fallback.
+  takes it back, and a hand-import path that is a first-class citizen rather than a fallback. The
+  forecast widens it to a second network file with its own consent: it sends a saved place's position rounded
+  to ~10 km (never the phone's own), so it is kept out of the terrain's "tile name only" description and out of the cloud backup
+  (it lives in `cacheDir`).
 - **The optional ARCore switch weakens that promise further, in a way the source cannot repair.** With
   it on, Google Play Services for AR runs inside your session and reports to Google on its own terms.
   The compensation is that it is off by default, consent-gated on every start, started from exactly one

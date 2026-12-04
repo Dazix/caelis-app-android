@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_short_forecast">Předpověď</string>
+    <string name="forecast_title">Předpověď</string>
+    <string name="forecast_no_place_subtitle">Není vybráno místo</string>
+    <string name="forecast_no_place_title">Vyberte místo</string>
+    <string name="forecast_no_place_body">Předpověď se počítá pro uložené místo, které vyberete, nikdy pro vaši aktuální polohu. Přidejte nebo vyberte místo.</string>
+    <string name="forecast_refresh">Obnovit předpověď</string>
+    <string name="forecast_retry">Zkusit znovu</string>
+    <string name="forecast_loading">Stahuji předpověď…</string>
+    <string name="forecast_updated">Aktualizováno %1$s</string>
+    <plurals name="forecast_stale">
+        <item quantity="one">Obnovení se nezdařilo. Zobrazuji předpověď starou %1$d hodinu.</item>
+        <item quantity="few">Obnovení se nezdařilo. Zobrazuji předpověď starou %1$d hodiny.</item>
+        <item quantity="many">Obnovení se nezdařilo. Zobrazuji předpověď starou %1$d hodiny.</item>
+        <item quantity="other">Obnovení se nezdařilo. Zobrazuji předpověď starou %1$d hodin.</item>
+    </plurals>
+
+    <string name="forecast_consent_title">Stahovat předpověď počasí?</string>
+    <string name="forecast_consent_body">Předpověď pochází z Open-Meteo (počasí) a NOAA SWPC (polární záře). Aplikace k tomu pošle Open-Meteo polohu vybraného uloženého místa zaokrouhlenou zhruba na 10 km a body 30 a 80 km směrem k východu a západu slunce. Vaše aktuální poloha se nikdy neposílá. Dotaz na polární záři o vás neposílá nic. Jako každý web uvidí oba servery vaši IP adresu. Nic dalšího se neposílá. V Nastavení to můžete kdykoli vypnout.</string>
+    <string name="forecast_consent_allow">Povolit</string>
+    <string name="forecast_consent_decline">Teď ne</string>
+    <string name="forecast_consent_declined">Stahování předpovědi je vypnuté. Dokud ho nepovolíte, nic se nestáhne.</string>
+
+    <string name="forecast_unavailable_title">Předpověď není k dispozici</string>
+    <string name="forecast_no_internet_permission">Tato verze nemá oprávnění k internetu, předpověď proto stáhnout nemůže.</string>
+    <string name="forecast_failed_title">Předpověď se nepodařilo získat</string>
+    <string name="forecast_failed_offline">Žádné spojení se serverem předpovědi.</string>
+    <string name="forecast_failed_server">Server předpovědi neodpověděl správně. Zkuste to později.</string>
+    <string name="forecast_failed_malformed">Server předpovědi poslal data, která aplikace neumí přečíst.</string>
+
+    <string name="forecast_choose_place">Vybrat místo</string>
+
+    <string name="forecast_today">Dnes</string>
+    <string name="forecast_tomorrow">Zítra</string>
+    <string name="forecast_sunrise">Východ slunce</string>
+    <string name="forecast_sunset">Západ slunce</string>
+    <string name="forecast_no_event">Slunce nevychází ani nezapadá</string>
+    <string name="forecast_no_data">Pro tento čas nejsou data.</string>
+    <string name="forecast_band_weak">Slabé</string>
+    <string name="forecast_band_decent">Slušné</string>
+    <string name="forecast_band_excellent">Výborné</string>
+    <string name="forecast_canvas_value">Střední a vysoká oblačnost: %1$d %%</string>
+    <string name="forecast_window_value">Nízká oblačnost směrem ke Slunci: %1$d %%</string>
+    <string name="forecast_window_unknown">Obzor směrem ke Slunci: neznámý</string>
+    <string name="forecast_reason_good_canvas">Roztrhaná střední či vysoká oblačnost zachytí barvy</string>
+    <string name="forecast_reason_no_canvas">Jasno: čistý přechod, málo barev</string>
+    <string name="forecast_reason_overcast">Souvislá oblačnost nepustí světlo</string>
+    <string name="forecast_reason_horizon_blocked">Nízká oblačnost na obzoru směrem ke Slunci</string>
+    <string name="forecast_reason_low_cloud">Nízká oblačnost nad vámi</string>
+    <string name="forecast_reason_rain">Pravděpodobně déšť</string>
+
+    <string name="forecast_info_close">Zavřít</string>
+    <string name="forecast_info_canvas">Plátno je střední (2–6 km) a vysoká oblačnost (nad 6 km), kterou východ a západ slunce rozsvítí. Nejlepší je roztrhaná oblačnost přes zhruba třetinu až dvě třetiny oblohy. Jasná obloha dá čistý přechod bez velkých barev, souvislá vrstva světlo nepropustí.</string>
+    <string name="forecast_info_window">Průzor u obzoru je obloha nízko směrem ke Slunci. Nízké Slunce svítí na mraky nad vámi zespodu, takže jeho světlo musí nejdřív projít tudy. Nízká oblačnost (pod 2 km) 30 a 80 km ve směru Slunce ho zastaví, ať je plátno nad vámi jakkoli dobré.</string>
+    <string name="forecast_info_score">Skóre je odhad z meteorologického modelu, s jakou pravděpodobností budou podmínky fotogenické: 0–39 slabé, 40–64 slušné, 65 a víc výborné. Je to odhad, ne slib. Místní jevy jako mlha v údolí nebo oblačnost, kterou model nevidí, mohou změnit vše.</string>
+
+    <string name="forecast_timeline_title">Po hodinách</string>
+    <string name="forecast_timeline_description">Hodinový graf vysoké, střední a nízké oblačnosti, pravděpodobnosti srážek a teploty, s vyznačenou nocí, soumrakem a zlatou hodinou</string>
+    <string name="forecast_row_high">Vysoká</string>
+    <string name="forecast_row_mid">Střední</string>
+    <string name="forecast_row_low">Nízká</string>
+    <string name="forecast_row_rain">Srážky</string>
+    <string name="forecast_row_temperature">°C</string>
+    <string name="forecast_row_light">Světlo</string>
+    <string name="forecast_sun_times">Východ %1$s · Západ %2$s</string>
+
+    <string name="forecast_fog_title">Mlha</string>
+    <string name="forecast_fog_radiation">Ranní mlha</string>
+    <string name="forecast_fog_spread">Teplota minus rosný bod: %1$.1f °C</string>
+    <string name="forecast_fog_wind">Vítr až %1$.1f m/s</string>
+    <string name="forecast_fog_visibility">Viditelnost v modelu od %1$.1f km</string>
+    <string name="forecast_fog_peak">Nejspíš kolem %1$s</string>
+    <string name="forecast_fog_sea">Moře mlhy</string>
+    <string name="forecast_fog_layer_top">Horní hranice vrstvy kolem %1$d m</string>
+    <string name="forecast_fog_inversion_yes">Teplotní inverze: ano</string>
+    <string name="forecast_fog_inversion_no">Teplotní inverze: ne</string>
+    <string name="forecast_fog_viewpoint">Vaše stanoviště: %1$d m</string>
+    <string name="forecast_fog_sea_no_elevation">Nehodnoceno: výška tohoto místa není známá. Otevřete ho ve Slunci AR se zapnutým terénem.</string>
+    <string name="forecast_fog_sea_too_low">Nehodnoceno: místo není dost vysoko nad okolím, aby se dalo dívat na mlhu shora.</string>
+    <string name="forecast_fog_sea_no_profile">Nehodnoceno: model tu nemá výškový profil.</string>
+    <string name="forecast_info_fog">Ranní mlha vzniká, když se vzduch u země ochladí na rosný bod: jasná, bezvětrná noc a malý rozdíl teploty a rosného bodu (pod 1,5 °C je velmi pravděpodobná). Viditelnost v modelu pod 1 km už znamená mlhu, modely ale tenkou přízemní mlhu často přehlédnou. Moře mlhy je vrstva mlhy nebo nízké oblačnosti viděná shora: vlhký vzduch v údolí, nad ním suchý a teplotní inverze, která ho drží, a vaše stanoviště nad její horní hranicí.</string>
+
+    <string name="forecast_night_title">Noční obloha</string>
+    <string name="forecast_night_dark">Astronomická tma %1$s – %2$s</string>
+    <string name="forecast_night_nautical">Úplná tma nenastane: nautická tma %1$s – %2$s</string>
+    <string name="forecast_night_white">Dnes v noci se nesetmí.</string>
+    <string name="forecast_night_cloud">Průměrná oblačnost: %1$d %%</string>
+    <string name="forecast_night_moon">Měsíc osvětlen z %1$d %%, nad obzorem %2$d %% tmy</string>
+    <string name="forecast_night_clearest">Nejjasněji kolem %1$s</string>
+    <string name="forecast_info_night">Noční skóre počítá s oblačností během astronomické tmy (Slunce víc než 18° pod obzorem) a s Měsícem: když je osvětlený zhruba z víc než poloviny a nad obzorem, přezáří Mléčnou dráhu. Světelné znečištění aplikace nezná a nezapočítává.</string>
+
+    <string name="forecast_aurora_title">Polární záře</string>
+    <string name="forecast_aurora_no_data">Předpověď polární záře teď není k dispozici.</string>
+    <string name="forecast_aurora_beyond">Pro tuto noc ještě předpověď Kp není (pokrývá tři dny).</string>
+    <string name="forecast_aurora_overhead">Možná vysoko na obloze</string>
+    <string name="forecast_aurora_horizon_north">Možná nízko nad severním obzorem, nejlépe ji uvidí fotoaparát</string>
+    <string name="forecast_aurora_horizon_south">Možná nízko nad jižním obzorem, nejlépe ji uvidí fotoaparát</string>
+    <string name="forecast_aurora_unlikely">Dnes v noci tady nepravděpodobná</string>
+    <string name="forecast_aurora_best">Nejvyšší Kp dnes v noci %1$s, od %2$s</string>
+    <string name="forecast_aurora_clouds">Může ji zakrýt oblačnost.</string>
+    <string name="forecast_aurora_needed">Tady je potřeba Kp %1$s pro obzor a Kp %2$s nad hlavou.</string>
+    <string name="forecast_kp_description">Předpověď indexu Kp po třech hodinách, potřebná úroveň pro toto místo je vyznačena čarou</string>
+    <string name="forecast_info_aurora">Index Kp (0–9) měří geomagnetickou aktivitu; čím je vyšší, tím dál od pólu polární záře sahá. Aplikace porovnává předpověď Kp z NOAA SWPC s vaší geomagnetickou šířkou. Kp se předpovídá po třech hodinách až tři dny dopředu a může se rychle změnit.</string>
+
+    <string name="forecast_show_details">Zobrazit podrobnosti</string>
+    <string name="forecast_what_means">Co to znamená?</string>
+    <string name="forecast_score_value">Skóre %1$d ze 100</string>
+    <string name="forecast_reason_few_clouds">Málo mraků, které by chytily barvy</string>
+    <string name="forecast_reason_dense_clouds">Hustá oblačnost, světlo jen v mezerách</string>
+    <string name="forecast_fog_likely">Pravděpodobná, kolem %1$s</string>
+    <string name="forecast_fog_possible">Možná, kolem %1$s</string>
+    <string name="forecast_fog_unlikely">Nepravděpodobná</string>
+    <string name="forecast_sea_layer">Vrstva mlhy pod vámi, do %1$d m</string>
+    <string name="forecast_sea_none">Pod vámi žádná vrstva mlhy</string>
+    <string name="forecast_night_window_dark">Tma %1$s–%2$s</string>
+    <string name="forecast_night_window_nautical">Jen šero %1$s–%2$s</string>
+    <string name="forecast_night_factor_cloudy">převážně zataženo</string>
+    <string name="forecast_night_factor_partly">polojasno</string>
+    <string name="forecast_night_factor_moon">svítí Měsíc</string>
+    <string name="forecast_night_factor_clear">jasno, bez Měsíce</string>
+    <string name="forecast_aurora_short_overhead">Vysoko na obloze</string>
+    <string name="forecast_aurora_short_north">Nízko na severu</string>
+    <string name="forecast_aurora_short_south">Nízko na jihu</string>
+    <string name="forecast_aurora_short_unlikely">Tady nepravděpodobná</string>
+    <string name="forecast_aurora_kp">Kp až %1$s, potřeba %2$s</string>
+    <string name="forecast_aurora_no_kp">Předpověď Kp zatím není</string>
+    <string name="forecast_legend_night">Noc</string>
+    <string name="forecast_legend_twilight">Soumrak</string>
+    <string name="forecast_legend_golden">Zlatá hodina</string>
+    <string name="forecast_legend_day">Den</string>
+    <string name="forecast_legend_clouds">Oblačnost</string>
+    <string name="forecast_legend_full">%1$d %%</string>
+    <string name="forecast_kp_legend">Čárkovaná čára: Kp potřebné pro toto místo</string>
+
+    <string name="forecast_disclaimer">Skóre jsou odhady z meteorologického modelu, ne záruky.</string>
+    <string name="forecast_attribution">Data o počasí: Open-Meteo.com (CC BY 4.0). Předpověď Kp: NOAA Space Weather Prediction Center.</string>
+
+    <string name="settings_section_forecast">Předpověď</string>
+    <string name="forecast_settings_enabled">Stahovat předpověď</string>
+    <string name="forecast_settings_desc">Pro počasí pošle Open-Meteo polohu vybraného místa zaokrouhlenou zhruba na 10 km, nikdy vaši aktuální polohu; předpověď polární záře z NOAA polohu nepotřebuje.</string>
+</resources>

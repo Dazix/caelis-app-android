@@ -25,9 +25,16 @@ NOČNÍ OBLOHA V ROZŠÍŘENÉ REALITĚ
 • Časový posuvník ±12 h a libovolné datum pro plánování dopředu
 • Vyhledávání česky i latinsky, režim planetária a červený noční režim, který šetří adaptaci zraku
 
+PŘEDPOVĚĎ PRO FOTOGRAFY
+• Šance na východ a západ slunce na 7 dní – oblačné plátno, čistý obzor, déšť
+• Hodinové vrstvy oblačnosti, ranní mlha a moře mlhy
+• Skóre noční oblohy: tma, oblačnost a Měsíc
+• Výhled polární záře pro vaši šířku
+• Pro uložené místo, které vyberete, nikdy pro vaši aktuální polohu
+
 SOUKROMÍ NA PRVNÍM MÍSTĚ
 • Žádné reklamy, žádná analytika, žádný účet
-• Internet jen pro stažení terénu a názvů vrcholů, a jen s vaším souhlasem – odesílá se pouze název mapového čtverce 1° × 1°, žádné souřadnice
+• Internet jen pro stažení terénu a názvů vrcholů (název mapového čtverce 1° × 1°, žádné souřadnice) a pro předpověď data o počasí a polární záři (poloha vybraného místa zaokrouhlená na cca 10 km) – vždy jen s vaším souhlasem a servery vidí vaši IP adresu jako každý web
 • Volitelné Google ARCore pro stabilnější AR je ve výchozím stavu vypnuté; než ho zapnete, aplikace vám řekne, co Google posílá
 • Otevřený zdrojový kód pod licencí GPL-3.0
 

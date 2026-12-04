@@ -83,6 +83,8 @@ data class PlacesSheetColors(
  *
  * @param selectedId the place this screen shows, null for GPS.
  * @param gpsLocation offered as a one-tap fill for the coordinates, or null without a fix.
+ * @param offerGps false on the forecast, which never uses the phone's position: no GPS row (null is
+ *   "no place" there) and no sync switch, since sync joins the AR screens only and may mean GPS.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -97,6 +99,7 @@ fun PlacesSheet(
     onDelete: (String) -> Unit,
     onSyncChange: (Boolean) -> Unit,
     onDismiss: () -> Unit,
+    offerGps: Boolean = true,
 ) {
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
@@ -167,6 +170,7 @@ fun PlacesSheet(
                         onDelete = onDelete,
                         onAdd = { adding = true },
                         onSyncChange = onSyncChange,
+                        offerGps = offerGps,
                     )
                 }
             }
@@ -184,6 +188,7 @@ private fun PlaceList(
     onDelete: (String) -> Unit,
     onAdd: () -> Unit,
     onSyncChange: (Boolean) -> Unit,
+    offerGps: Boolean,
 ) {
     var deleteCandidate by remember { mutableStateOf<SavedPlace?>(null) }
 
@@ -198,14 +203,16 @@ private fun PlaceList(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 
-    PlaceRow(
-        title = stringResource(R.string.places_gps),
-        detail = null,
-        selected = selectedId == null,
-        onSelect = { onSelect(null) },
-        icon = { Icon(AppIcons.Compass, contentDescription = null, modifier = Modifier.size(20.dp)) },
-    )
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    if (offerGps) {
+        PlaceRow(
+            title = stringResource(R.string.places_gps),
+            detail = null,
+            selected = selectedId == null,
+            onSelect = { onSelect(null) },
+            icon = { Icon(AppIcons.Compass, contentDescription = null, modifier = Modifier.size(20.dp)) },
+        )
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    }
 
     if (places.isEmpty()) {
         Text(
@@ -240,13 +247,15 @@ private fun PlaceList(
         Text(stringResource(R.string.places_add))
     }
 
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-    SwitchRow(
-        title = stringResource(R.string.places_sync_title),
-        description = stringResource(R.string.places_sync_body),
-        checked = syncEnabled,
-        onCheckedChange = onSyncChange,
-    )
+    if (offerGps) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        SwitchRow(
+            title = stringResource(R.string.places_sync_title),
+            description = stringResource(R.string.places_sync_body),
+            checked = syncEnabled,
+            onCheckedChange = onSyncChange,
+        )
+    }
 
     deleteCandidate?.let { place ->
         AlertDialog(

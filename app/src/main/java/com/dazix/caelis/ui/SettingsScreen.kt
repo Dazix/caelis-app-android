@@ -46,6 +46,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -140,6 +141,9 @@ fun SettingsScreen(
     geospatialAvailable: Boolean = false,
     onArCoreConsentChange: (Boolean) -> Unit = {},
     onGeospatialConsentChange: (Boolean) -> Unit = {},
+    /** Whether forecast downloads are allowed; "never asked" shows as off. */
+    forecastConsent: Boolean = false,
+    onForecastConsentChange: (Boolean) -> Unit = {},
     onStartLocationUpdates: () -> Unit = {},
     onStopLocationUpdates: () -> Unit = {},
     onRefreshLocation: () -> Unit = {},
@@ -163,6 +167,7 @@ fun SettingsScreen(
     var showClearProfilesConfirmation by remember { mutableStateOf(false) }
     var showArCoreConsentDialog by remember { mutableStateOf(false) }
     var showGeospatialConsentDialog by remember { mutableStateOf(false) }
+    var showForecastConsentDialog by remember { mutableStateOf(false) }
     var pendingActionAfterConsent by remember { mutableStateOf<(() -> Unit)?>(null) }
     // The mode picked while consent was not given yet; applied by the dialog's Allow, not before it.
     var pendingAutoDownload by remember { mutableStateOf<Boolean?>(null) }
@@ -623,6 +628,30 @@ fun SettingsScreen(
             }
         }
 
+        // ---- Forecast downloads ----
+        // Its own consent, not the terrain's: the forecast sends a (rounded) position, the terrain
+        // only a tile number. ON goes through the same disclosure the forecast screen shows; OFF is
+        // immediate.
+        SectionHeader(
+            text = stringResource(R.string.settings_section_forecast),
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        SectionCard {
+            SwitchRow(
+                title = stringResource(R.string.forecast_settings_enabled),
+                description = stringResource(R.string.forecast_settings_desc),
+                checked = forecastConsent,
+                onCheckedChange = { checked ->
+                    if (checked) showForecastConsentDialog = true else onForecastConsentChange(false)
+                },
+            )
+            Text(
+                text = stringResource(R.string.forecast_attribution),
+                style = MaterialTheme.typography.bodySmall,
+                color = LocalContentColor.current.copy(alpha = 0.75f),
+            )
+        }
+
         // ---- ARCore (Google Play Services for AR) ----
         //
         // Nothing here touches ARCore: asking Play Services whether this phone is supported is
@@ -974,6 +1003,18 @@ fun SettingsScreen(
                 pendingActionAfterConsent?.invoke()
                 pendingActionAfterConsent = null
             },
+        )
+    }
+
+    if (showForecastConsentDialog) {
+        ArCoreConsentDialog(
+            title = stringResource(R.string.forecast_consent_title),
+            body = stringResource(R.string.forecast_consent_body),
+            onAllow = {
+                showForecastConsentDialog = false
+                onForecastConsentChange(true)
+            },
+            onCancel = { showForecastConsentDialog = false },
         )
     }
 
