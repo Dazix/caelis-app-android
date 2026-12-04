@@ -17,7 +17,7 @@
     </plurals>
 
     <string name="forecast_consent_title">Sťahovať predpoveď počasia?</string>
-    <string name="forecast_consent_body">Predpoveď pochádza z Open-Meteo (počasie) a NOAA SWPC (polárna žiara). Aplikácia na to pošle Open-Meteo polohu vybraného uloženého miesta zaokrúhlenú zhruba na 10 km a body 30 a 80 km smerom k východu a západu slnka. Vaša aktuálna poloha sa nikdy neposiela. Dopyt na polárnu žiaru o vás neposiela nič. Ako každý web uvidia oba servery vašu IP adresu. Nič ďalšie sa neposiela. V Nastaveniach to môžete kedykoľvek vypnúť.</string>
+    <string name="forecast_consent_body">Predpoveď pochádza z Open-Meteo (počasie) a NOAA SWPC (polárna žiara). Aplikácia na to pošle Open-Meteo polohu vybraného uloženého miesta tak, ako ste ju zadali, a zaokrúhlené body 30 a 80 km smerom k východu a západu slnka a 7 km okolo miesta. Vaša aktuálna poloha sa nikdy neposiela. Dopyt na polárnu žiaru o vás neposiela nič. Ako každý web uvidia oba servery vašu IP adresu. Nič ďalšie sa neposiela. V Nastaveniach to môžete kedykoľvek vypnúť.</string>
     <string name="forecast_consent_allow">Povoliť</string>
     <string name="forecast_consent_decline">Teraz nie</string>
     <string name="forecast_consent_declined">Sťahovanie predpovede je vypnuté. Kým ho nepovolíte, nič sa nestiahne.</string>
@@ -76,10 +76,11 @@
     <string name="forecast_fog_inversion_yes">Teplotná inverzia: áno</string>
     <string name="forecast_fog_inversion_no">Teplotná inverzia: nie</string>
     <string name="forecast_fog_viewpoint">Vaše stanovisko: %1$d m</string>
+    <string name="forecast_fog_valley">Dno údolia: %1$d m</string>
     <string name="forecast_fog_sea_no_elevation">Nehodnotené: výška tohto miesta nie je známa. Otvorte ho v Slnku AR so zapnutým terénom.</string>
     <string name="forecast_fog_sea_too_low">Nehodnotené: miesto nie je dosť vysoko nad okolím, aby sa dalo pozerať na hmlu zhora.</string>
     <string name="forecast_fog_sea_no_profile">Nehodnotené: model tu nemá výškový profil.</string>
-    <string name="forecast_info_fog">Ranná hmla vzniká, keď sa vzduch pri zemi ochladí na rosný bod: jasná, bezveterná noc a malý rozdiel teploty a rosného bodu (pod 1,5 °C je veľmi pravdepodobná). Viditeľnosť v modeli pod 1 km už znamená hmlu, modely však tenkú prízemnú hmlu často prehliadnu. More hmly je vrstva hmly alebo nízkej oblačnosti videná zhora: vlhký vzduch v údolí, nad ním suchý a teplotná inverzia, ktorá ho drží, a vaše stanovisko nad jej hornou hranicou.</string>
+    <string name="forecast_info_fog">Ranná hmla vzniká, keď sa vzduch pri zemi ochladí na rosný bod: jasná, bezveterná noc a malý rozdiel teploty a rosného bodu (pod 1,5 °C je veľmi pravdepodobná). Viditeľnosť v modeli pod 1 km už znamená hmlu, modely však tenkú prízemnú hmlu často prehliadnu. More hmly je vrstva hmly alebo nízkej oblačnosti videná zhora: vlhký vzduch v údolí, nad ním suchý a teplotná inverzia, ktorá ho drží, a vaše stanovisko nad jej hornou hranicou. More hmly sa hľadá v údoliach do 7 km okolo miesta.</string>
 
     <string name="forecast_night_title">Nočná obloha</string>
     <string name="forecast_night_dark">Astronomická tma %1$s – %2$s</string>
@@ -138,5 +139,5 @@
 
     <string name="settings_section_forecast">Predpoveď</string>
     <string name="forecast_settings_enabled">Sťahovať predpoveď</string>
-    <string name="forecast_settings_desc">Na počasie pošle Open-Meteo polohu vybraného miesta zaokrúhlenú zhruba na 10 km, nikdy vašu aktuálnu polohu; predpoveď polárnej žiary z NOAA polohu nepotrebuje.</string>
+    <string name="forecast_settings_desc">Na počasie pošle Open-Meteo polohu vybraného miesta, nikdy vašu aktuálnu polohu; predpoveď polárnej žiary z NOAA polohu nepotrebuje.</string>
 </resources>

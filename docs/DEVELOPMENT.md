@@ -89,7 +89,7 @@ you choose (never the phone's own position):
 
 - **Sunrise/sunset score**: canvas (mid + high cloud), the horizon window (low cloud 30 and 80 km toward the
   Sun's azimuth), local low cloud and rain, plus an hourly cloud-layer timeline.
-- **Fog**: morning radiation fog and sea of fog (inversion from the 925/850/700 hPa levels against the
+- **Fog**: morning radiation fog and sea of fog (inversion from the 1000-700 hPa levels, at the place and in a ring of valleys 7 km around it, against the
   viewpoint height).
 - **Night sky and aurora**: night score (astronomical darkness, cloud, Moon) and the aurora outlook (NOAA
   SWPC 3-day Kp forecast against geomagnetic latitude).
@@ -166,7 +166,7 @@ only after you say yes. There is no analytics of any kind and no request body.
   [`Dazix/caelis-landmarks`](https://github.com/Dazix/caelis-landmarks) repository, pinned to the tag `v1`
   so an installed app only ever downloads a format it can read.
 - **Forecast**: weather for the Forecast screen. To Open-Meteo (`api.open-meteo.com`) goes the chosen
-  saved place's position rounded to 0.1° (~10 km; never the phone's own position, the screen does not use GPS), the points 30 and 80 km toward sunrise and sunset (also rounded) and
+  saved place's position as entered (four decimals; never the phone's own position, the screen does not use GPS), the points 30 and 80 km toward sunrise and sunset (rounded to 0.1°), six points 7 km around it (rounded to 0.01°) and
   the variable list; to NOAA SWPC (`services.swpc.noaa.gov`, the 3-day Kp forecast) goes nothing about
   you, no query at all. No identifiers, no cookies; the servers see the IP address like any website.
   Consent is its own (`forecast_network_consent`, null until the first open of the screen asks; a switch
@@ -492,8 +492,8 @@ retrying while the camera is still writing them.
   argument in an app holding the accessibility permission, and it is now a code-level promise instead
   of a system-enforced one. The compensation is the isolation above, the one-line manifest edit that
   takes it back, and a hand-import path that is a first-class citizen rather than a fallback. The
-  forecast widens it to a second network file with its own consent: it sends a saved place's position rounded
-  to ~10 km (never the phone's own), so it is kept out of the terrain's "tile name only" description and out of the cloud backup
+  forecast widens it to a second network file with its own consent: it sends a saved place's position as
+  entered (never the phone's own), so it is kept out of the terrain's "tile name only" description and out of the cloud backup
   (it lives in `cacheDir`).
 - **The optional ARCore switch weakens that promise further, in a way the source cannot repair.** With
   it on, Google Play Services for AR runs inside your session and reports to Google on its own terms.

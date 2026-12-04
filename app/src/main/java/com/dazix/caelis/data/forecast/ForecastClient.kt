@@ -19,7 +19,7 @@ import java.net.URL
  * kept as narrow and as checkable as the first:
  *  - `NetworkIsolationTest` lists exactly these two files and fails the build on a third;
  *  - every URL is built by [ForecastRequest]: the weather request carries the observer's position
- *    rounded to 0.1° (~10 km) and horizon points derived from that rounded position, the Kp request no
+ *    as entered (four decimals), horizon and surrounding points rounded coarser, the Kp request no
  *    position at all; no identifiers, no cookies, no request body;
  *  - [consent] (its own, separate from the terrain's) is consulted on every call, so withdrawing it in
  *    Settings stops the very next request;

@@ -101,4 +101,35 @@ class FogOutlookTest {
         assertEquals(SeaOfFogUnknown.NO_PROFILE, FogForecaster.outlook(noGround, sunrise, 1100.0).seaOfFogUnknown)
         assertNotNull(FogForecaster.outlook(s, sunrise, 1100.0).seaOfFog)
     }
+
+    @Test
+    fun `a summit whose own column has nothing below it finds the sea of fog in a valley of the ring`() {
+        // The place sent exactly: its own column stands on the summit (ground 1550 m), too high to judge.
+        val summit = series(ground = 1550.0) { WeatherHour(it, temperatureC = 4.0, relativeHumidity = 40.0) }
+        val dryValley = series(ground = 800.0) {
+            WeatherHour(it, temperatureC = 2.0, relativeHumidity = 60.0,
+                levels = levels(t925 = 1.0, rh925 = 50.0, t850 = 0.0, rh850 = 40.0))
+        }
+        val foggyValley = series(ground = 600.0) {
+            WeatherHour(it, cloudLow = 100.0, temperatureC = 0.0, relativeHumidity = 100.0, visibilityMeters = 200.0,
+                levels = levels(t925 = -1.0, rh925 = 98.0, t850 = 5.0, rh850 = 40.0))
+        }
+        val alone = FogForecaster.outlook(summit, sunrise, 1600.0)
+        assertEquals(SeaOfFogUnknown.TOO_LOW, alone.seaOfFogUnknown)
+
+        val out = FogForecaster.outlook(summit, sunrise, 1600.0, surroundings = listOf(dryValley, foggyValley))
+        assertNull(out.seaOfFogUnknown)
+        val sea = out.seaOfFog!!
+        assertEquals(600.0, sea.groundMeters!!, 1e-9)
+        assertTrue(sea.inversion)
+        assertTrue(sea.chance >= 65)
+    }
+
+    @Test
+    fun `without a height nothing in the ring is judged either`() {
+        val valley = series(ground = 600.0) { WeatherHour(it, levels = levels(-1.0, 98.0, 5.0, 40.0)) }
+        val out = FogForecaster.outlook(series(ground = 1550.0) { WeatherHour(it) }, sunrise, null, listOf(valley))
+        assertEquals(SeaOfFogUnknown.NO_ELEVATION, out.seaOfFogUnknown)
+        assertNull(out.seaOfFog)
+    }
 }

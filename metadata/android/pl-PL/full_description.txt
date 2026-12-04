@@ -34,7 +34,7 @@ PROGNOZA DLA FOTOGRAFÓW
 
 PRYWATNOŚĆ PRZEDE WSZYSTKIM
 • Bez reklam, bez analityki, bez konta
-• Internet tylko do pobrania terenu i nazw szczytów (nazwa kwadratu mapy 1° × 1°, nigdy współrzędne) oraz, dla prognozy, danych o pogodzie i zorzy (pozycja wybranego miejsca zaokrąglona do ok. 10 km) – zawsze tylko za Twoją zgodą, a serwery widzą Twój adres IP jak każda strona
+• Internet tylko do pobrania terenu i nazw szczytów (nazwa kwadratu mapy 1° × 1°, nigdy współrzędne) oraz, dla prognozy, danych o pogodzie i zorzy (pozycja wybranego miejsca) – zawsze tylko za Twoją zgodą, a serwery widzą Twój adres IP jak każda strona
 • Opcjonalny Google ARCore dla stabilniejszego AR jest domyślnie wyłączony; zanim go włączysz, aplikacja powie Ci, co otrzymuje Google
 • Otwarte oprogramowanie na licencji GPL-3.0
 

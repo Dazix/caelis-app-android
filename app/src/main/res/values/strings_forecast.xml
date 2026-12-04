@@ -16,7 +16,7 @@
     </plurals>
 
     <string name="forecast_consent_title">Download the weather forecast?</string>
-    <string name="forecast_consent_body">The forecast comes from Open-Meteo (weather) and NOAA SWPC (aurora). To get it, the app sends Open-Meteo the position of the saved place you chose, rounded to about 10 km, plus points 30 and 80 km towards sunrise and sunset. Your current location is never sent. The aurora request sends nothing about you. Like any website, both servers see your IP address. Nothing else is sent. You can turn this off in Settings at any time.</string>
+    <string name="forecast_consent_body">The forecast comes from Open-Meteo (weather) and NOAA SWPC (aurora). To get it, the app sends Open-Meteo the position of the saved place you chose, as you entered it, plus rounded points 30 and 80 km towards sunrise and sunset and 7 km around the place. Your current location is never sent. The aurora request sends nothing about you. Like any website, both servers see your IP address. Nothing else is sent. You can turn this off in Settings at any time.</string>
     <string name="forecast_consent_allow">Allow</string>
     <string name="forecast_consent_decline">Not now</string>
     <string name="forecast_consent_declined">Forecast downloads are off. Nothing is downloaded until you allow them.</string>
@@ -75,10 +75,11 @@
     <string name="forecast_fog_inversion_yes">Temperature inversion: yes</string>
     <string name="forecast_fog_inversion_no">Temperature inversion: no</string>
     <string name="forecast_fog_viewpoint">Your viewpoint: %1$d m</string>
+    <string name="forecast_fog_valley">Valley floor: %1$d m</string>
     <string name="forecast_fog_sea_no_elevation">Not judged: the height of this place is not known. Open it in Sun AR with terrain on.</string>
     <string name="forecast_fog_sea_too_low">Not judged: this spot is not high enough above the surrounding land to look down on fog.</string>
     <string name="forecast_fog_sea_no_profile">Not judged: the model has no vertical profile here.</string>
-    <string name="forecast_info_fog">Morning fog forms when the air near the ground cools to its dew point: a clear, calm night and a small difference between temperature and dew point (under 1.5 °C is very likely). Model visibility under 1 km already counts as fog, but models often miss thin ground fog. A sea of fog is a fog or low-cloud layer seen from above: humid air in the valley, dry air above it and a temperature inversion holding it there, with your viewpoint above its top.</string>
+    <string name="forecast_info_fog">Morning fog forms when the air near the ground cools to its dew point: a clear, calm night and a small difference between temperature and dew point (under 1.5 °C is very likely). Model visibility under 1 km already counts as fog, but models often miss thin ground fog. A sea of fog is a fog or low-cloud layer seen from above: humid air in the valley, dry air above it and a temperature inversion holding it there, with your viewpoint above its top. The sea of fog is looked for in the valleys up to 7 km around the place.</string>
 
     <string name="forecast_night_title">Night sky</string>
     <string name="forecast_night_dark">Astronomically dark %1$s – %2$s</string>
@@ -137,5 +138,5 @@
 
     <string name="settings_section_forecast">Forecast</string>
     <string name="forecast_settings_enabled">Download the forecast</string>
-    <string name="forecast_settings_desc">Sends the position of the place you chose, rounded to about 10 km, to Open-Meteo for the weather, never your current location; the aurora forecast from NOAA needs no position.</string>
+    <string name="forecast_settings_desc">Sends the position of the place you chose to Open-Meteo for the weather, never your current location; the aurora forecast from NOAA needs no position.</string>
 </resources>

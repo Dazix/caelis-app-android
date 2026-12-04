@@ -543,6 +543,7 @@ private fun SeaOfFogRow(sea: SeaOfFog, elevation: Double?, onInfo: (List<Int>) -
         }
         Detail(stringResource(if (sea.inversion) R.string.forecast_fog_inversion_yes else R.string.forecast_fog_inversion_no))
         elevation?.let { Detail(stringResource(R.string.forecast_fog_viewpoint, it.roundToInt())) }
+        sea.groundMeters?.let { Detail(stringResource(R.string.forecast_fog_valley, it.roundToInt())) }
         ScoreDetail(sea.chance)
     }
 }

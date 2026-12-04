@@ -51,8 +51,8 @@
           data/forecast/ForecastClient.kt, and NetworkIsolationTest fails the build if a third
           place ever appears;
         * the terrain download sends nothing but a 1-degree tile name in a URL path; the forecast
-          sends the chosen saved place's position (never the phone's own) rounded to 0.1 degree (and points 30 and 80 km toward sunrise and
-          sunset, also rounded) to Open-Meteo and nothing about the user to NOAA SWPC - no
+          sends the chosen saved place's position as entered (never the phone's own; points 30 and 80 km toward sunrise and
+          sunset and 7 km around it, rounded) to Open-Meteo and nothing about the user to NOAA SWPC - no
           identifiers, no cookies, no request body;
         * each has its own stored consent (terrain, and forecast_network_consent), consulted on
           every call, so revoking one in Settings takes effect immediately;

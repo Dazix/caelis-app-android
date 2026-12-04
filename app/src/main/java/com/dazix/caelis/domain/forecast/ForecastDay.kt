@@ -59,7 +59,7 @@ object ForecastPlanner {
                 sun = sun,
                 sunrise = sun.sunriseUtc?.let { golden(data.local, data.towardSunrise, it) },
                 sunset = sun.sunsetUtc?.let { golden(data.local, data.towardSunset, it) },
-                fog = sun.sunriseUtc?.let { FogForecaster.outlook(data.local, it, observerElevationMeters) },
+                fog = sun.sunriseUtc?.let { FogForecaster.outlook(data.local, it, observerElevationMeters, data.surroundings) },
                 night = NightSkyScoring.score(data.local, location, astro, naut),
                 astronomicalNight = astro,
                 nauticalNight = naut,

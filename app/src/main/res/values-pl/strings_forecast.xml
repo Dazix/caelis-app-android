@@ -17,7 +17,7 @@
     </plurals>
 
     <string name="forecast_consent_title">Pobierać prognozę pogody?</string>
-    <string name="forecast_consent_body">Prognoza pochodzi z Open-Meteo (pogoda) i NOAA SWPC (zorza polarna). Aby ją pobrać, aplikacja wysyła do Open-Meteo pozycję wybranego zapisanego miejsca zaokrągloną do około 10 km oraz punkty 30 i 80 km w stronę wschodu i zachodu słońca. Twoja bieżąca lokalizacja nigdy nie jest wysyłana. Zapytanie o zorzę nie wysyła nic o Tobie. Jak każda strona, oba serwery widzą Twój adres IP. Nic więcej nie jest wysyłane. Możesz to w każdej chwili wyłączyć w Ustawieniach.</string>
+    <string name="forecast_consent_body">Prognoza pochodzi z Open-Meteo (pogoda) i NOAA SWPC (zorza polarna). Aby ją pobrać, aplikacja wysyła do Open-Meteo pozycję wybranego zapisanego miejsca tak, jak ją wpisano, oraz zaokrąglone punkty 30 i 80 km w stronę wschodu i zachodu słońca i 7 km wokół miejsca. Twoja bieżąca lokalizacja nigdy nie jest wysyłana. Zapytanie o zorzę nie wysyła nic o Tobie. Jak każda strona, oba serwery widzą Twój adres IP. Nic więcej nie jest wysyłane. Możesz to w każdej chwili wyłączyć w Ustawieniach.</string>
     <string name="forecast_consent_allow">Zezwól</string>
     <string name="forecast_consent_decline">Nie teraz</string>
     <string name="forecast_consent_declined">Pobieranie prognozy jest wyłączone. Nic nie zostanie pobrane, dopóki go nie włączysz.</string>
@@ -76,10 +76,11 @@
     <string name="forecast_fog_inversion_yes">Inwersja temperatury: tak</string>
     <string name="forecast_fog_inversion_no">Inwersja temperatury: nie</string>
     <string name="forecast_fog_viewpoint">Twój punkt widokowy: %1$d m</string>
+    <string name="forecast_fog_valley">Dno doliny: %1$d m</string>
     <string name="forecast_fog_sea_no_elevation">Nie oceniono: wysokość tego miejsca jest nieznana. Otwórz je w Słońcu AR z włączonym terenem.</string>
     <string name="forecast_fog_sea_too_low">Nie oceniono: miejsce nie jest dość wysoko nad okolicą, by patrzeć na mgłę z góry.</string>
     <string name="forecast_fog_sea_no_profile">Nie oceniono: model nie ma tu profilu pionowego.</string>
-    <string name="forecast_info_fog">Poranna mgła powstaje, gdy powietrze przy ziemi ochłodzi się do punktu rosy: bezchmurna, bezwietrzna noc i mała różnica między temperaturą a punktem rosy (poniżej 1,5 °C jest bardzo prawdopodobna). Widzialność w modelu poniżej 1 km to już mgła, ale modele często przeoczają cienką mgłę przygruntową. Morze mgieł to warstwa mgły lub niskich chmur widziana z góry: wilgotne powietrze w dolinie, suche nad nim i inwersja temperatury, która je trzyma, a Twój punkt widokowy ponad jej górną granicą.</string>
+    <string name="forecast_info_fog">Poranna mgła powstaje, gdy powietrze przy ziemi ochłodzi się do punktu rosy: bezchmurna, bezwietrzna noc i mała różnica między temperaturą a punktem rosy (poniżej 1,5 °C jest bardzo prawdopodobna). Widzialność w modelu poniżej 1 km to już mgła, ale modele często przeoczają cienką mgłę przygruntową. Morze mgieł to warstwa mgły lub niskich chmur widziana z góry: wilgotne powietrze w dolinie, suche nad nim i inwersja temperatury, która je trzyma, a Twój punkt widokowy ponad jej górną granicą. Morza mgieł szuka się w dolinach do 7 km wokół miejsca.</string>
 
     <string name="forecast_night_title">Nocne niebo</string>
     <string name="forecast_night_dark">Noc astronomiczna %1$s – %2$s</string>
@@ -138,5 +139,5 @@
 
     <string name="settings_section_forecast">Prognoza</string>
     <string name="forecast_settings_enabled">Pobieraj prognozę</string>
-    <string name="forecast_settings_desc">Dla pogody wysyła do Open-Meteo pozycję wybranego miejsca zaokrągloną do około 10 km, nigdy Twoją bieżącą lokalizację; prognoza zorzy z NOAA nie potrzebuje pozycji.</string>
+    <string name="forecast_settings_desc">Dla pogody wysyła do Open-Meteo pozycję wybranego miejsca, nigdy Twoją bieżącą lokalizację; prognoza zorzy z NOAA nie potrzebuje pozycji.</string>
 </resources>

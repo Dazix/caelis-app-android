@@ -155,7 +155,7 @@ class ForecastRepository internal constructor(
             }
         }
 
-        val series = weather ?: cached?.let { listOf(it.local) + it.towardSunrise + it.towardSunset }
+        val series = weather ?: cached?.allSeries
             ?: return ForecastState.Failed(failure ?: ForecastState.Failure.SERVER)
         val data = assemble(series, points, kp ?: cached?.kp.orEmpty(), weatherAt ?: now, kpAt)
         val stale = weather == null && weatherDue
@@ -177,10 +177,12 @@ class ForecastRepository internal constructor(
         kpAt: Instant?,
     ): ForecastData {
         val sunriseCount = points.towardSunrise.size
+        val sunsetCount = points.towardSunset.size
         return ForecastData(
             local = series.first(),
             towardSunrise = series.drop(1).take(sunriseCount),
-            towardSunset = series.drop(1 + sunriseCount),
+            towardSunset = series.drop(1 + sunriseCount).take(sunsetCount),
+            surroundings = series.drop(1 + sunriseCount + sunsetCount),
             kp = kp,
             weatherFetchedAt = weatherAt,
             kpFetchedAt = kpAt,

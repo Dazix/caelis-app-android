@@ -9,7 +9,7 @@ Invariants that were bugs once covering network isolation, manifest queries, clo
   The app used to prove "nothing leaves the device" through the *absence* of `INTERNET`; that permission
   is `normal`, so once declared it cannot be withheld or revoked, and the guarantee is now the source's
   to keep. The terrain downloader sends a tile name, the Open-Meteo/NOAA forecast client sends the
-  chosen saved place's position *rounded to 0.1°* (never the phone's own: the forecast does not use GPS) plus derived points 30 and 80 km toward sunrise and sunset (to
+  chosen saved place's position as entered (four decimals; never the phone's own: the forecast does not use GPS) plus derived points 30 and 80 km toward sunrise and sunset and 7 km around it (rounded, to
   Open-Meteo), and nothing about the user to NOAA SWPC; both servers see the IP address like any website.
   The second file was added by the owner's explicit decision for the forecast, behind its own consent.
   Do not add a third network caller, an analytics SDK, or an HTTP client dependency without deciding,

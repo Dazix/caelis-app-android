@@ -10,7 +10,7 @@ import kotlin.math.abs
 class ForecastRequestTest {
 
     @Test
-    fun `a position is rounded to a tenth of a degree before it goes anywhere`() {
+    fun `a derived position is rounded to a tenth of a degree`() {
         val p = ForecastRequest.round(50.08346, 14.43781)
         assertEquals(50.1, p.latitude, 1e-9)
         assertEquals(14.4, p.longitude, 1e-9)
@@ -26,21 +26,57 @@ class ForecastRequestTest {
     }
 
     @Test
-    fun `the URL carries only the rounded points and the variable list`() {
-        val observer = ForecastRequest.round(50.08346, 14.43781)
+    fun `the saved place is sent as entered, to four decimals and no finer`() {
+        val p = ForecastRequest.place(50.7359512, 15.7398876)
+        assertEquals(50.736, p.latitude, 1e-12)
+        assertEquals(15.7399, p.longitude, 1e-12)
+    }
+
+    @Test
+    fun `the URL carries the place, the derived points rounded coarser, and the variable list`() {
+        val observer = ForecastRequest.place(50.7359512, 15.7398876)
         val points = ForecastRequest.points(observer, sunriseAzimuth = 128.7, sunsetAzimuth = 231.2)
         val url = ForecastRequest.weatherUrl(points)
-        assertTrue(url.startsWith("https://api.open-meteo.com/v1/forecast?latitude=50.1,"))
-        assertFalse("the raw position must not leak into the URL", url.contains("50.08"))
-        assertFalse(url.contains("14.43"))
-        // Every number in the coordinate lists has exactly one decimal.
+        assertTrue(url, url.startsWith("https://api.open-meteo.com/v1/forecast?latitude=50.736,"))
+        assertFalse("nothing finer than four decimals", url.contains("50.73595"))
         val lat = url.substringAfter("latitude=").substringBefore("&").split(",")
         val lon = url.substringAfter("longitude=").substringBefore("&").split(",")
-        assertEquals(5, lat.size)
-        assertEquals(5, lon.size)
-        (lat + lon).forEach { assertTrue(it, Regex("-?\\d+\\.\\d").matches(it)) }
+        // Place, two toward sunrise, two toward sunset, the ring of six.
+        assertEquals(11, lat.size)
+        assertEquals(11, lon.size)
+        assertEquals("15.7399", lon[0])
+        // The horizon points have one decimal, the ring at most two.
+        (lat.subList(1, 5) + lon.subList(1, 5)).forEach { assertTrue(it, Regex("-?\\d+\\.\\d").matches(it)) }
+        (lat.subList(5, 11) + lon.subList(5, 11)).forEach { assertTrue(it, Regex("-?\\d+\\.\\d{1,2}").matches(it)) }
         assertTrue(url.contains("timezone=GMT"))
         assertTrue(url.contains("wind_speed_unit=ms"))
+    }
+
+    @Test
+    fun `the ring around the place lies about seven kilometres out on six bearings`() {
+        val observer = ForecastRequest.place(50.0, 14.0)
+        val ring = ForecastRequest.points(observer, null, null).surroundings
+        assertEquals(6, ring.size)
+        val north = ring[0]
+        // 7 km north is ~0.063 deg of latitude, rounded to 0.01.
+        assertEquals(50.06, north.latitude, 1e-9)
+        assertEquals(14.0, north.longitude, 1e-9)
+        val south = ring[3]
+        assertEquals(49.94, south.latitude, 1e-9)
+        ring.forEach {
+            assertTrue(abs(it.latitude * 100 - Math.round(it.latitude * 100)) < 1e-6)
+            assertTrue(abs(it.longitude * 100 - Math.round(it.longitude * 100)) < 1e-6)
+        }
+    }
+
+    @Test
+    fun `the vertical profile asks for every level from 1000 to 700 hPa`() {
+        assertEquals(listOf(1000, 975, 950, 925, 900, 850, 800, 700), ForecastRequest.PRESSURE_LEVELS)
+        ForecastRequest.PRESSURE_LEVELS.forEach { p ->
+            assertTrue(ForecastRequest.HOURLY_VARIABLES.contains("geopotential_height_${p}hPa"))
+            assertTrue(ForecastRequest.HOURLY_VARIABLES.contains("relative_humidity_${p}hPa"))
+            assertTrue(ForecastRequest.HOURLY_VARIABLES.contains("temperature_${p}hPa"))
+        }
     }
 
     @Test

@@ -15,7 +15,7 @@
     </plurals>
 
     <string name="forecast_consent_title">Wettervorhersage herunterladen?</string>
-    <string name="forecast_consent_body">Die Vorhersage stammt von Open-Meteo (Wetter) und NOAA SWPC (Polarlicht). Dafür sendet die App Open-Meteo die auf etwa 10 km gerundete Position des gewählten gespeicherten Orts sowie Punkte 30 und 80 km Richtung Sonnenaufgang und Sonnenuntergang. Ihr aktueller Standort wird nie gesendet. Die Polarlicht-Anfrage sendet nichts über Sie. Wie jede Website sehen beide Server Ihre IP-Adresse. Sonst wird nichts gesendet. Sie können das jederzeit in den Einstellungen ausschalten.</string>
+    <string name="forecast_consent_body">Die Vorhersage stammt von Open-Meteo (Wetter) und NOAA SWPC (Polarlicht). Dafür sendet die App Open-Meteo die Position des gewählten gespeicherten Orts so, wie Sie sie eingegeben haben, sowie gerundete Punkte 30 und 80 km Richtung Sonnenaufgang und Sonnenuntergang und 7 km rund um den Ort. Ihr aktueller Standort wird nie gesendet. Die Polarlicht-Anfrage sendet nichts über Sie. Wie jede Website sehen beide Server Ihre IP-Adresse. Sonst wird nichts gesendet. Sie können das jederzeit in den Einstellungen ausschalten.</string>
     <string name="forecast_consent_allow">Erlauben</string>
     <string name="forecast_consent_decline">Nicht jetzt</string>
     <string name="forecast_consent_declined">Vorhersage-Downloads sind aus. Nichts wird geladen, bis Sie sie erlauben.</string>
@@ -74,10 +74,11 @@
     <string name="forecast_fog_inversion_yes">Temperaturinversion: ja</string>
     <string name="forecast_fog_inversion_no">Temperaturinversion: nein</string>
     <string name="forecast_fog_viewpoint">Ihr Standpunkt: %1$d m</string>
+    <string name="forecast_fog_valley">Talboden: %1$d m</string>
     <string name="forecast_fog_sea_no_elevation">Nicht bewertet: Die Höhe dieses Orts ist unbekannt. Öffnen Sie ihn in Sonne AR mit Gelände.</string>
     <string name="forecast_fog_sea_too_low">Nicht bewertet: Der Ort liegt nicht hoch genug über der Umgebung, um auf Nebel hinabzusehen.</string>
     <string name="forecast_fog_sea_no_profile">Nicht bewertet: Das Modell hat hier kein Höhenprofil.</string>
-    <string name="forecast_info_fog">Morgennebel entsteht, wenn sich die Luft am Boden bis zum Taupunkt abkühlt: eine klare, windstille Nacht und ein kleiner Abstand zwischen Temperatur und Taupunkt (unter 1,5 °C sehr wahrscheinlich). Sichtweite im Modell unter 1 km gilt schon als Nebel, dünnen Bodennebel übersehen Modelle aber oft. Ein Nebelmeer ist eine Nebel- oder Hochnebelschicht von oben gesehen: feuchte Luft im Tal, trockene darüber und eine Inversion, die sie hält, und Ihr Standpunkt über ihrer Obergrenze.</string>
+    <string name="forecast_info_fog">Morgennebel entsteht, wenn sich die Luft am Boden bis zum Taupunkt abkühlt: eine klare, windstille Nacht und ein kleiner Abstand zwischen Temperatur und Taupunkt (unter 1,5 °C sehr wahrscheinlich). Sichtweite im Modell unter 1 km gilt schon als Nebel, dünnen Bodennebel übersehen Modelle aber oft. Ein Nebelmeer ist eine Nebel- oder Hochnebelschicht von oben gesehen: feuchte Luft im Tal, trockene darüber und eine Inversion, die sie hält, und Ihr Standpunkt über ihrer Obergrenze. Das Nebelmeer wird in den Tälern bis 7 km rund um den Ort gesucht.</string>
 
     <string name="forecast_night_title">Nachthimmel</string>
     <string name="forecast_night_dark">Astronomisch dunkel %1$s – %2$s</string>
@@ -136,5 +137,5 @@
 
     <string name="settings_section_forecast">Vorhersage</string>
     <string name="forecast_settings_enabled">Vorhersage herunterladen</string>
-    <string name="forecast_settings_desc">Sendet für das Wetter die auf etwa 10 km gerundete Position des gewählten Orts an Open-Meteo, nie Ihren aktuellen Standort; die Polarlicht-Vorhersage von NOAA braucht keine Position.</string>
+    <string name="forecast_settings_desc">Sendet für das Wetter die Position des gewählten Orts an Open-Meteo, nie Ihren aktuellen Standort; die Polarlicht-Vorhersage von NOAA braucht keine Position.</string>
 </resources>

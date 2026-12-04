@@ -34,7 +34,7 @@ PREDPOVEĎ PRE FOTOGRAFOV
 
 SÚKROMIE NA PRVOM MIESTE
 • Žiadne reklamy, žiadna analytika, žiadny účet
-• Internet len na stiahnutie terénu a názvov vrcholov (názov mapového štvorca 1° × 1°, žiadne súradnice) a pre predpoveď dáta o počasí a polárnej žiare (poloha vybraného miesta zaokrúhlená na cca 10 km) – vždy len s vaším súhlasom a servery vidia vašu IP adresu ako každý web
+• Internet len na stiahnutie terénu a názvov vrcholov (názov mapového štvorca 1° × 1°, žiadne súradnice) a pre predpoveď dáta o počasí a polárnej žiare (poloha vybraného miesta) – vždy len s vaším súhlasom a servery vidia vašu IP adresu ako každý web
 • Voliteľné Google ARCore pre stabilnejšie AR je predvolene vypnuté; skôr než ho zapnete, aplikácia vám povie, čo Google dostáva
 • Otvorený zdrojový kód pod licenciou GPL-3.0
 

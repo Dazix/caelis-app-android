@@ -3,8 +3,8 @@ package com.dazix.caelis.domain.forecast
 import java.time.Instant
 
 /**
- * One pressure level of the model's vertical profile. 925, 850 and 700 hPa lie at roughly 750, 1500
- * and 3000 m; [heightMeters] is the model's own geopotential height for that hour, never a constant.
+ * One pressure level of the model's vertical profile, 1000 to 700 hPa: roughly sea level to 3000 m,
+ * about 250 m apart; [heightMeters] is the model's own geopotential height for that hour, never a constant.
  */
 data class PressureLevel(
     val hPa: Int,
@@ -73,8 +73,9 @@ data class KpSlot(val start: Instant, val kp: Double, val kind: KpKind) {
 
 /**
  * Everything one fetch brings: the observer's own point, the points towards the sunrise and sunset
- * horizons (nearest first), and the Kp outlook. [kp] is empty when the aurora fetch failed or has not
- * run; the weather is still shown.
+ * horizons (nearest first), the ring around the place ([surroundings], where the valleys of a sea of fog
+ * are looked for), and the Kp outlook. [kp] is empty when the aurora fetch failed or has not run; the
+ * weather is still shown.
  */
 data class ForecastData(
     val local: WeatherSeries,
@@ -83,4 +84,8 @@ data class ForecastData(
     val kp: List<KpSlot>,
     val weatherFetchedAt: Instant,
     val kpFetchedAt: Instant?,
-)
+    val surroundings: List<WeatherSeries> = emptyList(),
+) {
+    /** In request order ([ForecastPoints.all]). */
+    val allSeries: List<WeatherSeries> get() = listOf(local) + towardSunrise + towardSunset + surroundings
+}

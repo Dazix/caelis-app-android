@@ -92,6 +92,24 @@ class ForecastRepositoryTest {
     }
 
     @Test
+    fun `the series after the horizon points are the ring around the place, from the cache too`() = runTest {
+        val ringPoints = ForecastPoints(
+            observer = ForecastRequest.round(50.1, 14.4),
+            towardSunrise = emptyList(),
+            towardSunset = emptyList(),
+            surroundings = listOf(ForecastRequest.round(50.2, 14.0)),
+        )
+        val client = FakeClient({ twoPoints }, { kp })
+        val fresh = repo(client).load(ringPoints) as ForecastState.Ready
+        assertTrue(fresh.data.towardSunset.isEmpty())
+        assertEquals(1, fresh.data.surroundings.size)
+        now = now.plus(Duration.ofMinutes(20))
+        val cached = repo(client).load(ringPoints) as ForecastState.Ready
+        assertEquals(1, client.weatherCalls)
+        assertEquals(1, cached.data.surroundings.size)
+    }
+
+    @Test
     fun `offline after the TTL shows the cached forecast as stale with the reason`() = runTest {
         val client = FakeClient({ twoPoints }, { kp })
         repo(client).load(points)

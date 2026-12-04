@@ -1,5 +1,6 @@
 package com.dazix.caelis.data.forecast
 
+import com.dazix.caelis.domain.forecast.ForecastRequest
 import com.dazix.caelis.domain.forecast.KpKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -33,9 +34,16 @@ class ForecastCodecTest {
         assertEquals(Instant.ofEpochSecond(1796342400), h.time)
         assertEquals(100.0, h.cloudTotal!!, 1e-9)
         assertEquals(23540.0, h.visibilityMeters!!, 1e-9)
-        assertEquals(3, h.levels.size)
-        assertEquals(listOf(925, 850, 700), h.levels.map { it.hPa })
-        assertTrue("geopotential height of 925 hPa is a few hundred metres", h.levels[0].heightMeters!! in 300.0..1200.0)
+        // Every requested level is there; the fixture predates the finer profile and carries only
+        // 925/850/700, so the others must read as unknown, never as 0.
+        assertEquals(ForecastRequest.PRESSURE_LEVELS, h.levels.map { it.hPa })
+        val l925 = h.levels.single { it.hPa == 925 }
+        assertTrue("geopotential height of 925 hPa is a few hundred metres", l925.heightMeters!! in 300.0..1200.0)
+        h.levels.filter { it.hPa !in setOf(925, 850, 700) }.forEach {
+            assertNull(it.temperatureC)
+            assertNull(it.relativeHumidity)
+            assertNull(it.heightMeters)
+        }
         assertTrue(series[1].longitude < 14.2)
     }
 

@@ -8,11 +8,14 @@ Invariants that were bugs once, or would be easy to break, in `domain/forecast/`
   and without a chosen place nothing is fetched. Sync joins the two AR screens only
   (`PlaceSelectionPolicy`): their shared choice may be GPS, so the forecast keeps its own slot
   (`PlaceSelectionPolicyTest`).
-- **Only a rounded position reaches a URL.** `RoundedPoint` has a private constructor and one factory that
-  rounds to 0.1° (`ForecastRequest.GRID_DEGREES`, ~10 km); `ForecastRequest` builds every URL
-  (`weatherUrl`, `NOAA_KP_URL`) and `ForecastClient` builds none (`NetworkIsolationTest` pins both). The
-  horizon points 30 and 80 km toward sunrise and sunset are derived from the rounded observer and rounded
-  again, and the bearing is rounded to 5° (`BEARING_STEP_DEGREES`) first, so the points and the cache key
+- **Only a position rounded by `ForecastRequest` reaches a URL.** `RoundedPoint` has a private constructor
+  and one factory that rounds; `ForecastRequest` alone picks the grid and builds every URL (`weatherUrl`,
+  `NOAA_KP_URL`), `ForecastClient` builds none (`NetworkIsolationTest` pins both). The saved place goes
+  as entered, to four decimals (`PLACE_GRID_DEGREES`, ~10 m): the owner decided it, because the place is
+  typed by the user, never the phone's position, and rounded to 0.1° a summit landed in the valley below,
+  with the valley's temperature. Derived points sample an area and stay coarse: the horizon points 30 and
+  80 km toward sunrise and sunset to 0.1° (`GRID_DEGREES`), the ring 7 km around the place to 0.01°
+  (`SURROUNDINGS_GRID_DEGREES`). For the horizon points the bearing is rounded to 5° (`BEARING_STEP_DEGREES`) first, so the points and the cache key
   change weekly with the Sun's azimuth, not daily. `ForecastRequestTest` pins the rounding.
 - **The Kp request carries no position.** The NOAA SWPC URL has no query at all; the forecast sends nothing
   about the user to it. The weather request carries the points and the variable list, no identifiers, no
@@ -46,8 +49,13 @@ Invariants that were bugs once, or would be easy to break, in `domain/forecast/`
   cloud and night the same grey. Cloud cells have a 0-100 % scale in the legend, not "darker is more",
   which is backwards in the dark theme.
 - **The sea of fog is not judged without a viewpoint height.** `FogOutlook` needs the viewpoint's height
-  above sea level to compare with the 925/850/700 hPa inversion and returns "no height" without it. The
-  height is the terrain profile's ground when the shared profile is this place's; there is no other source. A viewpoint not clearly above the model's ground has
+  above sea level to compare with the pressure-level profile and returns "no height" without it. The
+  height is the terrain profile's ground when the shared profile is this place's, else the height Open-Meteo reports for the place, which is sent as entered and so is the elevation model's at the place itself (`ForecastViewModel.viewpointHeight`).
+  The sea of fog lies in the valleys, so it is judged on the place's own column and on each of the six
+  columns of the ring (`ForecastRequest.SURROUNDINGS_*`), each against its own ground, and the best one
+  counts: with the place sent exactly, its own column stands on the summit with nothing below it. The
+  profile has every level from 1000 to 700 hPa (about 250 m apart); with 925/850/700 only, a summit at
+  1000 m was compared with air 450 m above it. A viewpoint not clearly above the model's ground has
   nothing to look down on. `FogOutlookTest` pins it.
 - **Twilight comes from the Sun's geometric elevation, found by bisection.** `TwilightCalculator` bisects
   `SolarPositionCalculator` against the depth's threshold, not a table or the refracted elevation, so

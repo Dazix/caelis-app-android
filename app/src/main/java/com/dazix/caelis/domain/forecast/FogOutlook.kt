@@ -21,7 +21,7 @@ data class RadiationFog(
 
 /** Why a sea of fog was not judged at all. */
 enum class SeaOfFogUnknown {
-    /** No height for the viewpoint: no GPS altitude and no terrain profile for this spot. */
+    /** No height for the viewpoint: no terrain profile for this place yet. */
     NO_ELEVATION,
     /** The viewpoint is not meaningfully above the model's ground there: nothing to look down on. */
     TOO_LOW,
@@ -32,13 +32,15 @@ enum class SeaOfFogUnknown {
 /**
  * Looking down on a fog or stratus layer: humid air near the ground that ends below the observer, dry
  * air above it, and (what holds it there) a temperature inversion. [chance] 0–100, [layerTopMeters]
- * the estimated top of the humid layer, both over the morning window.
+ * the estimated top of the humid layer, both over the morning window. [groundMeters] is the ground of
+ * the column it was found in: the place's own, or a valley of the ring around it.
  */
 data class SeaOfFog(
     val chance: Int,
     val layerTopMeters: Double?,
     val inversion: Boolean,
     val peak: Instant?,
+    val groundMeters: Double? = null,
 ) {
     val band: ScoreBand get() = ScoreBand.of(chance)
 }
@@ -65,13 +67,27 @@ object FogForecaster {
      * @param sunrise the morning in question; the dawn window is 3 h before to 1 h after it, the night
      * the 6 h before that.
      * @param observerElevationMeters the viewpoint's height above sea level, null when unknown.
+     * @param surroundings the ring of points around the place. A sea of fog lies in the valleys, and
+     * with the place sent exactly the place's own column stands on the summit itself, with nothing below
+     * it to judge; each valley is judged on its own column and the best one counts.
      */
-    fun outlook(series: WeatherSeries, sunrise: Instant, observerElevationMeters: Double?): FogOutlook {
+    fun outlook(
+        series: WeatherSeries,
+        sunrise: Instant,
+        observerElevationMeters: Double?,
+        surroundings: List<WeatherSeries> = emptyList(),
+    ): FogOutlook {
+        fun morningOf(s: WeatherSeries) = s.between(sunrise.minusSeconds(3 * 3600), sunrise.plusSeconds(2 * 3600 + 1))
         val dawn = series.between(sunrise.minusSeconds(3 * 3600), sunrise.plusSeconds(3600 + 1))
         val night = series.between(sunrise.minusSeconds(9 * 3600), sunrise.minusSeconds(3 * 3600))
-        val morning = series.between(sunrise.minusSeconds(3 * 3600), sunrise.plusSeconds(2 * 3600 + 1))
         val radiation = radiation(dawn, night)
-        val (sea, unknown) = seaOfFog(morning, series.elevationMeters, observerElevationMeters)
+        val verdicts = (listOf(series) + surroundings).map { seaOfFog(morningOf(it), it.elevationMeters, observerElevationMeters) }
+        val judged = verdicts.mapNotNull { it.first }
+        val (sea, unknown) = when {
+            judged.isNotEmpty() -> judged.maxBy { it.chance } to null
+            // Not judged anywhere: say the most telling reason, a height first, then "too low".
+            else -> null to verdicts.mapNotNull { it.second }.minByOrNull { it.ordinal }
+        }
         return FogOutlook(radiation, sea, unknown)
     }
 
@@ -175,9 +191,9 @@ object FogForecaster {
             val next = profile.firstOrNull { it.heightM > lastHumid.heightM }
             val top = if (next != null) (lastHumid.heightM + next.heightM) / 2 else lastHumid.heightM
             val chance = Math.round(p * 100).toInt()
-            if (best == null || chance > best.chance) best = SeaOfFog(chance, top, inversion, h.time)
+            if (best == null || chance > best.chance) best = SeaOfFog(chance, top, inversion, h.time, ground)
         }
         if (!anyProfile) return null to SeaOfFogUnknown.NO_PROFILE
-        return (best ?: SeaOfFog(0, null, false, null)) to null
+        return (best ?: SeaOfFog(0, null, false, null, ground)) to null
     }
 }

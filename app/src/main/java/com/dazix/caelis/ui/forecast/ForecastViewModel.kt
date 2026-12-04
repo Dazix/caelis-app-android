@@ -10,6 +10,7 @@ import com.dazix.caelis.data.horizon.HorizonRepository
 import com.dazix.caelis.data.horizon.HorizonState
 import com.dazix.caelis.data.location.SavedPlaceRepository
 import com.dazix.caelis.domain.forecast.AuroraOutlook
+import com.dazix.caelis.domain.forecast.ForecastData
 import com.dazix.caelis.domain.forecast.ForecastDay
 import com.dazix.caelis.domain.forecast.ForecastPlanner
 import com.dazix.caelis.domain.forecast.ForecastRequest
@@ -66,8 +67,8 @@ class ForecastViewModel(application: Application) : AndroidViewModel(application
 
     /**
      * The viewpoint's height for the sea of fog: the terrain profile's ground under the place when the
-     * shared profile is this spot's (exact, from the elevation model). Otherwise there is none, and the
-     * verdict says so.
+     * shared profile is this spot's (exact, from the elevation model, plus the eye). Without one,
+     * [viewpointHeight] falls back to the height Open-Meteo reports for the place itself.
      */
     private val elevation: StateFlow<Double?> = combine(observer, horizonRepository.state) { obs, h ->
         val profile = (h as? HorizonState.Ready)?.profile
@@ -92,7 +93,7 @@ class ForecastViewModel(application: Application) : AndroidViewModel(application
             days = if (obs == null) emptyList() else days,
             aurora = if (obs == null) null else aurora,
             selectedDay = day.coerceIn(0, (days.size - 1).coerceAtLeast(0)),
-            elevationMeters = elev,
+            elevationMeters = viewpointHeight(elev, (state as? ForecastState.Ready)?.data),
             places = places,
         )
     }.stateIn(
@@ -122,12 +123,21 @@ class ForecastViewModel(application: Application) : AndroidViewModel(application
                     emptyList<ForecastDay>() to null
                 } else {
                     withContext(Dispatchers.Default) {
-                        ForecastPlanner.days(data, o.location, o.zone, e, LocalDate.now(o.zone))
+                        ForecastPlanner.days(data, o.location, o.zone, viewpointHeight(e, data), LocalDate.now(o.zone))
                     }
                 }
             }
         }
     }
+
+    /**
+     * The terrain profile's height when there is one, else the place's own height as Open-Meteo reports
+     * it. The place is sent as entered, so that height is the elevation model's at the place itself
+     * (Sněžka 1571 m for 1603), not a valley's: good enough to look down on a fog layer, and the sea of
+     * fog no longer needs the place opened in Sun AR first.
+     */
+    private fun viewpointHeight(profileHeight: Double?, data: ForecastData?): Double? =
+        profileHeight ?: data?.local?.elevationMeters
 
     private fun observerAt(place: SavedPlace): Observer =
         // GeoLocation.DEFAULT is never used: with a place, the policy takes the place's position and zone.
@@ -136,7 +146,7 @@ class ForecastViewModel(application: Application) : AndroidViewModel(application
     private fun request(location: GeoLocation, zone: ZoneId, force: Boolean, restart: Boolean = force) {
         val today = SolarDayTimesCalculator.calculate(LocalDate.now(zone), location, zone)
         val points = ForecastRequest.points(
-            ForecastRequest.round(location.latitude, location.longitude),
+            ForecastRequest.place(location.latitude, location.longitude),
             today.sunriseAzimuth,
             today.sunsetAzimuth,
         )

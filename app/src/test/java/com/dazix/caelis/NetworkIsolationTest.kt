@@ -29,8 +29,9 @@ class NetworkIsolationTest {
      * The files allowed to touch the network, as path suffixes.
      *
      * A new entry is the decision to argue about — not the test. The second one, the forecast client,
-     * was argued: a weather forecast needs a position, so it sends one rounded to 0.1°, behind its own
-     * consent (see the forecast tests below and `docs/invariants/forecast.md`).
+     * was argued: a weather forecast needs a position, so it sends the saved place the user entered (never
+     * the phone's own) and coarsely rounded points around it, behind its own consent (see the forecast
+     * tests below and `docs/invariants/forecast.md`).
      */
     private val allowedNetworkFiles = listOf(
         "com/dazix/caelis/data/horizon/DemTileDownloader.kt",
@@ -104,7 +105,7 @@ class NetworkIsolationTest {
     private val forecastClient = "com/dazix/caelis/data/forecast/ForecastClient.kt"
 
     /**
-     * Every URL the forecast opens is built by ForecastRequest, which only accepts rounded points. A
+     * Every URL the forecast opens is built by ForecastRequest, which only accepts points it rounded. A
      * string literal URL or a coordinate formatted here would bypass the rounding unseen.
      */
     @Test
@@ -121,7 +122,7 @@ class NetworkIsolationTest {
     }
 
     @Test
-    fun `the forecast request rounds before it sends and the Kp URL carries nothing`() {
+    fun `the forecast request picks every grid itself and the Kp URL carries nothing`() {
         val request = mainSources()
             .single { it.invariantPath().endsWith("com/dazix/caelis/domain/forecast/ForecastRequest.kt") }
             .readText()
@@ -129,7 +130,16 @@ class NetworkIsolationTest {
         // weatherUrl takes nothing else.
         assertTrue(request.contains("class RoundedPoint private constructor"))
         assertTrue(request.contains("fun weatherUrl(points: ForecastPoints)"))
+        // The grids are decided here and nowhere else: the place to four decimals (as entered, the
+        // owner's decision), the derived points coarser.
+        assertTrue(request.contains("const val PLACE_GRID_DEGREES = 0.0001"))
         assertTrue(request.contains("const val GRID_DEGREES = 0.1"))
+        assertTrue(request.contains("const val SURROUNDINGS_GRID_DEGREES = 0.01"))
+        val elsewhere = mainSources()
+            .filterNot { it.invariantPath().endsWith("com/dazix/caelis/domain/forecast/ForecastRequest.kt") }
+            .filter { it.readText().contains("RoundedPoint.of(") }
+            .map { it.invariantPath() }
+        assertEquals("only ForecastRequest picks a grid", emptyList<String>(), elsewhere)
         val kp = Regex("""NOAA_KP_URL = "([^"]+)"""").find(request)!!.groupValues[1]
         assertFalse("the Kp request must not carry a query", kp.contains("?"))
     }
