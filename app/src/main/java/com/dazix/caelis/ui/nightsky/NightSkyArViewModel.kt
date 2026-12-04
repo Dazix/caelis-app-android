@@ -914,13 +914,18 @@ class NightSkyArViewModel(application: Application) : AndroidViewModel(applicati
         }
 
         // Keep a terrain profile for wherever the observer is, on the same terms as the Sun AR
-        // screen: debounced, rounded to about 110 m, and a no-op when the layer is switched off.
-        // The first usable fix goes through at once: debouncing it only delayed the stored profile,
-        // and the repository already ignores repeats of the same rounded position.
+        // screen: only a change of the request counts (ObserverPolicy.profileRequestKey; a debounce
+        // on the raw observer never settled under GPS, which reports every second from three
+        // providers), debounced, and a no-op when the layer is switched off. The first usable fix
+        // goes through at once: debouncing it only delayed the stored profile.
         viewModelScope.launch {
             // A virtual place is exact, so it counts as a fix: no waiting, no GPS.
             var firstFixSeen = false
             combine(observer, horizonSettings) { obs, cfg -> obs to cfg }
+                .distinctUntilChanged { a, b ->
+                    a.second == b.second &&
+                        ObserverPolicy.profileRequestKey(a.first) == ObserverPolicy.profileRequestKey(b.first)
+                }
                 .debounce { (obs, _) ->
                     if (!firstFixSeen && obs.canRequestProfile) {
                         firstFixSeen = true
