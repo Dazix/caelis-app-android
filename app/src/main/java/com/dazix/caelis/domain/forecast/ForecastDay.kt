@@ -3,6 +3,7 @@ package com.dazix.caelis.domain.forecast
 import com.dazix.caelis.domain.solar.DarkWindow
 import com.dazix.caelis.domain.solar.GeoLocation
 import com.dazix.caelis.domain.solar.LunarDayTimesCalculator
+import com.dazix.caelis.domain.solar.LunarPositionCalculator
 import com.dazix.caelis.domain.solar.SolarDayTimes
 import com.dazix.caelis.domain.solar.SolarDayTimesCalculator
 import com.dazix.caelis.domain.solar.TwilightCalculator
@@ -25,6 +26,8 @@ data class ForecastDay(
     val astronomicalNight: DarkWindow,
     val nauticalNight: DarkWindow,
     val moonIllumination: Double,
+    /** The Moon-Sun elongation at midnight after [date], 0-360° (under 180 waxing), for drawing its phase. */
+    val moonElongationDegrees: Double,
     val aurora: AuroraSlot?,
     /** The local hours of the day, for the timeline. */
     val hours: List<WeatherHour>,
@@ -64,6 +67,7 @@ object ForecastPlanner {
                 astronomicalNight = astro,
                 nauticalNight = naut,
                 moonIllumination = LunarDayTimesCalculator.calculate(date, location, zone).illuminationPercent / 100.0,
+                moonElongationDegrees = LunarPositionCalculator.computePosition(dayEnd, location).elongationDegrees,
                 aurora = aurora?.bestIn(naut),
                 hours = hours,
             )

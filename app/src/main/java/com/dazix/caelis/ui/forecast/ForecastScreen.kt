@@ -41,6 +41,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -49,9 +50,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -68,6 +72,7 @@ import com.dazix.caelis.domain.forecast.FogOutlook
 import com.dazix.caelis.domain.forecast.ForecastDay
 import com.dazix.caelis.domain.forecast.GoldenReason
 import com.dazix.caelis.domain.forecast.GoldenScore
+import com.dazix.caelis.domain.forecast.MoonPhaseShape
 import com.dazix.caelis.domain.forecast.NightSkyScore
 import com.dazix.caelis.domain.forecast.ScoreBand
 import com.dazix.caelis.domain.forecast.SeaOfFog
@@ -112,11 +117,15 @@ fun ForecastScreen(viewModel: ForecastViewModel = viewModel()) {
     ScreenScaffold(
         title = stringResource(R.string.forecast_title),
         subtitle = subtitle,
+        titleNote = (ui.state as? ForecastState.Ready)?.data?.weatherFetchedAt?.let {
+            stringResource(R.string.forecast_updated, timeFormatter.format(it))
+        },
         trailing = {
             PlacesButton(
                 place = place,
                 onClick = { showPlaces = true },
                 accent = MaterialTheme.colorScheme.primary,
+                activeContent = MaterialTheme.colorScheme.onPrimary,
                 idleTint = MaterialTheme.colorScheme.onSurface,
                 size = 48.dp,
                 idleDescription = stringResource(R.string.forecast_choose_place),
@@ -135,7 +144,6 @@ fun ForecastScreen(viewModel: ForecastViewModel = viewModel()) {
             }
         },
     ) {
-        var updated: Instant? = null
         when (val state = ui.state) {
             ForecastState.NoInternetPermission -> SectionCard(
                 title = stringResource(R.string.forecast_unavailable_title),
@@ -159,7 +167,6 @@ fun ForecastScreen(viewModel: ForecastViewModel = viewModel()) {
                         OutlinedButton(onClick = viewModel::refresh) { Text(stringResource(R.string.forecast_retry)) }
                     }
                     is ForecastState.Ready -> {
-                        updated = state.data.weatherFetchedAt
                         ReadyContent(
                             ui = ui,
                             state = state,
@@ -173,7 +180,7 @@ fun ForecastScreen(viewModel: ForecastViewModel = viewModel()) {
                 }
             }
         }
-        AttributionText(updated?.let { timeFormatter.format(it) })
+        AttributionText()
     }
 
     info?.let { paragraphs ->
@@ -202,6 +209,7 @@ fun ForecastScreen(viewModel: ForecastViewModel = viewModel()) {
                 container = MaterialTheme.colorScheme.surfaceContainerLow,
                 content = MaterialTheme.colorScheme.onSurface,
                 accent = MaterialTheme.colorScheme.primary,
+                activeContent = MaterialTheme.colorScheme.onPrimary,
             ),
             onSelect = viewModel::selectPlace,
             onSave = viewModel::savePlace,
@@ -294,11 +302,11 @@ private fun ReadyContent(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         shape = MaterialTheme.shapes.large,
     ) {
-        GoldenRow("sunrise", AppIcons.Sunrise, R.string.forecast_sunrise, day.sun.sunriseUtc, day.sunrise, time, onInfo, first = true)
-        GoldenRow("sunset", AppIcons.Sunset, R.string.forecast_sunset, day.sun.sunsetUtc, day.sunset, time, onInfo)
+        GoldenRow("sunrise", AppIcons.Sunrise, R.string.forecast_sunrise, day.sun.sunriseUtc, day.sunrise, time, onInfo, first = true, motif = ForecastMotif.Sunrise)
+        GoldenRow("sunset", AppIcons.Sunset, R.string.forecast_sunset, day.sun.sunsetUtc, day.sunset, time, onInfo, motif = ForecastMotif.Sunset)
         FogRow(day.fog, time, onInfo)
         day.fog?.seaOfFog?.let { SeaOfFogRow(it, ui.elevationMeters, onInfo) }
-        NightRow(day, time, onInfo)
+        NightRow(day, ui.observer?.location?.latitude ?: 0.0, time, onInfo)
         AuroraRow(day, ui.aurora, time, onInfo)
     }
 
@@ -375,19 +383,25 @@ private fun OutlookRow(
     info: List<Int>,
     onInfo: (List<Int>) -> Unit,
     first: Boolean = false,
+    motif: ForecastMotif? = null,
     details: @Composable ColumnScope.() -> Unit,
 ) {
     var expanded by rememberSaveable(key = "forecast_row_$key") { mutableStateOf(false) }
     val turn by animateFloatAsState(if (expanded) 180f else 0f, label = "expand")
+    var headerHeight by remember { mutableIntStateOf(0) }
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    // The header plus the row's padding above and the closed score bar below it.
+    val motifHeight = with(LocalDensity.current) { headerHeight + 36.dp.toPx() }
     if (!first) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .forecastMotif(motif, dark, motifHeight)
             .clickable(onClickLabel = stringResource(R.string.forecast_show_details)) { expanded = !expanded }
             .heightIn(min = 72.dp)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.onSizeChanged { headerHeight = it.height }) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(28.dp))
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -497,6 +511,7 @@ private fun GoldenRow(
     time: DateTimeFormatter,
     onInfo: (List<Int>) -> Unit,
     first: Boolean = false,
+    motif: ForecastMotif? = null,
 ) {
     val summary = when {
         at == null -> stringResource(R.string.forecast_no_event)
@@ -505,6 +520,7 @@ private fun GoldenRow(
     }
     OutlookRow(
         key = key,
+        motif = motif,
         icon = icon,
         title = title,
         time = at?.let { time.format(it) },
@@ -553,6 +569,7 @@ private fun FogRow(fog: FogOutlook?, time: DateTimeFormatter, onInfo: (List<Int>
     }
     OutlookRow(
         key = "fog",
+        motif = ForecastMotif.Fog,
         icon = AppIcons.Atmosphere,
         title = R.string.forecast_fog_radiation,
         time = null,
@@ -589,6 +606,7 @@ private fun SeaOfFogRow(sea: SeaOfFog, elevation: Double?, onInfo: (List<Int>) -
     val top = sea.layerTopMeters?.takeIf { sea.band != ScoreBand.WEAK }
     OutlookRow(
         key = "sea_of_fog",
+        motif = ForecastMotif.SeaOfFog,
         icon = AppIcons.Landscape,
         title = R.string.forecast_fog_sea,
         time = null,
@@ -609,7 +627,7 @@ private fun SeaOfFogRow(sea: SeaOfFog, elevation: Double?, onInfo: (List<Int>) -
 }
 
 @Composable
-private fun NightRow(day: ForecastDay, time: DateTimeFormatter, onInfo: (List<Int>) -> Unit) {
+private fun NightRow(day: ForecastDay, latitude: Double, time: DateTimeFormatter, onInfo: (List<Int>) -> Unit) {
     val night: NightSkyScore? = day.night
     val start = night?.window?.start
     val end = night?.window?.end
@@ -631,6 +649,7 @@ private fun NightRow(day: ForecastDay, time: DateTimeFormatter, onInfo: (List<In
     }
     OutlookRow(
         key = "night",
+        motif = ForecastMotif.Night(MoonPhaseShape.of(day.moonElongationDegrees, latitude)),
         icon = AppIcons.NightSky,
         title = R.string.forecast_night_title,
         time = null,
@@ -700,6 +719,7 @@ private fun AuroraRow(day: ForecastDay, outlook: AuroraOutlook?, time: DateTimeF
     }
     OutlookRow(
         key = "aurora",
+        motif = ForecastMotif.Aurora,
         icon = AppIcons.AutoAwesome,
         title = R.string.forecast_aurora_title,
         time = null,
@@ -758,15 +778,8 @@ private fun KpStrip(outlook: AuroraOutlook, time: DateTimeFormatter) {
 }
 
 @Composable
-private fun AttributionText(updated: String?) {
+private fun AttributionText() {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 4.dp)) {
-        updated?.let {
-            Text(
-                stringResource(R.string.forecast_updated, it),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
         Text(
             stringResource(R.string.forecast_disclaimer),
             style = MaterialTheme.typography.bodySmall,

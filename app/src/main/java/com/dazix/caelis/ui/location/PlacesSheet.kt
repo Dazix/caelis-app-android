@@ -73,6 +73,8 @@ data class PlacesSheetColors(
     val container: Color,
     val content: Color,
     val accent: Color,
+    /** Text and icons on [accent]: black for the AR screens' light accents, `onPrimary` for a theme accent. */
+    val activeContent: Color = Color.Black,
     val scrim: Color = Color.Black.copy(alpha = 0.5f),
 )
 
@@ -120,7 +122,7 @@ fun PlacesSheet(
         MaterialTheme(
             colorScheme = base.copy(
                 primary = colors.accent,
-                onPrimary = Color.Black,
+                onPrimary = colors.activeContent,
                 primaryContainer = colors.accent.copy(alpha = 0.22f),
                 onPrimaryContainer = colors.content,
                 surface = colors.container,

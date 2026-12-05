@@ -60,9 +60,9 @@ private val AxisHeight: Dp = 18.dp
  * not theme roles: on a monochrome dynamic palette the theme gave four greys that could not be told
  * apart, and the colours of the sky are what the row means. They also differ in lightness.
  */
-private val NightColor = Color(0xFF1B2440)
-private val TwilightColor = Color(0xFF5468A8)
-private val GoldenColor = Color(0xFFF2A93B)
+internal val NightColor = Color(0xFF1B2440)
+internal val TwilightColor = Color(0xFF5468A8)
+internal val GoldenColor = Color(0xFFF2A93B)
 private val DayColor = Color(0xFF9CC7F0)
 
 /**
