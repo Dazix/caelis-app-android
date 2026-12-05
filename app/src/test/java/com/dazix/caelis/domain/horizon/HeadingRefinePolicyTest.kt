@@ -18,6 +18,19 @@ class HeadingRefinePolicyTest {
         assertEquals(Decision.WAIT, ask(10_000L, swings = 1))
     }
 
+    /**
+     * A refine attempt at [t] answering [first], the confirming one [HeadingRefinePolicy.CONFIRM_MS]
+     * later answering [second]; returns the second answer. The first never moves anything.
+     */
+    private fun HeadingRefinePolicy.twoFits(t: Long, swings: Int, first: Double, second: Double, cal: Double): Double? {
+        onAttemptStarted()
+        assertNull(onRefine(t, fitAzimuthDegrees = first, calibrationDegrees = cal))
+        assertEquals(Decision.WAIT, ask(t + HeadingRefinePolicy.CONFIRM_MS - 1, swings = swings))
+        assertEquals(Decision.REFINE, ask(t + HeadingRefinePolicy.CONFIRM_MS, swings = swings))
+        onAttemptStarted()
+        return onRefine(t + HeadingRefinePolicy.CONFIRM_MS, fitAzimuthDegrees = second, calibrationDegrees = cal)
+    }
+
     @Test
     fun `nothing is refined before an alignment`() {
         val policy = HeadingRefinePolicy()
@@ -46,13 +59,13 @@ class HeadingRefinePolicyTest {
     fun `the step is what moved since the fit`() {
         val policy = afterFitAndSwing()
         policy.ask(12_000L, swings = 1)
-        policy.onAttemptStarted()
-        // The calibration is 4°, the fit now wants 5.2°: the game vector jumped 1.2°.
-        val step = policy.onRefine(12_500L, fitAzimuthDegrees = 5.2, calibrationDegrees = 4.0)
+        // The calibration is 4°, the fits now want 5.1° and 5.3°: the game vector jumped 1.2°.
+        val step = policy.twoFits(12_500L, swings = 1, first = 5.1, second = 5.3, cal = 4.0)
         assertEquals(1.2, step!!, 1e-9)
         // Checked: no further attempt until the next swing or the period.
-        assertEquals(Decision.WAIT, policy.ask(13_000L, swings = 1))
-        assertEquals(Decision.REFINE, policy.ask(12_500L + HeadingRefinePolicy.PERIOD_MS, swings = 1))
+        val checked = 12_500L + HeadingRefinePolicy.CONFIRM_MS
+        assertEquals(Decision.WAIT, policy.ask(checked + 500L, swings = 1))
+        assertEquals(Decision.REFINE, policy.ask(checked + HeadingRefinePolicy.PERIOD_MS, swings = 1))
     }
 
     @Test
@@ -108,9 +121,8 @@ class HeadingRefinePolicyTest {
 
         assertEquals(Decision.WAIT, policy.ask(5_000L, swings = 1))
         assertEquals(Decision.REFINE, policy.ask(7_000L, swings = 1))
-        policy.onAttemptStarted()
-        // After the swing the fit says 2.4°: the heading moved -1° and the hand's 3° becomes 2°.
-        assertEquals(-1.0, policy.onRefine(7_200L, fitAzimuthDegrees = 2.4, calibrationDegrees = 3.0)!!, 1e-9)
+        // After the swing the fits say 2.4°: the heading moved -1° and the hand's 3° becomes 2°.
+        assertEquals(-1.0, policy.twoFits(7_200L, swings = 1, first = 2.4, second = 2.4, cal = 3.0)!!, 1e-9)
     }
 
     @Test
@@ -178,7 +190,67 @@ class HeadingRefinePolicyTest {
     fun `the step wraps round north`() {
         val policy = afterFitAndSwing()
         policy.ask(12_000L, swings = 1)
+        assertEquals(1.0, policy.twoFits(12_500L, swings = 1, first = -179.5, second = -179.5, cal = 179.5)!!, 1e-9)
+    }
+
+    @Test
+    fun `two fits that disagree move nothing and wait for the next period`() {
+        // Ještěd over a sea of fog: the fit's minimum wandered by degrees between frames.
+        val policy = afterFitAndSwing()
+        policy.ask(12_000L, swings = 1)
+        assertNull(policy.twoFits(12_500L, swings = 1, first = 5.5, second = 3.2, cal = 4.0))
+        val checked = 12_500L + HeadingRefinePolicy.CONFIRM_MS
+        assertNull(policy.pendingStepDegrees)
+        assertEquals(Decision.WAIT, policy.ask(checked + HeadingRefinePolicy.PERIOD_MS - 1, swings = 1))
+        assertEquals(Decision.REFINE, policy.ask(checked + HeadingRefinePolicy.PERIOD_MS, swings = 1))
+    }
+
+    @Test
+    fun `a first fit is not confirmed across a swing`() {
+        val policy = afterFitAndSwing()
+        policy.ask(12_000L, swings = 1)
         policy.onAttemptStarted()
-        assertEquals(1.0, policy.onRefine(12_500L, fitAzimuthDegrees = -179.5, calibrationDegrees = 179.5)!!, 1e-9)
+        assertNull(policy.onRefine(12_500L, fitAzimuthDegrees = 5.2, calibrationDegrees = 4.0))
+        assertEquals(1.2, policy.pendingStepDegrees!!, 1e-9)
+        policy.ask(13_000L, swings = 2, still = false)
+        assertNull(policy.pendingStepDegrees)
+        // After the new swing the pair starts over.
+        assertNull(policy.twoFits(13_000L + HeadingRefinePolicy.SETTLE_MS, swings = 2, first = 4.5, second = 2.0, cal = 4.0))
+    }
+
+    @Test
+    fun `a confirmed step back without a swing between stops refining until the next alignment`() {
+        val policy = HeadingRefinePolicy()
+        policy.onFitAccepted(nowMs = 0L, swingCount = 0)
+        val t1 = HeadingRefinePolicy.PERIOD_MS
+        assertEquals(Decision.REFINE, policy.ask(t1))
+        assertEquals(0.8, policy.twoFits(t1, swings = 0, first = 0.8, second = 0.8, cal = 0.0)!!, 1e-9)
+
+        val t2 = t1 + HeadingRefinePolicy.CONFIRM_MS + HeadingRefinePolicy.PERIOD_MS
+        assertEquals(Decision.REFINE, policy.ask(t2))
+        // The calibration now stands at 0.8° and the fits pull it back the other way.
+        assertNull(policy.twoFits(t2, swings = 0, first = 0.0, second = 0.0, cal = 0.8))
+        assertTrue(policy.suspended)
+        assertEquals(Decision.WAIT, policy.ask(t2 + 10 * HeadingRefinePolicy.PERIOD_MS))
+        assertEquals(Decision.WAIT, policy.ask(t2 + 11 * HeadingRefinePolicy.PERIOD_MS, swings = 1))
+
+        policy.onFitAccepted(nowMs = t2 + 12 * HeadingRefinePolicy.PERIOD_MS, swingCount = 1)
+        assertFalse(policy.suspended)
+    }
+
+    @Test
+    fun `steps in opposite directions with a swing between them are both taken`() {
+        val policy = HeadingRefinePolicy()
+        policy.onFitAccepted(nowMs = 0L, swingCount = 0)
+        val t1 = HeadingRefinePolicy.PERIOD_MS
+        policy.ask(t1)
+        assertEquals(0.8, policy.twoFits(t1, swings = 0, first = 0.8, second = 0.8, cal = 0.0)!!, 1e-9)
+
+        val swingAt = t1 + 5_000L
+        policy.ask(swingAt, swings = 1, still = false)
+        val t2 = swingAt + HeadingRefinePolicy.SETTLE_MS
+        assertEquals(Decision.REFINE, policy.ask(t2, swings = 1))
+        assertEquals(-1.5, policy.twoFits(t2, swings = 1, first = -0.7, second = -0.7, cal = 0.8)!!, 1e-9)
+        assertFalse(policy.suspended)
     }
 }
