@@ -114,7 +114,7 @@ def json_ld(lang: str, s: dict) -> str:
         "license": "https://www.gnu.org/licenses/gpl-3.0.html",
         "image": f"{BASE}assets/img/icon-512.png",
         "screenshot": [f"{BASE}assets/img/{name}-{lang}-1080.webp"
-                       for name in ("night-sky", "horizon-peaks", "sun-path", "time-lapse", "ramping", "setup")],
+                       for name in ("night-sky", "horizon-peaks", "sun-path", "forecast", "time-lapse", "ramping", "setup")],
         "sameAs": [PLAY, REPO],
     }
     # "</" inside a script block would end it early.
