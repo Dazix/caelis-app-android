@@ -157,8 +157,13 @@ Invariants that were bugs once in `ar/`, `ar/pose/`, `ar/scene/`, `domain/arfram
   alignment it is measured once, before the next swing, as where the fit puts the ridge against where
   the hand did, so the hand's choice is kept — the hand still outranks the fit ("Sun AR aligns
   itself at every start" above). A step under 0.2° is noise and is left alone, one over 3° is refused, a frame from before
-  a later swing is dropped, and a flat skyline answers nothing. Sensor path only, silent; debug builds
-  log it as `CaelisAlign headingCheck`.
+  a later swing is dropped, and a flat skyline answers nothing. One fit moves nothing: a second one
+  1 s later must agree within 0.3° (their mean is taken), and two steps in opposite directions with
+  no swing between them stop the check until the next alignment. On Ještěd over a sea of fog the
+  skyline was the fog's flat top with two hilltops out of it, the terrain had just enough relief to
+  pass the matcher, and the fit's shallow minimum wandered a degree or two between frames; every
+  check glided the overlay and its labels one way and back. Sensor path only, silent; debug builds
+  log it as `CaelisAlign headingCheck` (with the pending step and the suspension).
 - **Sensor matrices are row-major.** `SensorManager` writes them row-major; convert a slerped
   quaternion with `QuaternionSlerp.quaternionToRowMajorMatrix`, never the column-major
   `quaternionToRotationMatrix`. Mixing the two transposed the auto-align's synchronized matrix and
