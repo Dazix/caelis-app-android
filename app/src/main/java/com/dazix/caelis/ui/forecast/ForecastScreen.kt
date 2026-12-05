@@ -390,13 +390,20 @@ private fun OutlookRow(
     val turn by animateFloatAsState(if (expanded) 180f else 0f, label = "expand")
     var headerHeight by remember { mutableIntStateOf(0) }
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    // The header plus the row's padding above and the closed score bar below it.
-    val motifHeight = with(LocalDensity.current) { headerHeight + 36.dp.toPx() }
+    // The closed row's height, from its parts rather than measured: a measurement would follow the
+    // open-and-close animation, and a row restored open has never been measured closed. Padding above
+    // and below, the header and the closed score bar (10 dp gap + 3 dp line), at least the 72 dp minimum.
+    val hasBar = score != null && band != null
+    val density = LocalDensity.current
+    val closedHeight = with(density) {
+        maxOf(72.dp.toPx(), headerHeight + 24.dp.toPx() + if (hasBar) 13.dp.toPx() else 0f)
+    }
+    val motifUnit = with(density) { 100.dp.toPx() }
     if (!first) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .forecastMotif(motif, dark, motifHeight)
+            .forecastMotif(motif, dark, closedHeight, motifUnit)
             .clickable(onClickLabel = stringResource(R.string.forecast_show_details)) { expanded = !expanded }
             .heightIn(min = 72.dp)
             .padding(horizontal = 16.dp, vertical = 12.dp),

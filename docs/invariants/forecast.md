@@ -44,7 +44,8 @@ Invariants that were bugs once, or would be easy to break, in `domain/forecast/`
   topic (icon, time, the band as a word on a pill, one plain sentence why: the scorer's worst reason
   first), and the percentages and "What does this mean?" are in the row's expanded part. The score shows
   only as a thin bar under a closed row (`ScoreBar`, for comparing rows without reading); opening the
-  row thickens it and adds the number. Each row draws its event behind its header (`ForecastMotifs`:
+  row thickens it and adds the number. Each row draws its event behind the whole closed row, the same
+  in a one-line and a two-line row, kept at that height and faded out when opened (`ForecastMotifs`:
   plain shapes in the sky colours, about a quarter opaque, in the right part and faded towards the text,
   the night's Moon in that night's phase from `MoonPhaseShape`, mirrored south of the equator); stars or
   waves beside a letter read as punctuation, so nothing is drawn behind the text. The update time
