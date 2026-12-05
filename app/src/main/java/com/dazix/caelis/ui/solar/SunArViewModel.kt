@@ -790,11 +790,13 @@ class SunArViewModel(application: Application) : AndroidViewModel(application) {
                 if (BuildConfig.DEBUG) {
                     Log.d(
                         "CaelisAlign",
-                        "headingCheck baseline=$baseline fit=%s cal=%.2f base=%.2f step=%s refusal=%s".format(
+                        "headingCheck baseline=$baseline fit=%s cal=%.2f base=%.2f step=%s pending=%s suspended=%s refusal=%s".format(
                             fitAzimuth?.let { "%.2f".format(it) } ?: "-",
                             calibration,
                             refinePolicy.baselineDegrees,
                             step?.let { "%.2f".format(it) } ?: "-",
+                            refinePolicy.pendingStepDegrees?.let { "%.2f".format(it) } ?: "-",
+                            refinePolicy.suspended,
                             fit.refusal ?: "-",
                         ),
                     )
