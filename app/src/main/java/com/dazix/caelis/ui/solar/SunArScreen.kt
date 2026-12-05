@@ -405,7 +405,7 @@ fun SunArScreen(
                     }
                     // A tap (no drag) on a golden or blue stretch: 24 dp either side, a 48 dp target.
                     val projector = skyProjector[0]
-                    if (released && !isPanning && uiState.lightHours && projector != null) {
+                    if (released && !isPanning && !uiState.hidePaths && uiState.lightHours && projector != null) {
                         val trajectory = uiState.trajectory
                         LightHours.hit(
                             trajectory.pathPoints, trajectory.dayTimes.solarNoonUtc,
@@ -450,6 +450,7 @@ fun SunArScreen(
                 terrainTimes = uiState.terrainTimes,
                 showPeakNames = uiState.horizonSettings.peakNamesInSunAr,
                 lightHours = uiState.lightHours,
+                showPaths = !uiState.hidePaths,
                 modifier = Modifier.fillMaxSize(),
                 sceneProjector = { skyProjector[0] = it },
                 virtualPlace = isVirtual,
@@ -543,33 +544,49 @@ fun SunArScreen(
         }
 
         // Bottom Controls Layer
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 28.dp, start = 12.dp, end = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            // Date Navigator Bar
-            DateNavigatorBar(
-                selectedDate = uiState.selectedDate,
-                isToday = uiState.isToday,
-                onPrevDay = viewModel::prevDay,
-                onNextDay = viewModel::nextDay,
-                onToday = viewModel::setToday,
-                onOpenDatePicker = { showDatePicker = true },
+        if (uiState.hidePaths) {
+            PlacesButton(
                 place = uiState.observer.place,
-                onOpenPlaces = { showPlacesSheet = true },
+                onClick = { showPlacesSheet = true },
+                accent = NormalGoldSolar,
+                idleTint = NormalGoldSolar,
+                // The pill: a 38dp button plus 4dp padding above and below.
+                size = 46.dp,
+                containerColor = Color(0xDD1A1A1A),
+                borderColor = Color(0x33FFFFFF),
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(bottom = 28.dp, end = 12.dp),
             )
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 28.dp, start = 12.dp, end = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                // Date Navigator Bar
+                DateNavigatorBar(
+                    selectedDate = uiState.selectedDate,
+                    isToday = uiState.isToday,
+                    onPrevDay = viewModel::prevDay,
+                    onNextDay = viewModel::nextDay,
+                    onToday = viewModel::setToday,
+                    onOpenDatePicker = { showDatePicker = true },
+                    place = uiState.observer.place,
+                    onOpenPlaces = { showPlacesSheet = true },
+                )
 
-            // Interval Selector Pills
-            SegmentedChoice(
-                options = BubbleInterval.entries,
-                selected = uiState.bubbleInterval,
-                onSelect = viewModel::setBubbleInterval,
-                modifier = Modifier.fillMaxWidth(),
-            ) { interval ->
-                interval.formatLabel()
+                // Interval Selector Pills
+                SegmentedChoice(
+                    options = BubbleInterval.entries,
+                    selected = uiState.bubbleInterval,
+                    onSelect = viewModel::setBubbleInterval,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { interval ->
+                    interval.formatLabel()
+                }
             }
         }
 
@@ -590,6 +607,8 @@ fun SunArScreen(
                     onToggleKeepScreenOn = viewModel::toggleKeepScreenOn,
                     lightHoursOn = uiState.lightHours,
                     onToggleLightHours = viewModel::toggleLightHours,
+                    hidePaths = uiState.hidePaths,
+                    onToggleHidePaths = viewModel::toggleHidePaths,
                     onResetCalibration = {
                         toastHostState.showToast(
                             resId = R.string.calib_reset_toast,
@@ -999,6 +1018,8 @@ internal fun SunArSettingsSheet(
     modifier: Modifier = Modifier,
     lightHoursOn: Boolean = true,
     onToggleLightHours: () -> Unit = {},
+    hidePaths: Boolean = false,
+    onToggleHidePaths: () -> Unit = {},
     terrainTimes: TerrainTimes = TerrainTimes(),
     horizonEnabled: Boolean = false,
     onToggleHorizon: () -> Unit = {},
@@ -1107,14 +1128,16 @@ internal fun SunArSettingsSheet(
                 )
             }
             HorizontalDivider(color = dividerColor, thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 12.dp))
+            // Golden/blue hour is drawn on the sun's path, so the switch works only while paths are shown.
             LayerToggleRow(
                 label = stringResource(R.string.sun_ar_light_hours_on_arc),
                 supportingText = stringResource(R.string.sun_ar_light_hours_on_arc_desc),
                 icon = AppIcons.Sunset,
-                isChecked = lightHoursOn,
+                isChecked = lightHoursOn && !hidePaths,
                 headlineColor = titleColor,
                 iconColor = GoldenHourArc,
                 switchColors = switchColors,
+                enabled = !hidePaths,
                 onCheckedChange = { onToggleLightHours() },
                 onInfoClick = { showLightHoursInfo = true },
                 infoContentDescription = stringResource(R.string.sun_ar_light_hours_info),
@@ -1210,7 +1233,26 @@ internal fun SunArSettingsSheet(
             )
         }
 
-        // 4. Alignment
+        // 4. Display
+        LayerGroupCard(
+            title = stringResource(R.string.sun_ar_section_display),
+            titleColor = groupTitleColor,
+            containerColor = cardContainerColor,
+            borderColor = cardBorderColor,
+        ) {
+            LayerToggleRow(
+                label = stringResource(R.string.sun_ar_hide_paths),
+                supportingText = stringResource(R.string.sun_ar_hide_paths_desc),
+                icon = AppIcons.SunAndMoon,
+                isChecked = hidePaths,
+                headlineColor = titleColor,
+                iconColor = groupTitleColor,
+                switchColors = switchColors,
+                onCheckedChange = { onToggleHidePaths() },
+            )
+        }
+
+        // 5. Alignment
         LayerGroupCard(
             title = stringResource(R.string.ar_align_title),
             titleColor = groupTitleColor,
@@ -1234,7 +1276,7 @@ internal fun SunArSettingsSheet(
             }
         }
 
-        // 5. Device
+        // 6. Device
         LayerGroupCard(
             title = stringResource(R.string.night_sky_group_tracking),
             titleColor = groupTitleColor,

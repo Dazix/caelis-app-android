@@ -505,6 +505,16 @@ class SettingsMappingTest {
     }
 
     @Test
+    fun `sun ar hide paths defaults to false and survives a round trip`() {
+        assertFalse(SettingsMapping.readSunArHidePaths(emptyPreferences()))
+        val prefs = mutablePreferencesOf()
+        SettingsMapping.writeSunArHidePaths(prefs, true)
+        assertEquals(true, SettingsMapping.readSunArHidePaths(prefs))
+        SettingsMapping.writeSunArHidePaths(prefs, false)
+        assertEquals(false, SettingsMapping.readSunArHidePaths(prefs))
+    }
+
+    @Test
     fun `sun ar red vision mode defaults to false and survives round trip`() {
         assertFalse(SettingsMapping.readSunArRedVisionMode(emptyPreferences()))
 

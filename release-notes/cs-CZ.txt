@@ -3,5 +3,5 @@ Noční a astro: další snímek až interval po dokončení; režim hned po sta
 Pixel Camera: noční režim už neotevírá nastavení
 Vlastní režimy fotoaparátu: nahrajte klepnutí a tažení v jakékoli aplikaci
 Studio: sérii lze odebrat ze seznamu; série bez fotek jsou na konci
-Slunce AR: větší popisky, plynulejší při slabém světle; zlatá a modrá hodinka na dráze slunce, klepnutím zobrazíte časy
+Slunce AR: větší popisky, plynulejší při slabém světle; zlatá a modrá hodinka na dráze slunce, klepnutím zobrazíte časy; možnost skrýt dráhy Slunce a Měsíce
 Terén se zobrazí hned po opuštění uloženého místa
