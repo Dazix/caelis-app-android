@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_short_forecast">Prognoza</string>
+    <string name="forecast_title">Prognoza</string>
+    <string name="forecast_refresh">Odśwież prognozę</string>
+    <string name="forecast_retry">Spróbuj ponownie</string>
+    <string name="forecast_loading">Pobieram prognozę…</string>
+    <string name="forecast_updated">Zaktualizowano %1$s</string>
+    <plurals name="forecast_stale">
+        <item quantity="one">Nie udało się odświeżyć. Pokazuję prognozę sprzed %1$d godziny.</item>
+        <item quantity="few">Nie udało się odświeżyć. Pokazuję prognozę sprzed %1$d godzin.</item>
+        <item quantity="many">Nie udało się odświeżyć. Pokazuję prognozę sprzed %1$d godzin.</item>
+        <item quantity="other">Nie udało się odświeżyć. Pokazuję prognozę sprzed %1$d godziny.</item>
+    </plurals>
+
+    <string name="forecast_consent_title">Pobierać prognozę pogody?</string>
+    <string name="forecast_consent_body">Prognoza pochodzi z Open-Meteo (pogoda) i NOAA SWPC (zorza polarna). Aby ją pobrać, aplikacja wysyła do Open-Meteo pozycję wybranego miejsca: zapisane miejsce tak, jak je wpisano, albo Twoją bieżącą lokalizację zaokrągloną do około 10 km, oraz zaokrąglone punkty 30 i 80 km w stronę wschodu i zachodu słońca i 7 km wokół miejsca. Zapytanie o zorzę nie wysyła nic o Tobie. Jak każda strona, oba serwery widzą Twój adres IP. Nic więcej nie jest wysyłane. Możesz to w każdej chwili wyłączyć w Ustawieniach.</string>
+    <string name="forecast_consent_allow">Zezwól</string>
+    <string name="forecast_consent_decline">Nie teraz</string>
+    <string name="forecast_consent_declined">Pobieranie prognozy jest wyłączone. Nic nie zostanie pobrane, dopóki go nie włączysz.</string>
+
+    <string name="forecast_unavailable_title">Prognoza niedostępna</string>
+    <string name="forecast_no_internet_permission">Ta wersja nie ma uprawnienia do internetu, więc nie może pobrać prognozy.</string>
+    <string name="forecast_failed_title">Nie udało się pobrać prognozy</string>
+    <string name="forecast_failed_offline">Brak połączenia z serwerem prognozy.</string>
+    <string name="forecast_failed_server">Serwer prognozy nie odpowiedział poprawnie. Spróbuj później.</string>
+    <string name="forecast_failed_malformed">Serwer prognozy wysłał dane, których aplikacja nie potrafi odczytać.</string>
+
+    <string name="forecast_my_location">Moja pozycja (przybliżona)</string>
+    <string name="forecast_location_permission_title">Zezwól na przybliżoną lokalizację</string>
+    <string name="forecast_location_permission_body">Dla „Moja pozycja” prognoza potrzebuje Twojej przybliżonej lokalizacji. Do Open-Meteo trafia zaokrąglona do około 10 km. Możesz też wybrać zapisane miejsce.</string>
+    <string name="forecast_location_allow">Zezwól</string>
+    <string name="forecast_locating_title">Ustalam lokalizację…</string>
+    <string name="forecast_locating_body">Jeśli lokalizacja jest wyłączona, włącz ją albo wybierz zapisane miejsce.</string>
+    <string name="forecast_choose_place">Wybierz miejsce</string>
+
+    <string name="forecast_today">Dziś</string>
+    <string name="forecast_tomorrow">Jutro</string>
+    <string name="forecast_sunrise">Wschód słońca</string>
+    <string name="forecast_sunset">Zachód słońca</string>
+    <string name="forecast_no_event">Słońce nie wschodzi ani nie zachodzi</string>
+    <string name="forecast_no_data">Brak danych dla tej pory.</string>
+    <string name="forecast_band_weak">Słabe</string>
+    <string name="forecast_band_decent">Przyzwoite</string>
+    <string name="forecast_band_excellent">Doskonałe</string>
+    <string name="forecast_canvas_value">Chmury średnie i wysokie: %1$d %%</string>
+    <string name="forecast_window_value">Niskie chmury w stronę Słońca: %1$d %%</string>
+    <string name="forecast_window_unknown">Horyzont w stronę Słońca: nieznany</string>
+    <string name="forecast_reason_good_canvas">Poszarpane chmury średnie lub wysokie złapią kolor</string>
+    <string name="forecast_reason_no_canvas">Bezchmurnie: czyste przejście, mało koloru</string>
+    <string name="forecast_reason_overcast">Zwarta warstwa chmur blokuje światło</string>
+    <string name="forecast_reason_horizon_blocked">Niskie chmury na horyzoncie w stronę Słońca</string>
+    <string name="forecast_reason_low_cloud">Niskie chmury nad Tobą</string>
+    <string name="forecast_reason_rain">Prawdopodobny deszcz</string>
+
+    <string name="forecast_info_close">Zamknij</string>
+    <string name="forecast_info_canvas">Płótno to chmury średnie (2–6 km) i wysokie (powyżej 6 km), które wschód i zachód słońca podświetlają. Najlepsze są poszarpane chmury na około jednej do dwóch trzecich nieba. Bezchmurne niebo daje czyste przejście bez wielu kolorów, a zwarta warstwa nie przepuszcza światła.</string>
+    <string name="forecast_info_window">Okno na horyzoncie to niebo nisko w stronę Słońca. Nisko stojące Słońce oświetla chmury nad Tobą od spodu, więc jego światło musi najpierw przejść tamtędy. Niskie chmury (poniżej 2 km) 30 i 80 km w kierunku Słońca je zatrzymują, nawet przy najlepszym płótnie nad Tobą.</string>
+    <string name="forecast_info_score">Wynik to szacowane przez model pogodowy prawdopodobieństwo, że warunki okażą się fotogeniczne: 0–39 słabe, 40–64 przyzwoite, 65 i więcej doskonałe. To szacunek, nie obietnica. Zjawiska lokalne, jak mgła w dolinie czy chmury, których model nie widzi, mogą zmienić wszystko.</string>
+
+    <string name="forecast_timeline_title">Godzina po godzinie</string>
+    <string name="forecast_timeline_description">Godzinowy wykres chmur wysokich, średnich i niskich, prawdopodobieństwa opadów i temperatury, z zaznaczoną nocą, zmierzchem i złotą godziną</string>
+    <string name="forecast_row_high">Wysokie</string>
+    <string name="forecast_row_mid">Średnie</string>
+    <string name="forecast_row_low">Niskie</string>
+    <string name="forecast_row_rain">Opady</string>
+    <string name="forecast_row_temperature">°C</string>
+    <string name="forecast_row_light">Światło</string>
+    <string name="forecast_sun_times">Wschód %1$s · Zachód %2$s</string>
+
+    <string name="forecast_fog_title">Mgła</string>
+    <string name="forecast_fog_radiation">Poranna mgła</string>
+    <string name="forecast_fog_spread">Temperatura minus punkt rosy: %1$.1f °C</string>
+    <string name="forecast_fog_wind">Wiatr do %1$.1f m/s</string>
+    <string name="forecast_fog_visibility">Widzialność w modelu od %1$.1f km</string>
+    <string name="forecast_fog_peak">Najpewniej około %1$s</string>
+    <string name="forecast_fog_sea">Morze mgieł</string>
+    <string name="forecast_fog_layer_top">Górna granica warstwy około %1$d m</string>
+    <string name="forecast_fog_inversion_yes">Inwersja temperatury: tak</string>
+    <string name="forecast_fog_inversion_no">Inwersja temperatury: nie</string>
+    <string name="forecast_fog_viewpoint">Twój punkt widokowy: %1$d m</string>
+    <string name="forecast_fog_valley">Dno doliny: %1$d m</string>
+    <string name="forecast_fog_sea_no_elevation">Nie oceniono: wysokość tego miejsca jest nieznana. Otwórz je w Słońcu AR z włączonym terenem.</string>
+    <string name="forecast_fog_sea_too_low">Nie oceniono: miejsce nie jest dość wysoko nad okolicą, by patrzeć na mgłę z góry.</string>
+    <string name="forecast_fog_sea_no_profile">Nie oceniono: model nie ma tu profilu pionowego.</string>
+    <string name="forecast_info_fog">Poranna mgła powstaje, gdy powietrze przy ziemi ochłodzi się do punktu rosy: bezchmurna, bezwietrzna noc i mała różnica między temperaturą a punktem rosy (poniżej 1,5 °C jest bardzo prawdopodobna). Widzialność w modelu poniżej 1 km to już mgła, ale modele często przeoczają cienką mgłę przygruntową. Morze mgieł to warstwa mgły lub niskich chmur widziana z góry: wilgotne powietrze w dolinie, suche nad nim i inwersja temperatury, która je trzyma, a Twój punkt widokowy ponad jej górną granicą. Morza mgieł szuka się w dolinach do 7 km wokół miejsca.</string>
+
+    <string name="forecast_night_title">Nocne niebo</string>
+    <string name="forecast_night_dark">Noc astronomiczna %1$s – %2$s</string>
+    <string name="forecast_night_nautical">Pełna ciemność nie nastąpi: zmierzch żeglarski %1$s – %2$s</string>
+    <string name="forecast_night_white">Tej nocy nie zrobi się ciemno.</string>
+    <string name="forecast_night_cloud">Średnie zachmurzenie: %1$d %%</string>
+    <string name="forecast_night_moon">Księżyc oświetlony w %1$d %%, nad horyzontem przez %2$d %% ciemności</string>
+    <string name="forecast_night_clearest">Najczyściej około %1$s</string>
+    <string name="forecast_info_night">Wynik nocny uwzględnia zachmurzenie podczas nocy astronomicznej (Słońce ponad 18° pod horyzontem) i Księżyc: oświetlony w ponad połowie i nad horyzontem przyćmiewa Drogę Mleczną. Aplikacja nie zna zanieczyszczenia światłem i go nie uwzględnia.</string>
+
+    <string name="forecast_aurora_title">Zorza polarna</string>
+    <string name="forecast_aurora_no_data">Prognoza zorzy jest teraz niedostępna.</string>
+    <string name="forecast_aurora_beyond">Na tę noc nie ma jeszcze prognozy Kp (obejmuje trzy dni).</string>
+    <string name="forecast_aurora_overhead">Możliwa wysoko na niebie</string>
+    <string name="forecast_aurora_horizon_north">Możliwa nisko nad północnym horyzontem, najlepiej zobaczy ją aparat</string>
+    <string name="forecast_aurora_horizon_south">Możliwa nisko nad południowym horyzontem, najlepiej zobaczy ją aparat</string>
+    <string name="forecast_aurora_unlikely">Tej nocy tutaj mało prawdopodobna</string>
+    <string name="forecast_aurora_best">Najwyższe Kp tej nocy %1$s, od %2$s</string>
+    <string name="forecast_aurora_clouds">Mogą ją zasłonić chmury.</string>
+    <string name="forecast_aurora_needed">Tutaj potrzeba Kp %1$s dla horyzontu i Kp %2$s nad głową.</string>
+    <string name="forecast_kp_description">Prognoza indeksu Kp co trzy godziny, z linią zaznaczającą poziom potrzebny w tym miejscu</string>
+    <string name="forecast_info_aurora">Indeks Kp (0–9) mierzy aktywność geomagnetyczną; im wyższy, tym dalej od bieguna sięga zorza. Aplikacja porównuje prognozę Kp z NOAA SWPC z Twoją szerokością geomagnetyczną. Kp prognozuje się co trzy godziny do trzech dni naprzód i może szybko się zmienić.</string>
+
+    <string name="forecast_show_details">Pokaż szczegóły</string>
+    <string name="forecast_what_means">Co to znaczy?</string>
+    <string name="forecast_score_value">Wynik %1$d na 100</string>
+    <string name="forecast_reason_few_clouds">Mało chmur, które złapią kolory</string>
+    <string name="forecast_reason_dense_clouds">Gęste chmury, światło tylko w lukach</string>
+    <string name="forecast_fog_likely">Prawdopodobna, około %1$s</string>
+    <string name="forecast_fog_possible">Możliwa, około %1$s</string>
+    <string name="forecast_fog_unlikely">Mało prawdopodobna</string>
+    <string name="forecast_sea_layer">Warstwa mgły pod Tobą, do %1$d m</string>
+    <string name="forecast_sea_none">Pod Tobą brak warstwy mgły</string>
+    <string name="forecast_night_window_dark">Ciemno %1$s–%2$s</string>
+    <string name="forecast_night_window_nautical">Tylko zmierzch %1$s–%2$s</string>
+    <string name="forecast_night_factor_cloudy">przeważnie pochmurno</string>
+    <string name="forecast_night_factor_partly">częściowe zachmurzenie</string>
+    <string name="forecast_night_factor_moon">świeci Księżyc</string>
+    <string name="forecast_night_factor_clear">bezchmurnie, bez Księżyca</string>
+    <string name="forecast_aurora_short_overhead">Wysoko na niebie</string>
+    <string name="forecast_aurora_short_north">Nisko na północy</string>
+    <string name="forecast_aurora_short_south">Nisko na południu</string>
+    <string name="forecast_aurora_short_unlikely">Tu mało prawdopodobna</string>
+    <string name="forecast_aurora_kp">Kp do %1$s, potrzeba %2$s</string>
+    <string name="forecast_aurora_no_kp">Brak jeszcze prognozy Kp</string>
+    <string name="forecast_legend_night">Noc</string>
+    <string name="forecast_legend_twilight">Zmierzch</string>
+    <string name="forecast_legend_golden">Złota godzina</string>
+    <string name="forecast_legend_day">Dzień</string>
+    <string name="forecast_legend_clouds">Zachmurzenie</string>
+    <string name="forecast_legend_full">%1$d%%</string>
+    <string name="forecast_kp_legend">Linia przerywana: Kp potrzebne w tym miejscu</string>
+
+    <string name="forecast_disclaimer">Wyniki to szacunki z modelu pogodowego, nie gwarancje.</string>
+    <string name="forecast_attribution">Dane pogodowe: Open-Meteo.com (CC BY 4.0). Prognoza Kp: NOAA Space Weather Prediction Center.</string>
+
+    <string name="settings_section_forecast">Prognoza</string>
+    <string name="forecast_settings_enabled">Pobieraj prognozę</string>
+    <string name="forecast_settings_desc">Dla pogody wysyła do Open-Meteo wybrane miejsce, bieżącą lokalizację tylko zaokrągloną do około 10 km; prognoza zorzy z NOAA nie potrzebuje pozycji.</string>
+</resources>

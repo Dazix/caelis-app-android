@@ -2,18 +2,24 @@
 
 Invariants that were bugs once covering network isolation, manifest queries, cloud backup, consent, signing, R8, dependency verification, and GitHub workflows. Do not undo them.
 
-- **`data/horizon/DemTileDownloader.kt` is the only file in `app/src/main` allowed to touch the
-  network.** `NetworkIsolationTest` walks the sources and fails the build on a second one. The app
-  used to prove "nothing leaves the device" through the *absence* of `INTERNET`; that permission is
-  `normal`, so once declared it cannot be withheld or revoked, and the guarantee is now the source's
-  to keep. Do not add a second network caller, an analytics SDK, or an HTTP client dependency without
-  deciding, out loud, to give that guarantee up. **That guarantee now covers this app's own code only.**
+- **Exactly two files in `app/src/main` may touch the network: `data/horizon/DemTileDownloader.kt` and
+  `data/forecast/ForecastClient.kt`.** `NetworkIsolationTest` walks the sources, lists exactly these two
+  and fails the build on a third; it also checks that each consults its consent and that
+  `ForecastClient` builds no URL of its own (`ForecastRequest` does, see `docs/invariants/forecast.md`).
+  The app used to prove "nothing leaves the device" through the *absence* of `INTERNET`; that permission
+  is `normal`, so once declared it cannot be withheld or revoked, and the guarantee is now the source's
+  to keep. The terrain downloader sends a tile name, the Open-Meteo/NOAA forecast client sends the
+  chosen place's position (a saved place as entered, four decimals; "My location" only rounded to 0.1°, about 10 km, from approximate location permission; the viewpoint height is never sent) plus derived points 30 and 80 km toward sunrise and sunset and 7 km around it (rounded, to
+  Open-Meteo), and nothing about the user to NOAA SWPC; both servers see the IP address like any website.
+  The second file was added by the owner's explicit decision for the forecast, behind its own consent. Play Data safety must declare approximate location shared with a third party for app functionality; keep it in step when what is sent changes.
+  Do not add a third network caller, an analytics SDK, or an HTTP client dependency without deciding,
+  out loud, to give the remaining guarantee up. **That guarantee covers this app's own code only.**
   The optional ARCore integration (below) puts Google Play Services for AR, which this repository cannot
   inspect, inside an AR session; what *it* sends is not covered by `NetworkIsolationTest` and the
-  README says so in as many words. What the test does pin is the part the app controls: the one socket
-  file, the one file that may start ARCore, consent in front of it, and the exact permission set (the
+  README says so in as many words. What the test does pin is the part the app controls: the two socket
+  files, the one file that may start ARCore, consent in front of each, and the exact permission set (the
   ARCore library adds none). Do not word a README line, a string or a comment as "nothing leaves the
-  device" without the ARCore qualifier.
+  device" without the ARCore qualifier, nor as "the terrain download is the only network use".
 - **The app sees only the packages it can target.** `<queries>` in the manifest (launcher, the two
   camera intents, `com.google.ar.core`) replaces `QUERY_ALL_PACKAGES`, which was declared behind a
   `tools:ignore`. `NetworkIsolationTest` pins both. A new package lookup by name needs its own
@@ -21,7 +27,8 @@ Invariants that were bugs once covering network isolation, manifest queries, clo
 - **The cloud backup takes no location history.** `filesDir/horizons/` is named after where the user
   stood; `data_extraction_rules.xml` keeps it, `locations/` (the saved virtual places), `dem_offline/`
   (over Auto Backup's 25 MB, which would stop the whole backup), `debug/` and the live run out of it. A
-  new file holding a position goes on that list.
+  new file holding a position goes on that list. The forecast cache (`cacheDir/forecast/`, file names a
+  hash of the rounded points) is cache, which Auto Backup never takes, so it needs no rule.
 - **The deploy workflow never interpolates `${{ }}` into a `run:` script, third-party actions are
   pinned to a commit and `pip install` to exact versions.** The jobs hold the Play key; a release body
   pasted into bash would run as a command next to it, and a moved tag or a fresh package release would
@@ -47,9 +54,10 @@ Invariants that were bugs once covering network isolation, manifest queries, clo
 - **Deleting the `INTERNET` line from the manifest must keep working.** It is a documented way to
   build from source without a network. `NetworkAvailability.hasInternetPermission()` is how the UI
   finds out at runtime; never gate that on a build flag, which would drift from the manifest.
-- **Consent is read per call, never captured.** `DemTileDownloader` takes a `suspend () -> Boolean`
-  and evaluates it on every download, so revoking consent in settings takes effect immediately rather
-  than at the next process start.
+- **Consent is read per call, never captured.** `DemTileDownloader` and `ForecastClient` each take a
+  `suspend () -> Boolean` and evaluate it on every download (the terrain consent and the forecast's own
+  `forecast_network_consent` are separate), so revoking consent in settings takes effect immediately
+  rather than at the next process start.
 - **A release is signed with the release key or not built.** Without the four `SIGNING_*` variables
   `checkReleaseSigning` fails `packageRelease` and `packageReleaseBundle`; the build once fell back to
   the debug key silently. Release unit tests and lint do not depend on it.

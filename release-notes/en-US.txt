@@ -2,9 +2,10 @@
 # code. Only ever add lines: the notes of a build are the lines added since the last production
 # release (scripts/release_notes.py). Deleting an old line is fine; editing a released one makes it
 # new again. Every language gets the same lines. At most 500 characters of unreleased notes.
-Night and Astro: next shot one interval after the photo is done; mode set at start
-Pixel Camera: night mode no longer opens its settings
-Your own camera modes: record the taps and swipes in any camera app
-Studio: remove a session from the list; sessions without photos go last
-Sun AR: larger labels; golden and blue hour on the sun’s path, tap one for its times; option to hide sun and moon paths
+Night and Astro: next shot an interval after the photo; mode set at start
+Pixel Camera: night mode no longer opens settings
+Own camera modes: record taps and swipes in any camera app
+Studio: remove a session; empty ones go last
+Sun AR: larger labels; golden and blue hour (tap for times); hide sun and moon paths
 Terrain right after leaving a saved place; peak names in your language
+New Forecast tab: sunrise, sunset, fog, night sky, aurora for 7 days (online with consent)

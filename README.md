@@ -56,16 +56,26 @@ No ads, no analytics, no account. Open source under GPL-3.0.
 - Search, tap for details, rise and set times against your real horizon.
 - Time travel ±12 h or to any date.
 
+**Forecast**
+- A 7-day photographer's forecast for a saved place or your current location: sunrise and sunset score from the
+  cloud layers and the clear window toward the Sun, hourly cloud timeline, morning fog and sea of fog,
+  night-sky score (darkness, cloud, Moon) and aurora outlook.
+- Needs your consent to fetch weather data (Open-Meteo, CC BY 4.0; Kp forecast by NOAA SWPC).
+
 **Languages:** English, Czech, Slovak, Polish, German.
 
 ## Privacy
 
 - The app needs the **accessibility permission** to press the shutter. It uses it for nothing else.
-- The only download is terrain elevation and peak names, and only after you agree. All that is sent is
-  the name of a 1°×1° map square — no position, no identifiers.
-- All network code lives in [one file](app/src/main/java/com/dazix/caelis/data/horizon/DemTileDownloader.kt),
-  and a test fails the build if a second one appears.
-- You can delete the `INTERNET` permission and build without it; terrain then comes from a file you import.
+- Two things use the network, each only after you agree to it separately. **Terrain** (elevation and peak
+  names): all that is sent is the name of a 1°×1° map square — no position, no identifiers. **Forecast**:
+  the position of the saved place you chose, as you entered it, or your current location rounded to about 10 km (plus points toward the Sun and around it, rounded), goes
+  to Open-Meteo, and nothing about you to NOAA; no identifiers, though the servers see your IP address like any website.
+- All network code lives in [two files](app/src/main/java/com/dazix/caelis/data/horizon/DemTileDownloader.kt)
+  ([the other](app/src/main/java/com/dazix/caelis/data/forecast/ForecastClient.kt) is the forecast),
+  and a test fails the build if a third one appears.
+- You can delete the `INTERNET` permission and build without it; terrain then comes from a file you import
+  and the Forecast screen is unavailable.
 - **Google ARCore is optional and off by default.** When you turn it on, Google Play Services for AR
   sends data to Google on its own terms, which this app cannot see or limit.
 

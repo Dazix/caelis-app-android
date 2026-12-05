@@ -1,7 +1,8 @@
 # "What's new" on Google Play. See en-US.txt for the rules; the lines here translate it line by line.
-Tryb nocny i astro: kolejne zdjęcie odstęp po zakończeniu; tryb od razu po starcie
-Pixel Camera: tryb nocny nie otwiera już ustawień
-Własne tryby aparatu: nagraj stuknięcia i przesunięcia w każdej aplikacji
-Studio: serię można usunąć z listy; serie bez zdjęć są na końcu
-Słońce AR: większe etykiety; złota i niebieska godzina na drodze słońca, stuknij, by zobaczyć godziny; możliwość ukrycia dróg Słońca i Księżyca
+Tryb nocny i astro: kolejne zdjęcie odstęp po zakończeniu; tryb przy starcie
+Pixel Camera: tryb nocny nie otwiera ustawień
+Własne tryby: nagraj stuknięcia i gesty w dowolnym aparacie
+Studio: serię można usunąć; puste są na końcu
+Słońce AR: większe napisy; złota i niebieska godzina z czasami; drogi Słońca i Księżyca do ukrycia
 Teren zaraz po opuszczeniu miejsca; nazwy szczytów w Twoim języku
+Nowa karta Prognoza: wschód, zachód, mgła, nocne niebo i zorza na 7 dni (online za zgodą)

@@ -242,8 +242,8 @@ private fun CaelisApp(viewModel: MainViewModel = viewModel()) {
             AppNavigationShell(
                 current = screen,
                 onNavigate = viewModel::navigate,
-                // Top-level navigation bar is shown on home and settings; sub-screens and standalone tools leave by Back.
-                enabled = screen == Screen.HOME || screen == Screen.SETTINGS,
+                // Top-level navigation bar is shown on home, the forecast and settings; sub-screens and standalone tools leave by Back.
+                enabled = screen == Screen.HOME || screen == Screen.SETTINGS || screen == Screen.FORECAST,
             ) {
                 // Screens arrive on the expressive springs: a small scale-up under a cross-fade, which is the
                 // expressive "container transform without a shared element" and reads as one surface being
@@ -369,6 +369,7 @@ private fun CaelisScreen(
     val modeDraft by viewModel.modeDraft.collectAsStateWithLifecycle()
     val horizonSettings by viewModel.horizonSettings.collectAsStateWithLifecycle()
     val arCoreSettings by viewModel.arCoreSettings.collectAsStateWithLifecycle()
+    val forecastConsent by viewModel.forecastConsent.collectAsStateWithLifecycle()
     val horizonState by viewModel.horizonState.collectAsStateWithLifecycle()
     val focusTerrainDownload by viewModel.focusTerrainDownload.collectAsStateWithLifecycle()
     val horizonLocation by viewModel.horizonLocation.collectAsStateWithLifecycle()
@@ -529,6 +530,8 @@ private fun CaelisScreen(
             geospatialAvailable = viewModel.geospatialAvailable,
             onArCoreConsentChange = viewModel::setArCoreConsent,
             onGeospatialConsentChange = viewModel::setGeospatialConsent,
+            forecastConsent = forecastConsent == true,
+            onForecastConsentChange = viewModel::setForecastConsent,
             horizonState = horizonState,
             canDownloadTerrain = viewModel.canDownloadTerrain,
             missingTerrainTiles = remember(horizonState, horizonSettings, horizonLocation) { viewModel.missingTerrainTiles() },
@@ -579,6 +582,8 @@ private fun CaelisScreen(
         )
 
         Screen.STUDIO -> com.dazix.caelis.ui.studio.StudioScreen(onBack = viewModel::back)
+
+        Screen.FORECAST -> com.dazix.caelis.ui.forecast.ForecastScreen()
     }
 }
 

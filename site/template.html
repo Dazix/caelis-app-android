@@ -56,6 +56,7 @@
         <ul class="nav-links">
           <li><a href="#features">{{nav.features}}</a></li>
           <li><a href="#timelapse">{{nav.timelapse}}</a></li>
+          <li><a href="#forecast">{{nav.forecast}}</a></li>
           <li><a href="#sky">{{nav.sky}}</a></li>
           <li><a href="#privacy">{{nav.privacy}}</a></li>
         </ul>
@@ -283,8 +284,34 @@
       </div>
     </section>
 
+    <section class="section feature" id="forecast" aria-labelledby="fc-title">
+      <div class="container feature-grid">
+        <div class="feature-copy reveal">
+          <p class="kicker">{{fc.kicker}}</p>
+          <h2 id="fc-title">{{fc.title}}</h2>
+          <ul class="check-list">
+            <li>{{fc.l1}}</li>
+            <li>{{fc.l2}}</li>
+            <li>{{fc.l3}}</li>
+            <li>{{fc.l4}}</li>
+            <li>{{fc.l5}}</li>
+          </ul>
+        </div>
+        <div class="feature-visual reveal">
+          <div class="phone">
+            <img src="{{root}}assets/img/forecast-{{lang}}-540.webp" srcset="{{root}}assets/img/forecast-{{lang}}-540.webp 540w, {{root}}assets/img/forecast-{{lang}}-1080.webp 1080w" sizes="(max-width: 520px) 70vw, 330px" width="540" height="980" loading="lazy" decoding="async" alt="{{a:alt.forecast}}">
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section feature" id="sky" aria-labelledby="sky-title">
       <div class="container feature-grid">
+        <div class="feature-visual reveal">
+          <div class="phone phone-glow">
+            <img src="{{root}}assets/img/night-sky-{{lang}}-540.webp" srcset="{{root}}assets/img/night-sky-{{lang}}-540.webp 540w, {{root}}assets/img/night-sky-{{lang}}-1080.webp 1080w" sizes="(max-width: 520px) 70vw, 330px" width="540" height="980" loading="lazy" decoding="async" alt="{{a:alt.sky}}">
+          </div>
+        </div>
         <div class="feature-copy reveal">
           <p class="kicker">{{sky.kicker}}</p>
           <h2 id="sky-title">{{sky.title}}</h2>
@@ -295,11 +322,6 @@
             <li>{{sky.l4}}</li>
             <li>{{sky.l5}}</li>
           </ul>
-        </div>
-        <div class="feature-visual reveal">
-          <div class="phone phone-glow">
-            <img src="{{root}}assets/img/night-sky-{{lang}}-540.webp" srcset="{{root}}assets/img/night-sky-{{lang}}-540.webp 540w, {{root}}assets/img/night-sky-{{lang}}-1080.webp 1080w" sizes="(max-width: 520px) 70vw, 330px" width="540" height="980" loading="lazy" decoding="async" alt="{{a:alt.sky}}">
-          </div>
         </div>
       </div>
     </section>
@@ -377,20 +399,26 @@
           </li>
           <li class="slide">
             <figure>
+              <div class="phone phone-slide"><img src="{{root}}assets/img/forecast-{{lang}}-540.webp" srcset="{{root}}assets/img/forecast-{{lang}}-540.webp 540w, {{root}}assets/img/forecast-{{lang}}-1080.webp 1080w" sizes="(max-width: 520px) 62vw, 280px" width="540" height="980" loading="lazy" decoding="async" alt="{{a:alt.forecast}}"></div>
+              <figcaption><span class="slide-num" aria-hidden="true">04</span>{{gal.c7}}</figcaption>
+            </figure>
+          </li>
+          <li class="slide">
+            <figure>
               <div class="phone phone-slide"><img src="{{root}}assets/img/time-lapse-{{lang}}-540.webp" srcset="{{root}}assets/img/time-lapse-{{lang}}-540.webp 540w, {{root}}assets/img/time-lapse-{{lang}}-1080.webp 1080w" sizes="(max-width: 520px) 62vw, 280px" width="540" height="980" loading="lazy" decoding="async" alt="{{a:alt.tl}}"></div>
-              <figcaption><span class="slide-num" aria-hidden="true">04</span>{{gal.c4}}</figcaption>
+              <figcaption><span class="slide-num" aria-hidden="true">05</span>{{gal.c4}}</figcaption>
             </figure>
           </li>
           <li class="slide">
             <figure>
               <div class="phone phone-slide"><img src="{{root}}assets/img/ramping-{{lang}}-540.webp" srcset="{{root}}assets/img/ramping-{{lang}}-540.webp 540w, {{root}}assets/img/ramping-{{lang}}-1080.webp 1080w" sizes="(max-width: 520px) 62vw, 280px" width="540" height="980" loading="lazy" decoding="async" alt="{{a:alt.ramp}}"></div>
-              <figcaption><span class="slide-num" aria-hidden="true">05</span>{{gal.c5}}</figcaption>
+              <figcaption><span class="slide-num" aria-hidden="true">06</span>{{gal.c5}}</figcaption>
             </figure>
           </li>
           <li class="slide">
             <figure>
               <div class="phone phone-slide"><img src="{{root}}assets/img/setup-{{lang}}-540.webp" srcset="{{root}}assets/img/setup-{{lang}}-540.webp 540w, {{root}}assets/img/setup-{{lang}}-1080.webp 1080w" sizes="(max-width: 520px) 62vw, 280px" width="540" height="980" loading="lazy" decoding="async" alt="{{a:alt.setup}}"></div>
-              <figcaption><span class="slide-num" aria-hidden="true">06</span>{{gal.c6}}</figcaption>
+              <figcaption><span class="slide-num" aria-hidden="true">07</span>{{gal.c6}}</figcaption>
             </figure>
           </li>
         </ul>

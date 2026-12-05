@@ -1,5 +1,6 @@
 package com.dazix.caelis.domain.location
 
+import com.dazix.caelis.domain.location.PlaceScreen.FORECAST
 import com.dazix.caelis.domain.location.PlaceScreen.NIGHT_SKY
 import com.dazix.caelis.domain.location.PlaceScreen.SUN_AR
 import org.junit.Assert.assertEquals
@@ -54,9 +55,30 @@ class PlaceSelectionPolicyTest {
 
     @Test
     fun `a deleted place falls back to GPS wherever it was chosen`() {
-        val s = PlaceSelection(sync = false, shared = "alps", sunAr = "alps", nightSky = "tatra")
+        val s = PlaceSelection(sync = false, shared = "alps", sunAr = "alps", nightSky = "tatra", forecast = "alps")
         val after = p.onPlaceDeleted(s, "alps")
-        assertEquals(PlaceSelection(sync = false, shared = null, sunAr = null, nightSky = "tatra"), after)
+        assertEquals(PlaceSelection(sync = false, shared = null, sunAr = null, nightSky = "tatra", forecast = null), after)
+    }
+
+    @Test
+    fun `the forecast joins sync like the AR screens, GPS included`() {
+        // The owner reversed "saved places only": the forecast takes GPS (sent rounded to ~10 km) and
+        // the synced choice, so all three screens follow one selection.
+        val s = p.select(PlaceSelection(sunAr = "alps"), FORECAST, "tatra")
+        assertEquals("tatra", p.selectedFor(s, FORECAST))
+        assertEquals("alps", p.selectedFor(s, SUN_AR))
+        val synced = p.setSync(s, true, FORECAST)
+        assertEquals("tatra", p.selectedFor(synced, SUN_AR))
+        assertEquals("tatra", p.selectedFor(synced, NIGHT_SKY))
+        val gpsFromSun = p.select(synced, SUN_AR, null)
+        assertNull("GPS on one screen is GPS on the forecast too", p.selectedFor(gpsFromSun, FORECAST))
+        val fromForecast = p.select(gpsFromSun, FORECAST, "krkonose")
+        assertEquals("krkonose", p.selectedFor(fromForecast, NIGHT_SKY))
+        val unsynced = p.setSync(fromForecast, false, NIGHT_SKY)
+        assertEquals("switching sync off keeps what the forecast shows", "krkonose", p.selectedFor(unsynced, FORECAST))
+        assertEquals("krkonose", p.selectedFor(unsynced, SUN_AR))
+        assertEquals("tatra", p.selectedFor(p.select(unsynced, SUN_AR, "tatra"), SUN_AR))
+        assertEquals("and from then on they move apart", "krkonose", p.selectedFor(p.select(unsynced, SUN_AR, "tatra"), FORECAST))
     }
 
     @Test

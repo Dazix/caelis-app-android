@@ -3,6 +3,7 @@
 #   scripts/run_tests.sh intervalometer  - Intervalometer core, service, overlay, session planner, calibration, settings mapping (incl. ARCore consent), network isolation, workflow hardening
 #   scripts/run_tests.sh solar           - Sun & Moon trajectory, ephemeris, AR projection, terrain horizon, pose (ar.pose: ARCore consent, hand-over, camera ownership), domain.arframe
 #   scripts/run_tests.sh nightsky        - Night sky AR, Meeus celestial math, FlatBuffers catalog, star renderer
+#   scripts/run_tests.sh forecast        - Weather forecast: twilight, golden/fog/night-sky/aurora scores, Open-Meteo and SWPC parsing, cache, places
 #   scripts/run_tests.sh all             - All test suites and lint check
 
 set -eu
@@ -49,6 +50,7 @@ case "$TARGET" in
             --tests "com.dazix.caelis.ui.CustomModeDraftTest" \
             --tests "com.dazix.caelis.ui.LaunchModeOptionsTest" \
             --tests "com.dazix.caelis.ui.MainViewModelNavigationTest" \
+            --tests "com.dazix.caelis.ui.NavigationBarLabelsTest" \
             --tests "com.dazix.caelis.ui.NavigationDestinationTest" \
             --tests "com.dazix.caelis.ui.PermissionsPlatformLevelTest" \
             --tests "com.dazix.caelis.ui.PhotoAccessPromptTest" \
@@ -91,6 +93,20 @@ case "$TARGET" in
         info "Night Sky test suite PASSED."
         ;;
 
+    forecast|weather)
+        info "Running Forecast test suite (Twilight, Golden/Fog/Night/Aurora scores, Open-Meteo & SWPC parsing, cache, places)..."
+        (cd "$PROJECT_DIR" && JAVA_HOME="$JAVA_HOME" ./gradlew :app:testDebugUnitTest \
+            --tests "com.dazix.caelis.domain.forecast.*" \
+            --tests "com.dazix.caelis.data.forecast.*" \
+            --tests "com.dazix.caelis.ui.forecast.*" \
+            --tests "com.dazix.caelis.domain.solar.TwilightCalculatorTest" \
+            --tests "com.dazix.caelis.domain.location.*" \
+            --tests "com.dazix.caelis.data.location.*" \
+            --rerun-tasks)
+        check_xml_results
+        info "Forecast test suite PASSED."
+        ;;
+
     all)
         info "Running ALL test suites, assemble, and Android Lint..."
         (cd "$PROJECT_DIR" && JAVA_HOME="$JAVA_HOME" ./gradlew \
@@ -101,6 +117,6 @@ case "$TARGET" in
         ;;
 
     *)
-        die "Unknown test target: '$TARGET'. Supported targets: caelis (or intervalometer), solar, nightsky, all"
+        die "Unknown test target: '$TARGET'. Supported targets: caelis (or intervalometer), solar, nightsky, forecast, all"
         ;;
 esac

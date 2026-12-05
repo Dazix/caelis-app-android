@@ -891,6 +891,7 @@
     <!-- Virtuelle Orte -->
     <string name="places_title">Orte</string>
     <string name="places_subtitle">Sehen Sie, wann und wo Sonne und Mond hinter dem Horizont eines Ortes auf- und untergehen, an dem Sie gerade nicht sind. Kamera und automatische Ausrichtung sind dann aus.</string>
+    <string name="places_subtitle_forecast">Sehen Sie die Vorhersage für einen Ort, an dem Sie gerade nicht sind, oder für Ihren aktuellen Standort. Ein gespeicherter Ort wird so gesendet, wie Sie ihn eingegeben haben, der aktuelle Standort nur auf etwa 10 km gerundet.</string>
     <string name="places_gps">Mein Standort (GPS)</string>
     <string name="places_empty">Noch keine gespeicherten Orte.</string>
     <string name="places_add">Ort hinzufügen</string>
@@ -907,8 +908,8 @@
     <string name="places_zone_label">Zeitzone</string>
     <string name="places_zone_hint">Auf- und Untergangszeiten werden in dieser Zone angezeigt.</string>
     <string name="places_zone_search">Zeitzone suchen</string>
-    <string name="places_sync_title">Gleicher Ort auf beiden Bildschirmen</string>
-    <string name="places_sync_body">Sonne und Nachthimmel zeigen dieselbe Auswahl.</string>
+    <string name="places_sync_title">Gleicher Ort auf allen Bildschirmen</string>
+    <string name="places_sync_body">Sonne, Nachthimmel und Vorhersage zeigen dieselbe Auswahl.</string>
     <string name="places_button_gps">Orte, GPS-Standort angezeigt</string>
     <string name="places_button_virtual">Orte, virtueller Ort %1$s angezeigt</string>
     <string name="places_virtual_marker">Virtueller Ort</string>

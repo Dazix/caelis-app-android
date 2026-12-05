@@ -38,6 +38,14 @@ class SolarLocationProvider(private val context: Context) : LocationListener {
     private val approximateState = MutableStateFlow(false)
     val isApproximate: StateFlow<Boolean> = approximateState.asStateFlow()
 
+    /**
+     * [location] holds a real position taken within [RECENT_POSITION_MS], however coarse: what the
+     * forecast needs, which sends it rounded to ~10 km anyway. Not a fix: with approximate permission
+     * only, the satellite rule of [hasGpsFix] would never be met.
+     */
+    private val recentPositionState = MutableStateFlow(false)
+    val hasRecentPosition: StateFlow<Boolean> = recentPositionState.asStateFlow()
+
     private var isUpdating = false
 
     /** Whether the position in [location] qualified as a fix, and when it was taken; see [hold]. */
@@ -144,24 +152,26 @@ class SolarLocationProvider(private val context: Context) : LocationListener {
         heldQualifies = false
         hasGpsFixState.value = false
         approximateState.value = false
+        recentPositionState.value = false
     }
 
     /**
      * Takes [loc] as the position unless it is a coarse one that would displace a fresh fix
      * ([LocationFixPolicy.replacesHeld]): GPS, fused and network all report every second.
      */
-    private fun hold(loc: Location, qualifies: Boolean, satellites: Boolean) {
+    private fun hold(loc: Location, qualifies: Boolean, satellites: Boolean, live: Boolean = false) {
         val now = SystemClock.elapsedRealtime()
         if (!LocationFixPolicy.replacesHeld(qualifies, heldQualifies, now - heldAtElapsedMs, satellites)) return
         locationState.value = GeoLocation(loc.latitude, loc.longitude, loc.altitude)
         heldQualifies = qualifies
         heldAtElapsedMs = now
+        recentPositionState.value = live || System.currentTimeMillis() - loc.time <= RECENT_POSITION_MS
     }
 
     override fun onLocationChanged(loc: Location) {
         // A callback is a live position, whatever its timestamp says.
         val satellites = satellitesAvailable()
-        hold(loc, qualifies = qualifiesAsFix(loc, satellites, ageMs = 0L), satellites = satellites)
+        hold(loc, qualifies = qualifiesAsFix(loc, satellites, ageMs = 0L), satellites = satellites, live = true)
         if (qualifiesAsFix(loc, satellites, ageMs = 0L)) {
             approximateState.value = !satellites
             hasGpsFixState.value = true
@@ -207,6 +217,9 @@ class SolarLocationProvider(private val context: Context) : LocationListener {
 
     companion object {
         const val GPS_FIX_POLL_INTERVAL_MS = 5_000L // 5 seconds
+
+        /** How old a last known position may be to count as where the phone is for the forecast. */
+        const val RECENT_POSITION_MS = 30L * 60 * 1000
 
         /**
          * The platform's fused provider is public from Android 12. On Android 11 it is not part of the
