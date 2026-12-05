@@ -30,11 +30,11 @@ FORECAST FOR PHOTOGRAPHERS
 • Hourly cloud layers, morning fog and sea of fog
 • Night sky score: darkness, cloud and Moon
 • Aurora outlook for your latitude
-• For a saved place you choose, never your current location
+• For a saved place or your current location (sent only roughly, to about 10 km)
 
 PRIVACY FIRST
 • No ads, no analytics, no account
-• Internet only to download terrain and peak names (the name of a 1° × 1° map square, never coordinates) and, for the forecast, weather and aurora data (the position of a place you chose) – each only with your consent, and the servers see your IP address like any website
+• Internet only to download terrain and peak names (the name of a 1° × 1° map square, never coordinates) and, for the forecast, weather and aurora data (the position of a place you chose, or your current location rounded to about 10 km) – each only with your consent, and the servers see your IP address like any website
 • Optional Google ARCore for steadier AR is off by default; before you turn it on, the app tells you what Google receives
 • Open source under GPL-3.0
 

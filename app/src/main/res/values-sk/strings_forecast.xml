@@ -2,9 +2,6 @@
 <resources>
     <string name="nav_short_forecast">Predpoveď</string>
     <string name="forecast_title">Predpoveď</string>
-    <string name="forecast_no_place_subtitle">Nie je vybrané miesto</string>
-    <string name="forecast_no_place_title">Vyberte miesto</string>
-    <string name="forecast_no_place_body">Predpoveď sa počíta pre uložené miesto, ktoré vyberiete, nikdy pre vašu aktuálnu polohu. Pridajte alebo vyberte miesto.</string>
     <string name="forecast_refresh">Obnoviť predpoveď</string>
     <string name="forecast_retry">Skúsiť znova</string>
     <string name="forecast_loading">Sťahujem predpoveď…</string>
@@ -17,7 +14,7 @@
     </plurals>
 
     <string name="forecast_consent_title">Sťahovať predpoveď počasia?</string>
-    <string name="forecast_consent_body">Predpoveď pochádza z Open-Meteo (počasie) a NOAA SWPC (polárna žiara). Aplikácia na to pošle Open-Meteo polohu vybraného uloženého miesta tak, ako ste ju zadali, a zaokrúhlené body 30 a 80 km smerom k východu a západu slnka a 7 km okolo miesta. Vaša aktuálna poloha sa nikdy neposiela. Dopyt na polárnu žiaru o vás neposiela nič. Ako každý web uvidia oba servery vašu IP adresu. Nič ďalšie sa neposiela. V Nastaveniach to môžete kedykoľvek vypnúť.</string>
+    <string name="forecast_consent_body">Predpoveď pochádza z Open-Meteo (počasie) a NOAA SWPC (polárna žiara). Aplikácia na to pošle Open-Meteo polohu vybraného miesta: uložené miesto tak, ako ste ho zadali, alebo vašu aktuálnu polohu zaokrúhlenú asi na 10 km, a zaokrúhlené body 30 a 80 km smerom k východu a západu slnka a 7 km okolo miesta. Dopyt na polárnu žiaru o vás neposiela nič. Ako každý web uvidia oba servery vašu IP adresu. Nič ďalšie sa neposiela. V Nastaveniach to môžete kedykoľvek vypnúť.</string>
     <string name="forecast_consent_allow">Povoliť</string>
     <string name="forecast_consent_decline">Teraz nie</string>
     <string name="forecast_consent_declined">Sťahovanie predpovede je vypnuté. Kým ho nepovolíte, nič sa nestiahne.</string>
@@ -29,6 +26,12 @@
     <string name="forecast_failed_server">Server predpovede neodpovedal správne. Skúste to neskôr.</string>
     <string name="forecast_failed_malformed">Server predpovede poslal dáta, ktoré aplikácia nevie prečítať.</string>
 
+    <string name="forecast_my_location">Moja poloha (približne)</string>
+    <string name="forecast_location_permission_title">Povoľte približnú polohu</string>
+    <string name="forecast_location_permission_body">Pre „Moja poloha“ potrebuje predpoveď vašu približnú polohu. Na Open-Meteo sa posiela zaokrúhlená asi na 10 km. Alebo vyberte uložené miesto.</string>
+    <string name="forecast_location_allow">Povoliť</string>
+    <string name="forecast_locating_title">Zisťujem polohu…</string>
+    <string name="forecast_locating_body">Ak máte polohu vypnutú, zapnite ju, alebo vyberte uložené miesto.</string>
     <string name="forecast_choose_place">Vybrať miesto</string>
 
     <string name="forecast_today">Dnes</string>
@@ -139,5 +142,5 @@
 
     <string name="settings_section_forecast">Predpoveď</string>
     <string name="forecast_settings_enabled">Sťahovať predpoveď</string>
-    <string name="forecast_settings_desc">Na počasie pošle Open-Meteo polohu vybraného miesta, nikdy vašu aktuálnu polohu; predpoveď polárnej žiary z NOAA polohu nepotrebuje.</string>
+    <string name="forecast_settings_desc">Na počasie pošle Open-Meteo vybrané miesto, aktuálnu polohu len zaokrúhlenú asi na 10 km; predpoveď polárnej žiary z NOAA polohu nepotrebuje.</string>
 </resources>

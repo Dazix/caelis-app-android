@@ -2,9 +2,6 @@
 <resources>
     <string name="nav_short_forecast">Prognoza</string>
     <string name="forecast_title">Prognoza</string>
-    <string name="forecast_no_place_subtitle">Nie wybrano miejsca</string>
-    <string name="forecast_no_place_title">Wybierz miejsce</string>
-    <string name="forecast_no_place_body">Prognoza jest liczona dla wybranego zapisanego miejsca, nigdy dla Twojej bieżącej lokalizacji. Dodaj lub wybierz miejsce.</string>
     <string name="forecast_refresh">Odśwież prognozę</string>
     <string name="forecast_retry">Spróbuj ponownie</string>
     <string name="forecast_loading">Pobieram prognozę…</string>
@@ -17,7 +14,7 @@
     </plurals>
 
     <string name="forecast_consent_title">Pobierać prognozę pogody?</string>
-    <string name="forecast_consent_body">Prognoza pochodzi z Open-Meteo (pogoda) i NOAA SWPC (zorza polarna). Aby ją pobrać, aplikacja wysyła do Open-Meteo pozycję wybranego zapisanego miejsca tak, jak ją wpisano, oraz zaokrąglone punkty 30 i 80 km w stronę wschodu i zachodu słońca i 7 km wokół miejsca. Twoja bieżąca lokalizacja nigdy nie jest wysyłana. Zapytanie o zorzę nie wysyła nic o Tobie. Jak każda strona, oba serwery widzą Twój adres IP. Nic więcej nie jest wysyłane. Możesz to w każdej chwili wyłączyć w Ustawieniach.</string>
+    <string name="forecast_consent_body">Prognoza pochodzi z Open-Meteo (pogoda) i NOAA SWPC (zorza polarna). Aby ją pobrać, aplikacja wysyła do Open-Meteo pozycję wybranego miejsca: zapisane miejsce tak, jak je wpisano, albo Twoją bieżącą lokalizację zaokrągloną do około 10 km, oraz zaokrąglone punkty 30 i 80 km w stronę wschodu i zachodu słońca i 7 km wokół miejsca. Zapytanie o zorzę nie wysyła nic o Tobie. Jak każda strona, oba serwery widzą Twój adres IP. Nic więcej nie jest wysyłane. Możesz to w każdej chwili wyłączyć w Ustawieniach.</string>
     <string name="forecast_consent_allow">Zezwól</string>
     <string name="forecast_consent_decline">Nie teraz</string>
     <string name="forecast_consent_declined">Pobieranie prognozy jest wyłączone. Nic nie zostanie pobrane, dopóki go nie włączysz.</string>
@@ -29,6 +26,12 @@
     <string name="forecast_failed_server">Serwer prognozy nie odpowiedział poprawnie. Spróbuj później.</string>
     <string name="forecast_failed_malformed">Serwer prognozy wysłał dane, których aplikacja nie potrafi odczytać.</string>
 
+    <string name="forecast_my_location">Moja pozycja (przybliżona)</string>
+    <string name="forecast_location_permission_title">Zezwól na przybliżoną lokalizację</string>
+    <string name="forecast_location_permission_body">Dla „Moja pozycja” prognoza potrzebuje Twojej przybliżonej lokalizacji. Do Open-Meteo trafia zaokrąglona do około 10 km. Możesz też wybrać zapisane miejsce.</string>
+    <string name="forecast_location_allow">Zezwól</string>
+    <string name="forecast_locating_title">Ustalam lokalizację…</string>
+    <string name="forecast_locating_body">Jeśli lokalizacja jest wyłączona, włącz ją albo wybierz zapisane miejsce.</string>
     <string name="forecast_choose_place">Wybierz miejsce</string>
 
     <string name="forecast_today">Dziś</string>
@@ -139,5 +142,5 @@
 
     <string name="settings_section_forecast">Prognoza</string>
     <string name="forecast_settings_enabled">Pobieraj prognozę</string>
-    <string name="forecast_settings_desc">Dla pogody wysyła do Open-Meteo pozycję wybranego miejsca, nigdy Twoją bieżącą lokalizację; prognoza zorzy z NOAA nie potrzebuje pozycji.</string>
+    <string name="forecast_settings_desc">Dla pogody wysyła do Open-Meteo wybrane miejsce, bieżącą lokalizację tylko zaokrągloną do około 10 km; prognoza zorzy z NOAA nie potrzebuje pozycji.</string>
 </resources>

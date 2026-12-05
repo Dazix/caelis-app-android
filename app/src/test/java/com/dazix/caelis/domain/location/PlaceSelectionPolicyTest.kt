@@ -1,5 +1,6 @@
 package com.dazix.caelis.domain.location
 
+import com.dazix.caelis.domain.location.PlaceScreen.FORECAST
 import com.dazix.caelis.domain.location.PlaceScreen.NIGHT_SKY
 import com.dazix.caelis.domain.location.PlaceScreen.SUN_AR
 import org.junit.Assert.assertEquals
@@ -60,21 +61,24 @@ class PlaceSelectionPolicyTest {
     }
 
     @Test
-    fun `the forecast always chooses on its own, sync or not`() {
-        // The AR screens' shared choice may be GPS, and the forecast never sends the phone's position:
-        // it shows a saved place or nothing, so sync must neither feed it GPS nor take its place away.
-        val s = p.select(PlaceSelection(sunAr = "alps"), PlaceScreen.FORECAST, "tatra")
-        assertEquals("tatra", p.selectedFor(s, PlaceScreen.FORECAST))
+    fun `the forecast joins sync like the AR screens, GPS included`() {
+        // The owner reversed "saved places only": the forecast takes GPS (sent rounded to ~10 km) and
+        // the synced choice, so all three screens follow one selection.
+        val s = p.select(PlaceSelection(sunAr = "alps"), FORECAST, "tatra")
+        assertEquals("tatra", p.selectedFor(s, FORECAST))
         assertEquals("alps", p.selectedFor(s, SUN_AR))
-        val synced = p.setSync(s, true, SUN_AR)
-        assertEquals("alps", p.selectedFor(synced, NIGHT_SKY))
-        assertEquals("tatra", p.selectedFor(synced, PlaceScreen.FORECAST))
-        val chosenWhileSynced = p.select(synced, PlaceScreen.FORECAST, "krkonose")
-        assertEquals("krkonose", p.selectedFor(chosenWhileSynced, PlaceScreen.FORECAST))
-        assertEquals("alps", p.selectedFor(chosenWhileSynced, SUN_AR))
-        val unsynced = p.setSync(p.select(chosenWhileSynced, NIGHT_SKY, null), false, NIGHT_SKY)
-        assertEquals("krkonose", p.selectedFor(unsynced, PlaceScreen.FORECAST))
-        assertEquals(null, p.selectedFor(unsynced, SUN_AR))
+        val synced = p.setSync(s, true, FORECAST)
+        assertEquals("tatra", p.selectedFor(synced, SUN_AR))
+        assertEquals("tatra", p.selectedFor(synced, NIGHT_SKY))
+        val gpsFromSun = p.select(synced, SUN_AR, null)
+        assertNull("GPS on one screen is GPS on the forecast too", p.selectedFor(gpsFromSun, FORECAST))
+        val fromForecast = p.select(gpsFromSun, FORECAST, "krkonose")
+        assertEquals("krkonose", p.selectedFor(fromForecast, NIGHT_SKY))
+        val unsynced = p.setSync(fromForecast, false, NIGHT_SKY)
+        assertEquals("switching sync off keeps what the forecast shows", "krkonose", p.selectedFor(unsynced, FORECAST))
+        assertEquals("krkonose", p.selectedFor(unsynced, SUN_AR))
+        assertEquals("tatra", p.selectedFor(p.select(unsynced, SUN_AR, "tatra"), SUN_AR))
+        assertEquals("and from then on they move apart", "krkonose", p.selectedFor(p.select(unsynced, SUN_AR, "tatra"), FORECAST))
     }
 
     @Test

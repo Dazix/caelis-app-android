@@ -2,18 +2,24 @@
 
 Invariants that were bugs once, or would be easy to break, in `domain/forecast/`, `data/forecast/`, `ui/forecast/` and `domain/solar/TwilightCalculator`. The forecast is the second part of the app that opens a network connection; the network rule itself is in `docs/invariants/security-privacy-and-release.md`. Do not undo these.
 
-- **The forecast is for a saved place only, never for the phone's own position.** The owner decided that
-  what a third party learns is chosen by the user: `ForecastViewModel` starts no GPS, the places sheet
-  shows no GPS row, no sync switch and no "use my location" fill there (`PlacesSheet(offerGps = false)`),
-  and without a chosen place nothing is fetched. Sync joins the two AR screens only
-  (`PlaceSelectionPolicy`): their shared choice may be GPS, so the forecast keeps its own slot
-  (`PlaceSelectionPolicyTest`).
+- **The phone's own position leaves only rounded to 0.1°, a saved place as entered.** The forecast
+  offers "My location" like the AR screens, and the owner decided how much of it a third party learns:
+  the cell of `ForecastRequest.approximate` (0.1°, about 10 km), never finer, and the screen asks for
+  `ACCESS_COARSE_LOCATION` only (once per visit, after the forecast consent; a refusal leaves a card with
+  "Allow" and "Choose place", never a blocked screen). `ForecastViewModel` reads the position only while
+  the screen is resumed, GPS is chosen, the permission is granted and the consent is yes, accepts a fix
+  up to 30 min old (`SolarLocationProvider.hasRecentPosition`: a forecast does not need a fresh
+  satellite fix), and keys the observer on that cell, so walking about inside it fetches nothing new.
+  The first exact fix in a cell stays on the device for the Sun's times and the terrain profile match;
+  every URL point, the horizon points included, is derived from the rounded cell. Sync joins all three screens
+  (`PlaceSelectionPolicy`, `PlaceSelectionPolicyTest`), GPS included; turning it off leaves each screen
+  on the shared choice.
 - **Only a position rounded by `ForecastRequest` reaches a URL.** `RoundedPoint` has a private constructor
   and one factory that rounds; `ForecastRequest` alone picks the grid and builds every URL (`weatherUrl`,
   `NOAA_KP_URL`), `ForecastClient` builds none (`NetworkIsolationTest` pins both). The saved place goes
   as entered, to four decimals (`PLACE_GRID_DEGREES`, ~10 m): the owner decided it, because the place is
   typed by the user, never the phone's position, and rounded to 0.1° a summit landed in the valley below,
-  with the valley's temperature. Derived points sample an area and stay coarse: the horizon points 30 and
+  with the valley's temperature. "My location" goes through `approximate` (0.1°, `GRID_DEGREES`). Derived points sample an area and stay coarse: the horizon points 30 and
   80 km toward sunrise and sunset to 0.1° (`GRID_DEGREES`), the ring 7 km around the place to 0.01°
   (`SURROUNDINGS_GRID_DEGREES`). For the horizon points the bearing is rounded to 5° (`BEARING_STEP_DEGREES`) first, so the points and the cache key
   change weekly with the Sun's azimuth, not daily. `ForecastRequestTest` pins the rounding.
@@ -57,7 +63,7 @@ Invariants that were bugs once, or would be easy to break, in `domain/forecast/`
   which is backwards in the dark theme.
 - **The sea of fog is not judged without a viewpoint height.** `FogOutlook` needs the viewpoint's height
   above sea level to compare with the pressure-level profile and returns "no height" without it. The
-  height is the terrain profile's ground when the shared profile is this place's, else the height Open-Meteo reports for the place, which is sent as entered and so is the elevation model's at the place itself (`ForecastViewModel.viewpointHeight`).
+  height is the terrain profile's ground when the shared profile is this place's, else, for a saved place only, the height Open-Meteo reports for it, which is sent as entered and so is the elevation model's at the place itself (`ForecastViewModel.viewpointHeight`). "My location" is sent rounded to ~10 km, so the height reported there belongs to somewhere else: without a profile it has none.
   The sea of fog lies in the valleys, so it is judged on the place's own column and on each of the six
   columns of the ring (`ForecastRequest.SURROUNDINGS_*`), each against its own ground, and the best one
   counts: with the place sent exactly, its own column stands on the summit with nothing below it. The

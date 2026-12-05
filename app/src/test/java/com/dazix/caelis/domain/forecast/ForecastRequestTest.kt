@@ -33,6 +33,16 @@ class ForecastRequestTest {
     }
 
     @Test
+    fun `the phone's own position is sent only to a tenth of a degree, and so is all derived from it`() {
+        val p = ForecastRequest.approximate(50.7359512, 15.7398876)
+        assertEquals(50.7, p.latitude, 1e-12)
+        assertEquals(15.7, p.longitude, 1e-12)
+        val url = ForecastRequest.weatherUrl(ForecastRequest.points(p, 120.0, 240.0))
+        assertTrue("the real position is not in the URL", "50.736" !in url && "15.7399" !in url)
+        assertTrue("the observer goes first, rounded", url.contains("latitude=50.7,") && url.contains("longitude=15.7,"))
+    }
+
+    @Test
     fun `the URL carries the place, the derived points rounded coarser, and the variable list`() {
         val observer = ForecastRequest.place(50.7359512, 15.7398876)
         val points = ForecastRequest.points(observer, sunriseAzimuth = 128.7, sunsetAzimuth = 231.2)

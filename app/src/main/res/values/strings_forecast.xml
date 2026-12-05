@@ -3,9 +3,6 @@
     <!-- Forecast: the fifth navigation destination. -->
     <string name="nav_short_forecast">Forecast</string>
     <string name="forecast_title">Forecast</string>
-    <string name="forecast_no_place_subtitle">No place chosen</string>
-    <string name="forecast_no_place_title">Choose a place</string>
-    <string name="forecast_no_place_body">The forecast is made for a saved place you choose, never for your current location. Add or pick a place to see it.</string>
     <string name="forecast_refresh">Refresh forecast</string>
     <string name="forecast_retry">Try again</string>
     <string name="forecast_loading">Downloading the forecast…</string>
@@ -16,7 +13,7 @@
     </plurals>
 
     <string name="forecast_consent_title">Download the weather forecast?</string>
-    <string name="forecast_consent_body">The forecast comes from Open-Meteo (weather) and NOAA SWPC (aurora). To get it, the app sends Open-Meteo the position of the saved place you chose, as you entered it, plus rounded points 30 and 80 km towards sunrise and sunset and 7 km around the place. Your current location is never sent. The aurora request sends nothing about you. Like any website, both servers see your IP address. Nothing else is sent. You can turn this off in Settings at any time.</string>
+    <string name="forecast_consent_body">The forecast comes from Open-Meteo (weather) and NOAA SWPC (aurora). To get it, the app sends Open-Meteo the position of the place you chose: a saved place as you entered it, or your current location rounded to about 10 km, plus rounded points 30 and 80 km towards sunrise and sunset and 7 km around the place. The aurora request sends nothing about you. Like any website, both servers see your IP address. Nothing else is sent. You can turn this off in Settings at any time.</string>
     <string name="forecast_consent_allow">Allow</string>
     <string name="forecast_consent_decline">Not now</string>
     <string name="forecast_consent_declined">Forecast downloads are off. Nothing is downloaded until you allow them.</string>
@@ -28,6 +25,12 @@
     <string name="forecast_failed_server">The forecast server did not answer properly. Try again later.</string>
     <string name="forecast_failed_malformed">The forecast server sent something the app cannot read.</string>
 
+    <string name="forecast_my_location">My location (approximate)</string>
+    <string name="forecast_location_permission_title">Allow approximate location</string>
+    <string name="forecast_location_permission_body">For “My location” the forecast needs your approximate position. It is sent to Open-Meteo rounded to about 10 km. Or choose a saved place.</string>
+    <string name="forecast_location_allow">Allow</string>
+    <string name="forecast_locating_title">Finding your location…</string>
+    <string name="forecast_locating_body">If location is off, turn it on, or choose a saved place.</string>
     <string name="forecast_choose_place">Choose a place</string>
 
     <string name="forecast_today">Today</string>
@@ -138,5 +141,5 @@
 
     <string name="settings_section_forecast">Forecast</string>
     <string name="forecast_settings_enabled">Download the forecast</string>
-    <string name="forecast_settings_desc">Sends the position of the place you chose to Open-Meteo for the weather, never your current location; the aurora forecast from NOAA needs no position.</string>
+    <string name="forecast_settings_desc">Sends Open-Meteo the place you chose for the weather, your current location only rounded to about 10 km; the aurora forecast from NOAA needs no position.</string>
 </resources>

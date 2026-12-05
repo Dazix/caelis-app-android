@@ -30,11 +30,11 @@ VORHERSAGE FÜR FOTOGRAFEN
 • Stündliche Wolkenschichten, Morgennebel und Nebelmeer
 • Nachthimmel-Bewertung: Dunkelheit, Wolken und Mond
 • Polarlicht-Aussicht für Ihre Breite
-• Für einen gespeicherten Ort Ihrer Wahl, nie Ihren aktuellen Standort
+• Für einen gespeicherten Ort oder Ihren aktuellen Standort (nur grob gesendet, auf etwa 10 km)
 
 DATENSCHUTZ ZUERST
 • Keine Werbung, keine Analyse, kein Konto
-• Internet nur zum Laden von Gelände und Gipfelnamen (der Name eines Kartenquadrats von 1° × 1°, nie Koordinaten) und, für die Vorhersage, von Wetter- und Polarlichtdaten (die Position eines gewählten Orts) – jeweils nur mit Ihrer Zustimmung, und die Server sehen Ihre IP-Adresse wie bei jeder Website
+• Internet nur zum Laden von Gelände und Gipfelnamen (der Name eines Kartenquadrats von 1° × 1°, nie Koordinaten) und, für die Vorhersage, von Wetter- und Polarlichtdaten (die Position eines gewählten Orts oder Ihr aktueller Standort, auf etwa 10 km gerundet) – jeweils nur mit Ihrer Zustimmung, und die Server sehen Ihre IP-Adresse wie bei jeder Website
 • Das optionale Google ARCore für stabileres AR ist standardmäßig aus; bevor Sie es einschalten, sagt Ihnen die App, was Google erhält
 • Open Source unter GPL-3.0
 

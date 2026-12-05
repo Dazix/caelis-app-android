@@ -1,22 +1,25 @@
 package com.dazix.caelis.ui.forecast
 
+import android.Manifest
 import android.text.format.DateFormat
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -33,6 +36,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -40,6 +44,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -62,6 +67,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dazix.caelis.R
@@ -111,8 +117,27 @@ fun ForecastScreen(viewModel: ForecastViewModel = viewModel()) {
     val zone = ui.observer?.zone ?: ZoneId.systemDefault()
     val timeFormatter = remember(zone) { timeFormatter(context, zone) }
     val place = ui.observer?.place
-    val subtitle = place?.let { placeChipLabel(it) } ?: stringResource(R.string.forecast_no_place_subtitle)
+    val subtitle = place?.let { placeChipLabel(it) } ?: stringResource(R.string.forecast_my_location)
     val loadingLabel = stringResource(R.string.forecast_loading)
+
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onResume()
+        onPauseOrDispose { viewModel.onPause() }
+    }
+    // Approximate only: the position is sent rounded to ~10 km, a finer one would add nothing.
+    val locationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        viewModel.onLocationPermissionResult()
+    }
+    val consented = ui.state !is ForecastState.NeedsConsent && ui.state !is ForecastState.Declined
+    // Asked once per visit when "My location" needs it, after the consent: like the AR screens, which
+    // ask on entry. Refused, the card below offers it again and a saved place instead.
+    var askedLocation by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(ui.location, consented) {
+        if (ui.location == ForecastLocation.NEEDS_PERMISSION && consented && !askedLocation) {
+            askedLocation = true
+            locationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+    }
 
     ScreenScaffold(
         title = stringResource(R.string.forecast_title),
@@ -156,9 +181,16 @@ fun ForecastScreen(viewModel: ForecastViewModel = viewModel()) {
             )
 
             else -> {
-                if (place == null) NoPlaceCard(onChoosePlace = { showPlaces = true })
+                when (ui.location) {
+                    ForecastLocation.NEEDS_PERMISSION -> LocationPermissionCard(
+                        onAllow = { locationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
+                        onChoosePlace = { showPlaces = true },
+                    )
+                    ForecastLocation.LOCATING -> LocatingCard(onChoosePlace = { showPlaces = true })
+                    ForecastLocation.PLACE, ForecastLocation.FOUND -> Unit
+                }
                 when (state) {
-                    ForecastState.Idle, ForecastState.Loading -> if (place != null) LoadingCard()
+                    ForecastState.Idle, ForecastState.Loading -> if (ui.observer != null) LoadingCard()
                     is ForecastState.Failed -> SectionCard(
                         title = stringResource(R.string.forecast_failed_title),
                         tone = CardTone.WARNING,
@@ -202,9 +234,8 @@ fun ForecastScreen(viewModel: ForecastViewModel = viewModel()) {
         PlacesSheet(
             places = ui.places,
             selectedId = place?.id,
-            syncEnabled = false,
-            // No "use my location" fill either: the coordinates are what the user types.
-            gpsLocation = null,
+            syncEnabled = ui.placeSyncEnabled,
+            gpsLocation = ui.gpsLocation,
             colors = PlacesSheetColors(
                 container = MaterialTheme.colorScheme.surfaceContainerLow,
                 content = MaterialTheme.colorScheme.onSurface,
@@ -214,9 +245,9 @@ fun ForecastScreen(viewModel: ForecastViewModel = viewModel()) {
             onSelect = viewModel::selectPlace,
             onSave = viewModel::savePlace,
             onDelete = viewModel::deletePlace,
-            onSyncChange = {},
+            onSyncChange = viewModel::setPlaceSync,
             onDismiss = { showPlaces = false },
-            offerGps = false,
+            subtitle = stringResource(R.string.places_subtitle_forecast),
         )
     }
 }
@@ -256,10 +287,22 @@ private fun ConsentCard(declined: Boolean, onAnswer: (Boolean) -> Unit) {
 }
 
 @Composable
-private fun NoPlaceCard(onChoosePlace: () -> Unit) {
-    SectionCard(title = stringResource(R.string.forecast_no_place_title)) {
-        Text(stringResource(R.string.forecast_no_place_body))
-        Button(onClick = onChoosePlace) { Text(stringResource(R.string.forecast_choose_place)) }
+private fun LocationPermissionCard(onAllow: () -> Unit, onChoosePlace: () -> Unit) {
+    SectionCard(title = stringResource(R.string.forecast_location_permission_title)) {
+        Text(stringResource(R.string.forecast_location_permission_body))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = onAllow) { Text(stringResource(R.string.forecast_location_allow)) }
+            OutlinedButton(onClick = onChoosePlace) { Text(stringResource(R.string.forecast_choose_place)) }
+        }
+    }
+}
+
+@Composable
+private fun LocatingCard(onChoosePlace: () -> Unit) {
+    SectionCard(title = stringResource(R.string.forecast_locating_title)) {
+        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        Text(stringResource(R.string.forecast_locating_body))
+        OutlinedButton(onClick = onChoosePlace) { Text(stringResource(R.string.forecast_choose_place)) }
     }
 }
 

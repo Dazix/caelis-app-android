@@ -2,9 +2,6 @@
 <resources>
     <string name="nav_short_forecast">Vorhersage</string>
     <string name="forecast_title">Vorhersage</string>
-    <string name="forecast_no_place_subtitle">Kein Ort gewählt</string>
-    <string name="forecast_no_place_title">Ort wählen</string>
-    <string name="forecast_no_place_body">Die Vorhersage gilt für einen gespeicherten Ort, den Sie wählen, nie für Ihren aktuellen Standort. Fügen Sie einen Ort hinzu oder wählen Sie einen.</string>
     <string name="forecast_refresh">Vorhersage aktualisieren</string>
     <string name="forecast_retry">Erneut versuchen</string>
     <string name="forecast_loading">Vorhersage wird geladen…</string>
@@ -15,7 +12,7 @@
     </plurals>
 
     <string name="forecast_consent_title">Wettervorhersage herunterladen?</string>
-    <string name="forecast_consent_body">Die Vorhersage stammt von Open-Meteo (Wetter) und NOAA SWPC (Polarlicht). Dafür sendet die App Open-Meteo die Position des gewählten gespeicherten Orts so, wie Sie sie eingegeben haben, sowie gerundete Punkte 30 und 80 km Richtung Sonnenaufgang und Sonnenuntergang und 7 km rund um den Ort. Ihr aktueller Standort wird nie gesendet. Die Polarlicht-Anfrage sendet nichts über Sie. Wie jede Website sehen beide Server Ihre IP-Adresse. Sonst wird nichts gesendet. Sie können das jederzeit in den Einstellungen ausschalten.</string>
+    <string name="forecast_consent_body">Die Vorhersage stammt von Open-Meteo (Wetter) und NOAA SWPC (Polarlicht). Dafür sendet die App Open-Meteo die Position des gewählten Orts: einen gespeicherten Ort so, wie Sie ihn eingegeben haben, oder Ihren aktuellen Standort auf etwa 10 km gerundet, sowie gerundete Punkte 30 und 80 km Richtung Sonnenaufgang und Sonnenuntergang und 7 km rund um den Ort. Die Polarlicht-Anfrage sendet nichts über Sie. Wie jede Website sehen beide Server Ihre IP-Adresse. Sonst wird nichts gesendet. Sie können das jederzeit in den Einstellungen ausschalten.</string>
     <string name="forecast_consent_allow">Erlauben</string>
     <string name="forecast_consent_decline">Nicht jetzt</string>
     <string name="forecast_consent_declined">Vorhersage-Downloads sind aus. Nichts wird geladen, bis Sie sie erlauben.</string>
@@ -27,6 +24,12 @@
     <string name="forecast_failed_server">Der Vorhersageserver hat nicht richtig geantwortet. Versuchen Sie es später erneut.</string>
     <string name="forecast_failed_malformed">Der Vorhersageserver hat Daten gesendet, die die App nicht lesen kann.</string>
 
+    <string name="forecast_my_location">Mein Standort (ungefähr)</string>
+    <string name="forecast_location_permission_title">Ungefähren Standort erlauben</string>
+    <string name="forecast_location_permission_body">Für „Mein Standort“ braucht die Vorhersage Ihren ungefähren Standort. An Open-Meteo geht er auf etwa 10 km gerundet. Oder wählen Sie einen gespeicherten Ort.</string>
+    <string name="forecast_location_allow">Erlauben</string>
+    <string name="forecast_locating_title">Standort wird ermittelt…</string>
+    <string name="forecast_locating_body">Ist der Standort aus, schalten Sie ihn ein oder wählen Sie einen gespeicherten Ort.</string>
     <string name="forecast_choose_place">Ort wählen</string>
 
     <string name="forecast_today">Heute</string>
@@ -137,5 +140,5 @@
 
     <string name="settings_section_forecast">Vorhersage</string>
     <string name="forecast_settings_enabled">Vorhersage herunterladen</string>
-    <string name="forecast_settings_desc">Sendet für das Wetter die Position des gewählten Orts an Open-Meteo, nie Ihren aktuellen Standort; die Polarlicht-Vorhersage von NOAA braucht keine Position.</string>
+    <string name="forecast_settings_desc">Sendet für das Wetter den gewählten Ort an Open-Meteo, den aktuellen Standort nur auf etwa 10 km gerundet; die Polarlicht-Vorhersage von NOAA braucht keine Position.</string>
 </resources>

@@ -91,6 +91,31 @@ class SolarLocationProviderTest {
     }
 
     @Test
+    fun `a coarse position is recent enough for the forecast though it is no fix`() {
+        // Approximate permission only gives positions kilometres out: never a fix on a phone, but the
+        // forecast rounds to ~10 km and must not wait two minutes for satellites it cannot get.
+        shadowOf(locationManager).simulateLocation(LocationManager.NETWORK_PROVIDER, networkLocation(3_000f, ageMs = 5 * 60_000L))
+        val provider = SolarLocationProvider(context)
+        assertFalse(provider.hasRecentPosition.value)
+
+        provider.refreshLocation()
+
+        assertFalse(provider.hasGpsFix.value)
+        assertTrue(provider.hasRecentPosition.value)
+    }
+
+    @Test
+    fun `a last known position hours old is not where the phone is`() {
+        shadowOf(locationManager).simulateLocation(LocationManager.NETWORK_PROVIDER, networkLocation(40f, ageMs = 2 * 3_600_000L))
+        val provider = SolarLocationProvider(context)
+
+        provider.refreshLocation()
+
+        assertEquals("held, so the AR screens keep their behaviour", 50.087, provider.location.value.latitude, 1e-4)
+        assertFalse(provider.hasRecentPosition.value)
+    }
+
+    @Test
     fun `without satellites a cell position kilometres out is still not a fix`() {
         setSatellites(false)
         shadowOf(locationManager).simulateLocation(LocationManager.NETWORK_PROVIDER, networkLocation(3_000f))

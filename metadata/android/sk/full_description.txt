@@ -30,11 +30,11 @@ PREDPOVEĎ PRE FOTOGRAFOV
 • Hodinové vrstvy oblačnosti, ranná hmla a more hmly
 • Skóre nočnej oblohy: tma, oblačnosť a Mesiac
 • Výhľad polárnej žiary pre vašu šírku
-• Pre uložené miesto, ktoré vyberiete, nikdy pre vašu aktuálnu polohu
+• Pre uložené miesto alebo vašu aktuálnu polohu (odosiela sa len zhruba, na asi 10 km)
 
 SÚKROMIE NA PRVOM MIESTE
 • Žiadne reklamy, žiadna analytika, žiadny účet
-• Internet len na stiahnutie terénu a názvov vrcholov (názov mapového štvorca 1° × 1°, žiadne súradnice) a pre predpoveď dáta o počasí a polárnej žiare (poloha vybraného miesta) – vždy len s vaším súhlasom a servery vidia vašu IP adresu ako každý web
+• Internet len na stiahnutie terénu a názvov vrcholov (názov mapového štvorca 1° × 1°, žiadne súradnice) a pre predpoveď dáta o počasí a polárnej žiare (poloha vybraného miesta alebo vaša aktuálna poloha zaokrúhlená na asi 10 km) – vždy len s vaším súhlasom a servery vidia vašu IP adresu ako každý web
 • Voliteľné Google ARCore pre stabilnejšie AR je predvolene vypnuté; skôr než ho zapnete, aplikácia vám povie, čo Google dostáva
 • Otvorený zdrojový kód pod licenciou GPL-3.0
 

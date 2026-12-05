@@ -889,6 +889,7 @@
     <!-- Virtual places -->
     <string name="places_title">Places</string>
     <string name="places_subtitle">See where and when the Sun and Moon rise and set behind the skyline of a place you are not at. The camera and automatic alignment are off while a place is shown.</string>
+    <string name="places_subtitle_forecast">Get the forecast for a place you are not at, or for your current location. A saved place is sent as you entered it, your current location only rounded to about 10 km.</string>
     <string name="places_gps">My location (GPS)</string>
     <string name="places_empty">No saved places yet.</string>
     <string name="places_add">Add place</string>
@@ -905,8 +906,8 @@
     <string name="places_zone_label">Time zone</string>
     <string name="places_zone_hint">Rise and set times are shown in this zone.</string>
     <string name="places_zone_search">Search time zones</string>
-    <string name="places_sync_title">Same place on both screens</string>
-    <string name="places_sync_body">Sun tracking and the night sky show the same choice.</string>
+    <string name="places_sync_title">Same place on all screens</string>
+    <string name="places_sync_body">Sun tracking, the night sky and the forecast show the same choice.</string>
     <string name="places_button_gps">Places, showing your GPS position</string>
     <string name="places_button_virtual">Places, showing virtual place %1$s</string>
     <string name="places_virtual_marker">Virtual place</string>

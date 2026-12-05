@@ -925,6 +925,7 @@
     <!-- Virtuální místa -->
     <string name="places_title">Místa</string>
     <string name="places_subtitle">Podívejte se, kdy a kde Slunce a Měsíc vyjdou a zapadnou za horizont místa, kde zrovna nejste. Kamera a automatické vyrovnání jsou u virtuálního místa vypnuté.</string>
+    <string name="places_subtitle_forecast">Zjistěte předpověď pro místo, kde zrovna nejste, nebo pro svou aktuální polohu. Uložené místo se posílá tak, jak jste ho zadali, aktuální poloha jen zaokrouhlená asi na 10 km.</string>
     <string name="places_gps">Moje poloha (GPS)</string>
     <string name="places_empty">Zatím žádná uložená místa.</string>
     <string name="places_add">Přidat místo</string>
@@ -941,8 +942,8 @@
     <string name="places_zone_label">Časová zóna</string>
     <string name="places_zone_hint">Časy východu a západu se zobrazí v této zóně.</string>
     <string name="places_zone_search">Hledat časovou zónu</string>
-    <string name="places_sync_title">Stejné místo na obou obrazovkách</string>
-    <string name="places_sync_body">Sledování slunce a noční obloha ukazují stejný výběr.</string>
+    <string name="places_sync_title">Stejné místo na všech obrazovkách</string>
+    <string name="places_sync_body">Sledování slunce, noční obloha a předpověď ukazují stejný výběr.</string>
     <string name="places_button_gps">Místa, zobrazena poloha z GPS</string>
     <string name="places_button_virtual">Místa, zobrazeno virtuální místo %1$s</string>
     <string name="places_virtual_marker">Virtuální místo</string>

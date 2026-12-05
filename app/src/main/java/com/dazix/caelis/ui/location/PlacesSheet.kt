@@ -80,13 +80,12 @@ data class PlacesSheetColors(
 
 /**
  * The virtual places: choose GPS or a saved place for this screen, add, edit and delete places, and
- * whether both AR screens share the choice. A place is a name, coordinates in any format
+ * whether all screens share the choice. A place is a name, coordinates in any format
  * [GeoCoordinateParser] reads and the zone its times are shown in.
  *
  * @param selectedId the place this screen shows, null for GPS.
  * @param gpsLocation offered as a one-tap fill for the coordinates, or null without a fix.
- * @param offerGps false on the forecast, which never uses the phone's position: no GPS row (null is
- *   "no place" there) and no sync switch, since sync joins the AR screens only and may mean GPS.
+ * @param subtitle what a place does on this screen: the AR screens turn the camera off, the forecast does not use one.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -101,7 +100,7 @@ fun PlacesSheet(
     onDelete: (String) -> Unit,
     onSyncChange: (Boolean) -> Unit,
     onDismiss: () -> Unit,
-    offerGps: Boolean = true,
+    subtitle: String = stringResource(R.string.places_subtitle),
 ) {
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
@@ -167,12 +166,12 @@ fun PlacesSheet(
                         places = places,
                         selectedId = selectedId,
                         syncEnabled = syncEnabled,
+                        subtitle = subtitle,
                         onSelect = onSelect,
                         onEdit = { editing = it },
                         onDelete = onDelete,
                         onAdd = { adding = true },
                         onSyncChange = onSyncChange,
-                        offerGps = offerGps,
                     )
                 }
             }
@@ -185,12 +184,12 @@ private fun PlaceList(
     places: List<SavedPlace>,
     selectedId: String?,
     syncEnabled: Boolean,
+    subtitle: String,
     onSelect: (String?) -> Unit,
     onEdit: (SavedPlace) -> Unit,
     onDelete: (String) -> Unit,
     onAdd: () -> Unit,
     onSyncChange: (Boolean) -> Unit,
-    offerGps: Boolean,
 ) {
     var deleteCandidate by remember { mutableStateOf<SavedPlace?>(null) }
 
@@ -200,21 +199,19 @@ private fun PlaceList(
         fontWeight = FontWeight.Bold,
     )
     Text(
-        text = stringResource(R.string.places_subtitle),
+        text = subtitle,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 
-    if (offerGps) {
-        PlaceRow(
-            title = stringResource(R.string.places_gps),
-            detail = null,
-            selected = selectedId == null,
-            onSelect = { onSelect(null) },
-            icon = { Icon(AppIcons.Compass, contentDescription = null, modifier = Modifier.size(20.dp)) },
-        )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-    }
+    PlaceRow(
+        title = stringResource(R.string.places_gps),
+        detail = null,
+        selected = selectedId == null,
+        onSelect = { onSelect(null) },
+        icon = { Icon(AppIcons.Compass, contentDescription = null, modifier = Modifier.size(20.dp)) },
+    )
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
     if (places.isEmpty()) {
         Text(
@@ -249,15 +246,13 @@ private fun PlaceList(
         Text(stringResource(R.string.places_add))
     }
 
-    if (offerGps) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        SwitchRow(
-            title = stringResource(R.string.places_sync_title),
-            description = stringResource(R.string.places_sync_body),
-            checked = syncEnabled,
-            onCheckedChange = onSyncChange,
-        )
-    }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    SwitchRow(
+        title = stringResource(R.string.places_sync_title),
+        description = stringResource(R.string.places_sync_body),
+        checked = syncEnabled,
+        onCheckedChange = onSyncChange,
+    )
 
     deleteCandidate?.let { place ->
         AlertDialog(

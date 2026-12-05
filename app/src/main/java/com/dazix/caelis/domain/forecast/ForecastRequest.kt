@@ -43,13 +43,15 @@ class RoundedPoint private constructor(val latitude: Double, val longitude: Doub
 /**
  * What the forecast asks the network for, and the only place its URLs are built.
  *
- * Privacy rule: the forecast is only ever for a saved place the user typed or picked, never the phone's
- * own position (`docs/invariants/forecast.md`), so the place itself is sent as entered, to
- * [PLACE_GRID_DEGREES] (about 10 m). The owner decided that: on a summit the model's grid cell and the
- * height Open-Meteo corrects the 2 m temperature to are what the forecast is for, and a point rounded to
- * 10 km landed in the valley below. The points derived from it are rounded coarser, because they sample
- * an area: the horizon points to [GRID_DEGREES] (0.1°), the surroundings to [SURROUNDINGS_GRID_DEGREES]
- * (0.01°). Nothing else about the user is sent; the Kp request carries no position at all.
+ * Privacy rule (`docs/invariants/forecast.md`): a saved place the user typed or picked is sent as
+ * entered, to [PLACE_GRID_DEGREES] (about 10 m) ([place]). The owner decided that: on a summit the
+ * model's grid cell and the height Open-Meteo corrects the 2 m temperature to are what the forecast is
+ * for, and a point rounded to 10 km landed in the valley below. The phone's own position is sent only
+ * approximate, to [GRID_DEGREES] (0.1°, about 10 km) ([approximate]); the user did not type it, and the
+ * owner chose that grid. The points derived from either are rounded from the already rounded point and
+ * coarser still where they sample an area: the horizon points to [GRID_DEGREES], the surroundings to
+ * [SURROUNDINGS_GRID_DEGREES] (0.01°). Nothing else about the user is sent; the Kp request carries no
+ * position at all.
  */
 object ForecastRequest {
 
@@ -97,6 +99,9 @@ object ForecastRequest {
     /** The saved place as it is sent. */
     fun place(latitude: Double, longitude: Double): RoundedPoint =
         RoundedPoint.of(latitude, longitude, PLACE_GRID_DEGREES)
+
+    /** The phone's own position as it is sent: 0.1°, about 10 km, never finer. */
+    fun approximate(latitude: Double, longitude: Double): RoundedPoint = round(latitude, longitude)
 
     fun round(latitude: Double, longitude: Double): RoundedPoint = RoundedPoint.of(latitude, longitude, GRID_DEGREES)
 

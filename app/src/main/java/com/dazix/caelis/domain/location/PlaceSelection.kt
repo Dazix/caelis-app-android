@@ -4,12 +4,13 @@ package com.dazix.caelis.domain.location
 enum class PlaceScreen { SUN_AR, NIGHT_SKY, FORECAST }
 
 /**
- * Which saved place each screen shows; `null` is the phone's own GPS position on the AR screens and
- * "no place chosen" on the forecast, which never uses GPS (it would send the phone's position).
+ * Which saved place each screen shows; `null` is the phone's own GPS position (the forecast sends it
+ * only rounded to ~10 km, `ForecastRequest.approximate`).
  *
  * By default the screens choose independently (planning a sunrise somewhere else must not move the
- * stars you are standing under). With [sync] on, the two AR screens read and write [shared]; the
- * forecast always keeps its own choice, because the shared one may be GPS.
+ * stars you are standing under). With [sync] on, all three screens read and write [shared]. The
+ * forecast once kept its own choice so that a shared GPS could never reach it; the owner reversed that
+ * once the phone's position was sent approximate only.
  */
 data class PlaceSelection(
     val sync: Boolean = false,
@@ -27,11 +28,11 @@ data class PlaceSelection(
 object PlaceSelectionPolicy {
 
     fun selectedFor(selection: PlaceSelection, screen: PlaceScreen): String? =
-        if (synced(selection, screen)) selection.shared else own(selection, screen)
+        if (selection.sync) selection.shared else own(selection, screen)
 
     fun select(selection: PlaceSelection, screen: PlaceScreen, id: String?): PlaceSelection =
         when {
-            synced(selection, screen) -> selection.copy(shared = id)
+            selection.sync -> selection.copy(shared = id)
             else -> when (screen) {
                 PlaceScreen.SUN_AR -> selection.copy(sunAr = id)
                 PlaceScreen.NIGHT_SKY -> selection.copy(nightSky = id)
@@ -47,12 +48,9 @@ object PlaceSelectionPolicy {
                 sync = false,
                 sunAr = selection.shared,
                 nightSky = selection.shared,
+                forecast = selection.shared,
             )
         }
-
-    /** Sync joins the AR screens only; the forecast never follows a choice that may be GPS. */
-    private fun synced(selection: PlaceSelection, screen: PlaceScreen): Boolean =
-        selection.sync && screen != PlaceScreen.FORECAST
 
     /** A deleted place falls back to GPS everywhere it was chosen. */
     fun onPlaceDeleted(selection: PlaceSelection, id: String): PlaceSelection =

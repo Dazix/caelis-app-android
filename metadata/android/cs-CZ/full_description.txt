@@ -30,11 +30,11 @@ PŘEDPOVĚĎ PRO FOTOGRAFY
 • Hodinové vrstvy oblačnosti, ranní mlha a moře mlhy
 • Skóre noční oblohy: tma, oblačnost a Měsíc
 • Výhled polární záře pro vaši šířku
-• Pro uložené místo, které vyberete, nikdy pro vaši aktuální polohu
+• Pro uložené místo nebo vaši aktuální polohu (odesílá se jen zhruba, na asi 10 km)
 
 SOUKROMÍ NA PRVNÍM MÍSTĚ
 • Žádné reklamy, žádná analytika, žádný účet
-• Internet jen pro stažení terénu a názvů vrcholů (název mapového čtverce 1° × 1°, žádné souřadnice) a pro předpověď data o počasí a polární záři (poloha vybraného místa) – vždy jen s vaším souhlasem a servery vidí vaši IP adresu jako každý web
+• Internet jen pro stažení terénu a názvů vrcholů (název mapového čtverce 1° × 1°, žádné souřadnice) a pro předpověď data o počasí a polární záři (poloha vybraného místa nebo vaše aktuální poloha zaokrouhlená na asi 10 km) – vždy jen s vaším souhlasem a servery vidí vaši IP adresu jako každý web
 • Volitelné Google ARCore pro stabilnější AR je ve výchozím stavu vypnuté; než ho zapnete, aplikace vám řekne, co Google posílá
 • Otevřený zdrojový kód pod licencí GPL-3.0
 

@@ -924,6 +924,7 @@
     <!-- Miejsca wirtualne -->
     <string name="places_title">Miejsca</string>
     <string name="places_subtitle">Sprawdź, kiedy i gdzie Słońce i Księżyc wschodzą i zachodzą za horyzontem miejsca, w którym akurat nie jesteś. Kamera i automatyczne wyrównanie są wtedy wyłączone.</string>
+    <string name="places_subtitle_forecast">Sprawdź prognozę dla miejsca, w którym akurat nie jesteś, albo dla swojej bieżącej lokalizacji. Zapisane miejsce jest wysyłane tak, jak je wpisano, bieżąca lokalizacja tylko zaokrąglona do około 10 km.</string>
     <string name="places_gps">Moja pozycja (GPS)</string>
     <string name="places_empty">Brak zapisanych miejsc.</string>
     <string name="places_add">Dodaj miejsce</string>
@@ -940,8 +941,8 @@
     <string name="places_zone_label">Strefa czasowa</string>
     <string name="places_zone_hint">Godziny wschodu i zachodu są podane w tej strefie.</string>
     <string name="places_zone_search">Szukaj strefy czasowej</string>
-    <string name="places_sync_title">To samo miejsce na obu ekranach</string>
-    <string name="places_sync_body">Śledzenie Słońca i nocne niebo pokazują ten sam wybór.</string>
+    <string name="places_sync_title">To samo miejsce na wszystkich ekranach</string>
+    <string name="places_sync_body">Śledzenie Słońca, nocne niebo i prognoza pokazują ten sam wybór.</string>
     <string name="places_button_gps">Miejsca, pokazana pozycja z GPS</string>
     <string name="places_button_virtual">Miejsca, pokazane miejsce wirtualne %1$s</string>
     <string name="places_virtual_marker">Miejsce wirtualne</string>
