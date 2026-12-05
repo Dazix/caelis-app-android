@@ -69,6 +69,7 @@ class SunArScene(private val surface: SkySurface) {
     private var builtShadeProfile: HorizonProfile? = null
     private var builtDensity = 0f
     private var builtLightHours = false
+    private var builtShowPaths = true
     private var destroyed = false
 
     init {
@@ -128,17 +129,24 @@ class SunArScene(private val surface: SkySurface) {
         shadeProfile: HorizonProfile?,
         density: Float,
         lightHours: Boolean = false,
+        showPaths: Boolean = true,
     ) {
         if (solar === builtSolar && lunar === builtLunar && shadeProfile === builtShadeProfile &&
-            density == builtDensity && lightHours == builtLightHours
+            density == builtDensity && lightHours == builtLightHours && showPaths == builtShowPaths
         ) return
         builtSolar = solar
         builtLunar = lunar
         builtShadeProfile = shadeProfile
         builtDensity = density
         builtLightHours = lightHours
+        builtShowPaths = showPaths
         arcCasing.begin()
         arcs.begin()
+        if (!showPaths) {
+            arcCasing.end()
+            arcs.end()
+            return
+        }
         val sun = solar.pathPoints
         val sunCount = minOf(sun.size, MAX_PATH_POINTS)
         for (i in 0 until sunCount) writePoint(i, sun[i].coordinates.azimuthDegrees, sun[i].coordinates.apparentElevationDegrees)

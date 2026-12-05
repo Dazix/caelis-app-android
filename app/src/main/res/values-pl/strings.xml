@@ -459,6 +459,9 @@
     <string name="sun_ar_blue_hour_info">Słońce jest 4° do 6° pod horyzontem. Niebo staje się głęboko niebieskie i równoważy światła miasta: czas na miasto nocą i długie ekspozycje.</string>
     <string name="sun_ar_light_hours_info_terrain">Godziny dotyczą płaskiego horyzontu. Wzgórza skracają złotą godzinę; na drodze odcinek za terenem jest węższy.</string>
     <string name="sun_ar_light_hours_info_close">Zamknij</string>
+    <string name="sun_ar_section_display">Wyświetlanie</string>
+    <string name="sun_ar_hide_paths">Ukryj drogi Słońca i Księżyca</string>
+    <string name="sun_ar_hide_paths_desc">Ukrywa drogi, etykiety czasu i znaczniki, by nie zasłaniały horyzontu i nazw szczytów.</string>
 
     <!-- Terrain horizon -->
     <string name="horizon_section_title">Horyzont terenu</string>

@@ -459,6 +459,9 @@
     <string name="sun_ar_blue_hour_info">Slunce je 4° až 6° pod obzorem. Obloha je sytě modrá a vyrovná se světlům města: čas na noční město a dlouhé expozice.</string>
     <string name="sun_ar_light_hours_info_terrain">Časy platí pro rovný obzor. Kopce zlatou hodinku zkrátí; na dráze je úsek za terénem užší.</string>
     <string name="sun_ar_light_hours_info_close">Zavřít</string>
+    <string name="sun_ar_section_display">Zobrazení</string>
+    <string name="sun_ar_hide_paths">Skrýt dráhy Slunce a Měsíce</string>
+    <string name="sun_ar_hide_paths_desc">Skryje dráhy, časové popisky a značky, aby nepřekážely horizontu a názvům kopců.</string>
 
     <!-- Terrain horizon -->
     <string name="horizon_section_title">Horizont terénu</string>
