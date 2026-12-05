@@ -3,11 +3,15 @@ package com.dazix.caelis.ui.forecast
 import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -43,12 +47,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -354,6 +360,8 @@ private fun OutlookRow(
     @StringRes title: Int,
     time: String?,
     band: ScoreBand?,
+    /** The 0-100 number behind [band]; null where there is none (the aurora is a verdict, not a score). */
+    score: Int?,
     summary: String,
     info: List<Int>,
     onInfo: (List<Int>) -> Unit,
@@ -395,7 +403,10 @@ private fun OutlookRow(
                 )
             }
             Spacer(Modifier.width(8.dp))
-            band?.let { BandPill(it) }
+            band?.let {
+                BandPill(it)
+                Spacer(Modifier.width(8.dp))
+            }
             Icon(
                 AppIcons.ExpandMore,
                 contentDescription = null,
@@ -403,6 +414,7 @@ private fun OutlookRow(
                 tint = LocalContentColor.current.copy(alpha = 0.6f),
             )
         }
+        if (score != null && band != null) ScoreBar(score, band, expanded)
         AnimatedVisibility(visible = expanded) {
             Column(
                 modifier = Modifier.padding(start = 42.dp, top = 10.dp),
@@ -419,13 +431,52 @@ private fun OutlookRow(
     }
 }
 
+/**
+ * The score as a bar under the row: a thin line while closed, so the rows can be compared at a glance
+ * without reading a number, and a thicker bar with the number once opened. Its colour follows the
+ * pill's; the word on the pill and the number say the same, so nothing is told by colour alone.
+ */
+@Composable
+private fun ScoreBar(score: Int, band: ScoreBand, expanded: Boolean) {
+    val scheme = MaterialTheme.colorScheme
+    val fill = when (band) {
+        ScoreBand.EXCELLENT -> scheme.primary
+        ScoreBand.DECENT -> scheme.tertiary
+        ScoreBand.WEAK -> scheme.outline
+    }
+    val height by animateDpAsState(if (expanded) 10.dp else 3.dp, label = "score_bar")
+    val label = stringResource(R.string.forecast_score_value, score)
+    Column(Modifier.padding(start = 42.dp, top = 10.dp)) {
+        AnimatedVisibility(visible = expanded) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.padding(bottom = 4.dp),
+            )
+        }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(height)
+                .clip(CircleShape)
+                .background(scheme.surfaceContainerHighest)
+                .semantics { contentDescription = label },
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth(score.coerceIn(0, 100) / 100f)
+                    .fillMaxHeight()
+                    .clip(CircleShape)
+                    .background(fill),
+            )
+        }
+    }
+}
+
 @Composable
 private fun Detail(text: String) {
     Text(text, style = MaterialTheme.typography.bodySmall)
 }
-
-@Composable
-private fun ScoreDetail(score: Int) = Detail(stringResource(R.string.forecast_score_value, score))
 
 @Composable
 private fun GoldenRow(
@@ -449,6 +500,7 @@ private fun GoldenRow(
         title = title,
         time = at?.let { time.format(it) },
         band = score?.band,
+        score = score?.score,
         summary = summary,
         info = listOf(R.string.forecast_info_canvas, R.string.forecast_info_window, R.string.forecast_info_score),
         onInfo = onInfo,
@@ -461,7 +513,6 @@ private fun GoldenRow(
             score.horizonLow?.let { stringResource(R.string.forecast_window_value, (it * 100).roundToInt()) }
                 ?: stringResource(R.string.forecast_window_unknown),
         )
-        ScoreDetail(score.score)
     }
 }
 
@@ -497,6 +548,7 @@ private fun FogRow(fog: FogOutlook?, time: DateTimeFormatter, onInfo: (List<Int>
         title = R.string.forecast_fog_radiation,
         time = null,
         band = radiation?.band,
+        score = radiation?.chance,
         summary = summary,
         info = listOf(R.string.forecast_info_fog),
         onInfo = onInfo,
@@ -505,7 +557,6 @@ private fun FogRow(fog: FogOutlook?, time: DateTimeFormatter, onInfo: (List<Int>
             radiation.minSpreadC?.let { Detail(stringResource(R.string.forecast_fog_spread, it)) }
             radiation.maxWindMs?.let { Detail(stringResource(R.string.forecast_fog_wind, it)) }
             radiation.minVisibilityMeters?.let { Detail(stringResource(R.string.forecast_fog_visibility, it / 1000.0)) }
-            ScoreDetail(radiation.chance)
         }
         // A sea of fog that cannot be judged has no row of its own; why is said here.
         fog?.seaOfFogUnknown?.let { unknown ->
@@ -533,6 +584,7 @@ private fun SeaOfFogRow(sea: SeaOfFog, elevation: Double?, onInfo: (List<Int>) -
         title = R.string.forecast_fog_sea,
         time = null,
         band = sea.band,
+        score = sea.chance,
         summary = top?.let { stringResource(R.string.forecast_sea_layer, it.roundToInt()) }
             ?: stringResource(R.string.forecast_sea_none),
         info = listOf(R.string.forecast_info_fog),
@@ -544,7 +596,6 @@ private fun SeaOfFogRow(sea: SeaOfFog, elevation: Double?, onInfo: (List<Int>) -
         Detail(stringResource(if (sea.inversion) R.string.forecast_fog_inversion_yes else R.string.forecast_fog_inversion_no))
         elevation?.let { Detail(stringResource(R.string.forecast_fog_viewpoint, it.roundToInt())) }
         sea.groundMeters?.let { Detail(stringResource(R.string.forecast_fog_valley, it.roundToInt())) }
-        ScoreDetail(sea.chance)
     }
 }
 
@@ -575,6 +626,7 @@ private fun NightRow(day: ForecastDay, time: DateTimeFormatter, onInfo: (List<In
         title = R.string.forecast_night_title,
         time = null,
         band = night?.band,
+        score = night?.score,
         summary = summary,
         info = listOf(R.string.forecast_info_night),
         onInfo = onInfo,
@@ -591,7 +643,6 @@ private fun NightRow(day: ForecastDay, time: DateTimeFormatter, onInfo: (List<In
         night.clearest?.takeIf { (night.meanCloud ?: 1.0) < 0.9 }?.let {
             Detail(stringResource(R.string.forecast_night_clearest, time.format(it)))
         }
-        ScoreDetail(night.score)
     }
 }
 
@@ -644,6 +695,7 @@ private fun AuroraRow(day: ForecastDay, outlook: AuroraOutlook?, time: DateTimeF
         title = R.string.forecast_aurora_title,
         time = null,
         band = band,
+        score = null,
         summary = summary,
         info = listOf(R.string.forecast_info_aurora),
         onInfo = onInfo,
