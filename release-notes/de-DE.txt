@@ -3,5 +3,5 @@ Nacht und Astro: nächstes Foto ein Intervall nach dem fertigen; Modus gleich be
 Pixel Camera: Nachtmodus öffnet keine Einstellungen mehr
 Eigene Kameramodi: Tipp- und Wischschritte in jeder Kamera-App aufnehmen
 Studio: Serie aus der Liste entfernen; Serien ohne Fotos stehen am Ende
-Sonne AR: größere Beschriftungen für Himmelsrichtungen und Höhenwinkel
-Sonne AR: goldene und blaue Stunde auf der Sonnenbahn; antippen zeigt die Uhrzeiten
+Sonne AR: größere Beschriftungen; goldene und blaue Stunde auf der Sonnenbahn, antippen zeigt die Uhrzeiten
+Gelände erscheint sofort nach Verlassen eines gespeicherten Orts

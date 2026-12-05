@@ -1,5 +1,6 @@
 package com.dazix.caelis.ar.scene
 
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -94,15 +95,27 @@ class SkyMaterialSourceTest {
 
     /**
      * Under a virtual place the backdrop stands in for the camera picture: it must cover the whole
-     * screen (opaque, so no stale camera image or black shows through) and split sky from ground at
-     * the geometric horizon in the Earth-fixed frame, not at the screen's middle.
+     * screen (opaque, so no stale camera image or black shows through), graded by elevation in the
+     * Earth-fixed frame, not by the screen's middle. It is sky in every direction: the ground is the
+     * terrain fill, shown together with it, solid below the ridge. This test used to demand a ground
+     * below the geometric horizon, which on a summit (ridge below 0°, Praděd) painted the band
+     * between 0° and the ridge as ground.
      */
     @Test
-    fun `the virtual backdrop is opaque and splits sky from ground at the horizon`() {
+    fun `the virtual backdrop is opaque sky everywhere and leaves the ground to the terrain fill`() {
         val src = material("virtual_backdrop")
         assertContains(src, "blending : opaque", "the backdrop replaces the camera picture")
         assertContains(src, "vertexDomain : device", "one full-screen triangle, ray-cast per pixel")
         assertContains(src, "getWorldFromViewMatrix()", "the ray is turned into the Earth-fixed frame")
-        assertContains(src, "sinElevation >= 0.0", "sky above the geometric horizon, ground below")
+        assertContains(src, "clamp(sinElevation, 0.0, 1.0)", "below 0° the sky keeps its horizon tone")
+        assertFalse("no ground of its own below 0°", Regex("""sinElevation\s*[<>]=?""").containsMatchIn(src))
+
+        val scene = listOf(
+            File("src/main/java/com/dazix/caelis/ar/scene/SunArScene.kt"),
+            File("app/src/main/java/com/dazix/caelis/ar/scene/SunArScene.kt"),
+        ).first { it.exists() }.readText()
+        val toggle = scene.substringAfter("fun setVirtualBackdrop(").substringBefore("\n    }")
+        assertContains(toggle, "backdrop.setVisible(enabled)", "the backdrop follows the virtual place")
+        assertContains(toggle, "terrainFill.setVisible(enabled)", "and the ground comes with it")
     }
 }

@@ -520,12 +520,18 @@ class SunArViewModel(application: Application) : AndroidViewModel(application) {
 
         // Keep a terrain profile for wherever the observer currently is.
         //
-        // Debounced because the location provider emits every few seconds while the GPS settles, and
-        // each emission would otherwise be a candidate for a 26 MB download. The repository rounds
-        // the position to about 110 m and ignores a repeat of the same request, so a stationary
-        // observer resolves this exactly once. A virtual place needs no fix: its position is exact.
+        // Only a change of the request counts (ObserverPolicy.profileRequestKey: the place, the
+        // position rounded to about 110 m as the repository does): fused, GPS and network each report
+        // every second, and a debounce on the raw observer never settled, so a screen switched from a
+        // virtual place back to GPS never asked for its profile. Debounced on top because a settling
+        // fix may cross a few cells, each a candidate for a 26 MB download. A virtual place needs no
+        // fix: its position is exact.
         viewModelScope.launch {
             combine(observer, horizonSettings) { obs, cfg -> obs to cfg }
+                .distinctUntilChanged { a, b ->
+                    a.second == b.second &&
+                        ObserverPolicy.profileRequestKey(a.first) == ObserverPolicy.profileRequestKey(b.first)
+                }
                 .debounce(1_000L)
                 .collect { (obs, cfg) ->
                     if (obs.canRequestProfile) {
