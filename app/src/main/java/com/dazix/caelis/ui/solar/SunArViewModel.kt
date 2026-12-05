@@ -153,6 +153,8 @@ data class SunArUiState(
     val keepScreenOn: Boolean = false,
     /** Golden and blue hour coloured on the sun's arc. */
     val lightHours: Boolean = true,
+    /** Hides the sun and moon paths, their labels, discs and off-screen pointers (default off). */
+    val hidePaths: Boolean = false,
     val isCalibrated: Boolean = false,
     /** A pan holds the sensors; only under a virtual place, see [Observer.dragPans]. */
     val isPanned: Boolean = false,
@@ -315,6 +317,13 @@ class SunArViewModel(application: Application) : AndroidViewModel(application) {
         true,
     )
 
+    /** Whether Sun AR hides the sun and moon paths and markers (default off). */
+    val hidePaths: StateFlow<Boolean> = settingsStore.sunArHidePaths.stateIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        false,
+    )
+
     val isSensorTrackingPaused: StateFlow<Boolean> = orientationTracker.isSensorTrackingPaused.asStateFlow()
 
     val panAzimuthOffset = MutableStateFlow(0f)
@@ -423,6 +432,7 @@ class SunArViewModel(application: Application) : AndroidViewModel(application) {
         placeSyncEnabled,
         isSensorTrackingPaused,
         lightHours,
+        hidePaths,
     ) { args: Array<Any?> ->
         val date = args[0] as LocalDate
         val interval = args[1] as BubbleInterval
@@ -449,6 +459,7 @@ class SunArViewModel(application: Application) : AndroidViewModel(application) {
         val sync = args[21] as Boolean
         val panned = args[22] as Boolean
         val bands = args[23] as Boolean
+        val pathsHidden = args[24] as Boolean
 
         SunArUiState(
             selectedDate = date,
@@ -462,6 +473,7 @@ class SunArViewModel(application: Application) : AndroidViewModel(application) {
             currentMoonPosition = moonPos,
             keepScreenOn = keepOn,
             lightHours = bands,
+            hidePaths = pathsHidden,
             isCalibrated = calib,
             isPanned = panned,
             cameraFov = fov,
@@ -1163,6 +1175,13 @@ class SunArViewModel(application: Application) : AndroidViewModel(application) {
         val enabled = !lightHours.value
         viewModelScope.launch {
             settingsStore.saveSunArLightHours(enabled)
+        }
+    }
+
+    fun toggleHidePaths() {
+        val enabled = !hidePaths.value
+        viewModelScope.launch {
+            settingsStore.saveSunArHidePaths(enabled)
         }
     }
 

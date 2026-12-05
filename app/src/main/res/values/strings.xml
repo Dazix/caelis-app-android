@@ -436,6 +436,9 @@
     <string name="sun_ar_blue_hour_info">The sun is 4° to 6° below the horizon. The sky turns deep blue and matches city lights: the time for cityscapes and long exposures.</string>
     <string name="sun_ar_light_hours_info_terrain">Times are for a flat horizon. Hills cut the golden hour short; on the path, the part behind the terrain is narrower.</string>
     <string name="sun_ar_light_hours_info_close">Close</string>
+    <string name="sun_ar_section_display">Display</string>
+    <string name="sun_ar_hide_paths">Hide Sun and Moon paths</string>
+    <string name="sun_ar_hide_paths_desc">Hides trajectories, time labels and markers to leave a clear view of the horizon and peaks.</string>
 
     <!-- Terrain horizon -->
     <string name="horizon_section_title">Terrain horizon</string>
