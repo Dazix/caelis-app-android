@@ -4,4 +4,4 @@ Pixel Camera: Nachtmodus öffnet keine Einstellungen mehr
 Eigene Kameramodi: Tipp- und Wischschritte in jeder Kamera-App aufnehmen
 Studio: Serie aus der Liste entfernen; Serien ohne Fotos stehen am Ende
 Sonne AR: größere Beschriftungen; goldene und blaue Stunde auf der Sonnenbahn, antippen für Zeiten; Bahnen ausblendbar
-Gelände erscheint sofort nach Verlassen eines gespeicherten Orts
+Gelände gleich nach Verlassen eines Orts; Gipfelnamen in Ihrer Sprache
