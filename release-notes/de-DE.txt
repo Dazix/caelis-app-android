@@ -5,3 +5,4 @@ Eigene Kameramodi: Tipp- und Wischschritte in jeder Kamera-App aufnehmen
 Studio: Serie aus der Liste entfernen; Serien ohne Fotos stehen am Ende
 Sonne AR: größere Beschriftungen; goldene und blaue Stunde auf der Sonnenbahn, antippen zeigt die Uhrzeiten
 Gelände erscheint sofort nach Verlassen eines gespeicherten Orts
+Sonne AR und Planetarium: flüssigere Bewegung bei wenig Licht

@@ -5,3 +5,4 @@ Vlastní režimy fotoaparátu: nahrajte klepnutí a tažení v jakékoli aplikac
 Studio: sérii lze odebrat ze seznamu; série bez fotek jsou na konci
 Slunce AR: větší popisky; zlatá a modrá hodinka na dráze slunce, klepnutím zobrazíte časy
 Terén se zobrazí hned po opuštění uloženého místa
+Slunce AR a planetárium: plynulejší pohyb při slabém světle

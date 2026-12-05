@@ -5,3 +5,4 @@ Vlastné režimy fotoaparátu: nahrajte ťuknutia a ťahania v akejkoľvek aplik
 Štúdio: sériu možno odobrať zo zoznamu; série bez fotiek sú na konci
 Slnko AR: väčšie popisky; zlatá a modrá hodinka na dráhe slnka, ťuknutím zobrazíte časy
 Terén sa zobrazí hneď po opustení uloženého miesta
+Slnko AR a planetárium: plynulejší pohyb pri slabom svetle

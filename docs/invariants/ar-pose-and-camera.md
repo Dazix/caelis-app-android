@@ -6,6 +6,15 @@ Invariants that were bugs once in `ar/`, `ar/pose/`, `ar/scene/`, `domain/arfram
   physically shifts the lens and video stabilization distorts the frame, desynchronizing the camera feed
   from the device's IMU data. `Camera2Interop` forces `CONTROL_VIDEO_STABILIZATION_MODE = OFF` and
   `LENS_OPTICAL_STABILIZATION_MODE = OFF`.
+- **The AR camera runs at a fixed 30 fps.** The overlay is drawn with the pose of the image it is
+  composited with (below), so it moves once per camera image and the camera's frame rate is the
+  overlay's. CameraX's default AE range on a Pixel 7 Pro is [15, 30], and auto-exposure used all of it:
+  in a lit room 30-40 ms exposures at ISO 762 averaged 15.1 fps, wandering up to 25, and the paths and
+  skyline stepped unevenly where a virtual place (no camera, live pose) moved smoothly.
+  `CameraFrameRatePolicy` asks for [30, 30] (else the listed range ending at 30 with the highest floor,
+  else the default) on the preview and the analysis alike; a noisier picture at dusk is the price.
+  Not 60: tried, the camera delivered 58.9 fps on a 120 Hz display and a pan looked jerkier than at
+  30, with half the exposure again.
 - **Camera frame orientation must use timestamp-interpolated sensor readings (SLERP).** Camera frames
   arrive tens of milliseconds after exposure; using the latest live sensor matrix causes drift during
   camera rotation. `SensorTimestampRingBuffer` + `QuaternionSlerp` queries orientation at the exact
