@@ -44,9 +44,15 @@ sealed interface ForecastState {
 
     /**
      * [data] is what there is; [stale] when it is older than its time to live, [error] why the refresh
-     * that should have replaced it failed (null after a fresh download).
+     * that should have replaced it failed (null after a fresh download). [refreshing] while a download
+     * that may replace it is still running: nothing has failed yet, so the screen must not say so.
      */
-    data class Ready(val data: ForecastData, val stale: Boolean, val error: Failure? = null) : ForecastState
+    data class Ready(
+        val data: ForecastData,
+        val stale: Boolean,
+        val error: Failure? = null,
+        val refreshing: Boolean = false,
+    ) : ForecastState
 
     data class Failed(val failure: Failure) : ForecastState
 
@@ -120,8 +126,13 @@ class ForecastRepository internal constructor(
         val weatherDue = force || cached == null || age(cached.weatherFetchedAt, now) >= WEATHER_TTL
         val kpDue = force || cached?.kpFetchedAt == null || age(cached.kpFetchedAt, now) >= KP_TTL
         if (!weatherDue && !kpDue) return ForecastState.Ready(cached, stale = false)
-        if (cached != null) _state.value = ForecastState.Ready(cached, stale = weatherDue)
-        else _state.value = ForecastState.Loading
+        // The cache is shown while the download runs. Stale by its age, never by `force`: a refresh tap
+        // once showed "refresh failed" for the length of every successful download.
+        _state.value = if (cached != null) {
+            ForecastState.Ready(cached, stale = age(cached.weatherFetchedAt, now) >= WEATHER_TTL, refreshing = true)
+        } else {
+            ForecastState.Loading
+        }
 
         var failure: ForecastState.Failure? = null
         var weather: List<WeatherSeries>? = null

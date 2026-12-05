@@ -64,7 +64,10 @@ Invariants that were bugs once, or would be easy to break, in `domain/forecast/`
   astronomical darkness is the same quantity everywhere (`TwilightCalculatorTest`).
 - **The cache is cache.** `cacheDir/forecast/` (not backed up, Android may reclaim it), file names a SHA-256
   hash of the rounded points so no coordinate is spelled out; time to live 1 h for weather, 30 min for Kp;
-  data past it is shown stale with its age and the reason, not hidden.
+  data past it is shown stale with its age and the reason, not hidden. While a download runs, the cache
+  is shown as `Ready(refreshing = true)`, stale by its age only and with no "refresh failed" banner; it
+  was once marked stale because the refresh was forced, and every tap on refresh flashed the failure
+  for the length of a successful download (`ForecastRepositoryTest`).
 - **The bottom bar scrolls instead of ellipsizing.** With five places a label may not fit on a narrow phone
   in every language; `AppNavigationShell` scrolls the bar sideways rather than shortening a label.
   `NavigationBarLabelsTest` lays every label out at 360 dp in all five languages, measured with

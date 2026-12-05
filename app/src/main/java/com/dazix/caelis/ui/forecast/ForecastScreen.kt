@@ -107,6 +107,7 @@ fun ForecastScreen(viewModel: ForecastViewModel = viewModel()) {
     val timeFormatter = remember(zone) { timeFormatter(context, zone) }
     val place = ui.observer?.place
     val subtitle = place?.let { placeChipLabel(it) } ?: stringResource(R.string.forecast_no_place_subtitle)
+    val loadingLabel = stringResource(R.string.forecast_loading)
 
     ScreenScaffold(
         title = stringResource(R.string.forecast_title),
@@ -120,7 +121,14 @@ fun ForecastScreen(viewModel: ForecastViewModel = viewModel()) {
                 size = 48.dp,
                 idleDescription = stringResource(R.string.forecast_choose_place),
             )
-            if (ui.state is ForecastState.Ready || ui.state is ForecastState.Failed) {
+            if ((ui.state as? ForecastState.Ready)?.refreshing == true) {
+                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp).semantics { contentDescription = loadingLabel },
+                        strokeWidth = 2.5.dp,
+                    )
+                }
+            } else if (ui.state is ForecastState.Ready || ui.state is ForecastState.Failed) {
                 IconButton(onClick = viewModel::refresh) {
                     Icon(AppIcons.Refresh, contentDescription = stringResource(R.string.forecast_refresh))
                 }
@@ -266,7 +274,8 @@ private fun ReadyContent(
     onSelectDay: (Int) -> Unit,
     onInfo: (List<Int>) -> Unit,
 ) {
-    if (state.stale) {
+    // "Refresh failed" only once it has: during a download the old forecast is simply what is shown.
+    if (state.stale && !state.refreshing) {
         val hours = Duration.between(state.data.weatherFetchedAt, Instant.now()).toHours().toInt().coerceAtLeast(1)
         SectionCard(tone = CardTone.WARNING) {
             Text(pluralStringResource(R.plurals.forecast_stale, hours, hours))

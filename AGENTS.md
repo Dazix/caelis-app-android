@@ -72,8 +72,8 @@ scripts/e2e_pixel_camera.sh    # end-to-end proof: real Pixel camera, real photo
 ```
 
 Read totals (`tests` / `failures` / `errors` / `skipped`) from
-`app/build/test-results/testDebugUnitTest/*.xml`, not the console. Baseline: **1648 JVM tests (535
-intervalometer, 848 solar/horizon/pose, 497 night sky, 102 forecast, plus 31 in `docs`), 53 instrumented, 0 failures,
+`app/build/test-results/testDebugUnitTest/*.xml`, not the console. Baseline: **1650 JVM tests (535
+intervalometer, 848 solar/horizon/pose, 497 night sky, 104 forecast, plus 31 in `docs`), 53 instrumented, 0 failures,
 0 skips, lint 0 errors.** Less is a regression. The suites sum to 365 more than the total: the shared
 packages below run in more than one suite, so not adding up is not a regression.
 

@@ -4,6 +4,7 @@ import com.dazix.caelis.domain.forecast.ForecastPoints
 import com.dazix.caelis.domain.forecast.ForecastRequest
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -146,6 +147,44 @@ class ForecastRepositoryTest {
         r.load(points)
         r.load(points, force = true)
         assertEquals(2, client.weatherCalls)
+    }
+
+    @Test
+    fun `a forced refresh shows the cache as refreshing, not as failed, until the download ends`() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val started = CompletableDeferred<Unit>()
+        val client = FakeClient({ twoPoints }, { kp })
+        val r = repo(client)
+        r.load(points)
+        client.weather = {
+            started.complete(Unit)
+            gate.await()
+            twoPoints
+        }
+        val load = async { r.load(points, force = true) }
+        started.await()
+        val during = r.state.value as ForecastState.Ready
+        assertTrue(during.refreshing)
+        assertFalse("a fresh cache is not stale because a refresh was asked for", during.stale)
+        assertEquals(null, during.error)
+        gate.complete(Unit)
+        val after = load.await() as ForecastState.Ready
+        assertFalse(after.refreshing)
+        assertFalse(after.stale)
+        assertEquals(after, r.state.value)
+    }
+
+    @Test
+    fun `a failed forced refresh ends stale with the reason only once it has failed`() = runTest {
+        val client = FakeClient({ twoPoints }, { kp })
+        val r = repo(client)
+        r.load(points)
+        now = now.plus(Duration.ofHours(2))
+        client.weather = { throw IOException("offline") }
+        val after = r.load(points, force = true) as ForecastState.Ready
+        assertFalse(after.refreshing)
+        assertTrue(after.stale)
+        assertEquals(ForecastState.Failure.OFFLINE, after.error)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
