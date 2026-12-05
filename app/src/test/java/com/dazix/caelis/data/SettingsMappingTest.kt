@@ -13,6 +13,9 @@ import com.dazix.caelis.domain.SessionConfig
 import com.dazix.caelis.domain.StopConditions
 import com.dazix.caelis.domain.TapTarget
 import com.dazix.caelis.domain.TriggerMode
+import com.dazix.caelis.domain.cameramode.CustomCameraMode
+import com.dazix.caelis.domain.cameramode.CustomModeKey
+import com.dazix.caelis.domain.cameramode.RecordedStep
 import com.dazix.caelis.domain.horizon.DownloadMode
 import com.dazix.caelis.domain.nightsky.ConstellationArtOpacity
 import com.dazix.caelis.overlay.OverlayOptions
@@ -215,10 +218,41 @@ class SettingsMappingTest {
     }
 
     @Test
+    fun `recorded modes are added, replaced in place and deleted`() {
+        val prefs = mutablePreferencesOf()
+        val tap = RecordedStep.Tap(0.5f, 0.8f, null, 300L)
+        val night = CustomCameraMode("a1", "Noc", "com.example.cam", "Cam", listOf(tap), naturalWidthPx = 1080, naturalHeightPx = 2400)
+        val astro = night.copy(id = "b2", name = "Astro")
+        assertTrue(SettingsMapping.readCustomModes(prefs).isEmpty())
+
+        SettingsMapping.putCustomMode(prefs, night)
+        SettingsMapping.putCustomMode(prefs, astro)
+        SettingsMapping.putCustomMode(prefs, night.copy(name = "Noc 2"))
+        assertEquals(listOf(night.copy(name = "Noc 2"), astro), SettingsMapping.readCustomModes(prefs))
+
+        SettingsMapping.deleteCustomMode(prefs, "a1")
+        assertEquals(listOf(astro), SettingsMapping.readCustomModes(prefs))
+    }
+
+    @Test
+    fun `deleting the mode the session launches into clears that setting, another mode does not`() {
+        val prefs = mutablePreferencesOf()
+        val tap = RecordedStep.Tap(0.5f, 0.8f, null, 300L)
+        SettingsMapping.putCustomMode(prefs, CustomCameraMode("a1", "Noc", "p", "P", listOf(tap)))
+        SettingsMapping.putCustomMode(prefs, CustomCameraMode("b2", "Astro", "p", "P", listOf(tap)))
+        SettingsMapping.writeAdvanced(prefs, AdvancedSettings(launchCameraMode = CustomModeKey.format("a1")))
+
+        SettingsMapping.deleteCustomMode(prefs, "b2")
+        assertEquals("custom:a1", SettingsMapping.readAdvanced(prefs).launchCameraMode)
+        SettingsMapping.deleteCustomMode(prefs, "a1")
+        assertNull(SettingsMapping.readAdvanced(prefs).launchCameraMode)
+    }
+
+    @Test
     fun `every advanced flag survives a round trip`() {
         val settings = AdvancedSettings(
             launchCameraMode = "Night Sight",
-            adaptiveLongExposureWait = true,
+            intervalAfterCapture = true,
             ensureSelfTimerOff = true,
             dismissPostCaptureUi = true,
             keepScreenOn = true,
@@ -243,7 +277,7 @@ class SettingsMappingTest {
     @Test
     fun `a record written before the new flags existed reads as the shared defaults`() {
         val older = mutablePreferencesOf()
-        SettingsMapping.writeAdvanced(older, AdvancedSettings(adaptiveLongExposureWait = true))
+        SettingsMapping.writeAdvanced(older, AdvancedSettings(intervalAfterCapture = true))
         older.removeByName("advanced_keep_screen_on", "advanced_dim_overlay", "advanced_handheld_warning")
 
         val restored = SettingsMapping.readAdvanced(older)
@@ -251,7 +285,7 @@ class SettingsMappingTest {
         assertEquals(AdvancedSettings().keepScreenOn, restored.keepScreenOn)
         assertEquals(AdvancedSettings().dimOverlay, restored.dimOverlay)
         assertEquals(AdvancedSettings().handheldWarning, restored.handheldWarning)
-        assertEquals(true, restored.adaptiveLongExposureWait)
+        assertEquals(true, restored.intervalAfterCapture)
     }
 
     /**
@@ -458,6 +492,26 @@ class SettingsMappingTest {
 
         SettingsMapping.writeSunArKeepScreenOn(prefs, false)
         assertEquals(false, SettingsMapping.readSunArKeepScreenOn(prefs))
+    }
+
+    @Test
+    fun `sun ar light hours default to on and survive a round trip`() {
+        assertTrue(SettingsMapping.readSunArLightHours(emptyPreferences()))
+        val prefs = mutablePreferencesOf()
+        SettingsMapping.writeSunArLightHours(prefs, false)
+        assertEquals(false, SettingsMapping.readSunArLightHours(prefs))
+        SettingsMapping.writeSunArLightHours(prefs, true)
+        assertEquals(true, SettingsMapping.readSunArLightHours(prefs))
+    }
+
+    @Test
+    fun `sun ar hide paths defaults to false and survives a round trip`() {
+        assertFalse(SettingsMapping.readSunArHidePaths(emptyPreferences()))
+        val prefs = mutablePreferencesOf()
+        SettingsMapping.writeSunArHidePaths(prefs, true)
+        assertEquals(true, SettingsMapping.readSunArHidePaths(prefs))
+        SettingsMapping.writeSunArHidePaths(prefs, false)
+        assertEquals(false, SettingsMapping.readSunArHidePaths(prefs))
     }
 
     @Test
@@ -866,6 +920,19 @@ class SettingsMappingTest {
         val legacy = mutablePreferencesOf()
         SettingsMapping.writeDebugModeEnabled(legacy, true)
         assertFalse(SettingsMapping.readDebugPreferences(legacy).logCompass)
+    }
+
+    @Test
+    fun `the tilt recovery switch defaults to on and survives a round trip`() {
+        assertFalse(
+            "the correction is on unless switched off",
+            SettingsMapping.readDebugPreferences(emptyPreferences()).disableTiltRecovery,
+        )
+        val prefs = mutablePreferencesOf()
+        val custom = DebugPreferences(disableTiltRecovery = true)
+        SettingsMapping.writeDebugPreferences(prefs, custom)
+        assertEquals(custom, SettingsMapping.readDebugPreferences(prefs))
+        assertTrue(custom.anyEnabled)
     }
 
     @Test

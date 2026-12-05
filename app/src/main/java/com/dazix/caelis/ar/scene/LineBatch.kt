@@ -129,6 +129,9 @@ class LineBatch(
      * their edges exactly. Butt-ended segments leave a wedge on the outside of every bend and
      * overlap on the inside, which on a densely sampled curve with a translucent casing read as a
      * saw blade (the sun arcs, sampled every 2 minutes, on a Pixel 7 Pro).
+     *
+     * [roundStart] / [roundEnd] give an open end (no neighbour there) a round cap reaching half a
+     * width past it, as a stroke's round cap does; `line.mat` reads them from a negative dash.
      */
     fun addJoinedSegment(
         px: Float, py: Float, pz: Float, hasPrevious: Boolean,
@@ -137,15 +140,18 @@ class LineBatch(
         nx: Float, ny: Float, nz: Float, hasNext: Boolean,
         widthPx: Float,
         r: Float, g: Float, b: Float, a: Float,
+        roundStart: Boolean = false,
+        roundEnd: Boolean = false,
     ): Boolean {
         val buffer = checkNotNull(writing) { "addJoinedSegment outside begin/end" }
         if (segmentCount >= maxSegments) return false
         val joinA = if (hasPrevious) 1f else 0f
         val joinB = if (hasNext) 1f else 0f
-        putVertex(buffer, ax, ay, az, bx, by, bz, -1f, 0f, widthPx, 0f, 0f, r, g, b, a, px, py, pz, joinA)
-        putVertex(buffer, ax, ay, az, bx, by, bz, 1f, 0f, widthPx, 0f, 0f, r, g, b, a, px, py, pz, joinA)
-        putVertex(buffer, bx, by, bz, ax, ay, az, 1f, 1f, widthPx, 0f, 0f, r, g, b, a, nx, ny, nz, joinB)
-        putVertex(buffer, bx, by, bz, ax, ay, az, -1f, 1f, widthPx, 0f, 0f, r, g, b, a, nx, ny, nz, joinB)
+        val caps = roundCapCode(roundStart && !hasPrevious, roundEnd && !hasNext)
+        putVertex(buffer, ax, ay, az, bx, by, bz, -1f, 0f, widthPx, 0f, caps, r, g, b, a, px, py, pz, joinA)
+        putVertex(buffer, ax, ay, az, bx, by, bz, 1f, 0f, widthPx, 0f, caps, r, g, b, a, px, py, pz, joinA)
+        putVertex(buffer, bx, by, bz, ax, ay, az, 1f, 1f, widthPx, 0f, caps, r, g, b, a, nx, ny, nz, joinB)
+        putVertex(buffer, bx, by, bz, ax, ay, az, -1f, 1f, widthPx, 0f, caps, r, g, b, a, nx, ny, nz, joinB)
         segmentGroup[segmentCount] = 0
         segmentCount++
         return true
@@ -225,8 +231,12 @@ class LineBatch(
         buffer.putFloat(jx).putFloat(jy).putFloat(jz).putFloat(join)
     }
 
-    private companion object {
-        const val STRIDE = 76
+    internal companion object {
+        private const val STRIDE = 76
+
+        /** The dash slot's round-cap code `line.mat` decodes: 0 none, -1 at A, -2 at B, -3 both. */
+        fun roundCapCode(atStart: Boolean, atEnd: Boolean): Float =
+            -((if (atStart) 1f else 0f) + (if (atEnd) 2f else 0f))
     }
 }
 

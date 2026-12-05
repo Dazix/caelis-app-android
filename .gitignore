@@ -43,3 +43,11 @@ scripts/capture_all_screens.py
 __pycache__/
 *.py[cod]
 data_pipeline/cache/
+
+# Presentation site output: built by scripts/build_site.py, deployed by pages.yml
+/site/dist/
+
+# Claude Code: local settings, plugin state and worktrees stay local; .claude/rules/ is shared
+.claude/settings.local.json
+.claude/.remember/
+.claude/worktrees/

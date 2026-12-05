@@ -58,6 +58,8 @@ import com.dazix.caelis.domain.arframe.SkyRevealPolicy
 import com.dazix.caelis.domain.arframe.TextBackdrop
 import com.dazix.caelis.domain.horizon.HorizonLandmark
 import com.dazix.caelis.domain.horizon.HorizonProfile
+import com.dazix.caelis.domain.solar.LightHour
+import com.dazix.caelis.domain.solar.LightHours
 import com.dazix.caelis.domain.solar.LunarCoordinates
 import com.dazix.caelis.domain.solar.LunarTrajectory
 import com.dazix.caelis.domain.solar.SolarCoordinates
@@ -112,7 +114,13 @@ internal fun SunArGpuSky(
     shadeOccludedTrajectory: Boolean,
     terrainTimes: TerrainTimes,
     showPeakNames: Boolean,
+    /** The golden and blue hour coloured on the sun's arc. */
+    lightHours: Boolean = false,
+    /** Whether the sun and moon paths, their labels, discs and off-screen pointers are shown. */
+    showPaths: Boolean = true,
     modifier: Modifier = Modifier,
+    /** Hands the screen the projector the sky is drawn through (null while there is no scene), for hit tests. */
+    sceneProjector: ((SkyProjector?) -> Unit)? = null,
     /**
      * A virtual place is shown: no camera picture (it shows where the phone is), a neutral backdrop
      * and the place's terrain filled below its ridge instead, and the live pose every vsync.
@@ -163,6 +171,8 @@ internal fun SunArGpuSky(
         onDispose { built?.destroy() }
     }
     SideEffect {
+        // The screen's tap on a golden or blue stretch projects through the scene's own projector.
+        sceneProjector?.invoke(scene?.projector)
         scene?.setVirtualBackdrop(virtualPlace)
         scene?.setProfile(horizonProfile)
         scene?.setTrajectories(
@@ -170,6 +180,8 @@ internal fun SunArGpuSky(
             lunarTrajectory,
             shadeProfile = if (shadeOccludedTrajectory) horizonProfile else null,
             density = density,
+            lightHours = lightHours,
+            showPaths = showPaths,
         )
     }
 
@@ -191,6 +203,8 @@ internal fun SunArGpuSky(
     val currentLanguageTag by rememberUpdatedState(languageTag)
     val fontScale = LocalDensity.current.fontScale
     val currentFontScale by rememberUpdatedState(fontScale)
+    val currentLightHours by rememberUpdatedState(lightHours)
+    val currentShowPaths by rememberUpdatedState(showPaths)
     val marks = remember { SunArMarks() }
     marks.grid.updateLabels(
         stringResource(R.string.sun_ar_zenith),
@@ -248,7 +262,8 @@ internal fun SunArGpuSky(
                     // Bubbles, badges, discs and grid labels are part of this GPU frame.
                     marks.update(
                         sc, currentSolar, currentLunar, currentBadges, currentSun, currentMoon,
-                        currentPeakNames, currentLanguageTag, density, currentFontScale,
+                        currentPeakNames, currentLanguageTag, density, currentFontScale, currentLightHours,
+                        currentShowPaths,
                     )
                     sf.renderFrame(nanos)
                     if (firstFrameNs == SkyRevealPolicy.NO_FRAME) firstFrameNs = nanos
@@ -290,7 +305,7 @@ internal fun SunArGpuSky(
                 },
         )
         val sc = scene
-        if (sc != null && revealed) {
+        if (sc != null && revealed && showPaths) {
             SunArOverlay(
                 projector = sc.projector,
                 frameTick = frameTick,
@@ -359,6 +374,17 @@ internal class SunArMarks {
     private val pillOffsetY = FloatArray(4)
     private val pillOffset = FloatArray(2)
     private var badgeHalfHeight = 0f
+
+    // Where the golden and blue stretches of the sun's arc begin and end (round caps), for the
+    // trajectory they were found on, and this frame's projection of each. A bubble just outside a
+    // stretch (15:00 when the golden hour starts at 15:00:30) still covered its end.
+    private var bandEndsSolar: SolarTrajectory? = null
+    private var bandEndCount = 0
+    private val bandEndAzimuth = DoubleArray(MAX_BAND_ENDS)
+    private val bandEndElevation = DoubleArray(MAX_BAND_ENDS)
+    private val bandEndX = FloatArray(MAX_BAND_ENDS)
+    private val bandEndY = FloatArray(MAX_BAND_ENDS)
+    private val bandEndInFront = BooleanArray(MAX_BAND_ENDS)
     private var bubbleHalfWidth = 0f
     private var bubbleHalfHeight = 0f
 
@@ -378,6 +404,8 @@ internal class SunArMarks {
         languageTag: String,
         density: Float,
         fontScale: Float,
+        lightHours: Boolean,
+        showPaths: Boolean = true,
     ) {
         peaks.update(peakNames, languageTag, NormalTerrain.toArgb(), density, fontScale, TextBackdrop.NAME_ARGB)
         ensureAtlas(scene, solar, lunar, badges, density, fontScale)
@@ -391,67 +419,74 @@ internal class SunArMarks {
 
         // What the peak names have to keep clear of: the badges, then the bubbles that were drawn.
         peaks.beginClearance()
-        for (slot in 0 until 4) {
-            markerOnScreen[slot] = markerSprites[slot] >= 0 &&
-                projector.projectAltAz(markerAzimuth[slot], markerElevation[slot], projected)
-            if (!markerOnScreen[slot]) continue
-            val dotX = projected[0]
-            val dotY = projected[1]
-            // The pill lies on the arc, on its stretch below the horizon: towards the arc's point there,
-            // or straight down when the arc is not known or that point is behind the camera.
-            var towardX = 0f
-            var towardY = 1f
-            if (belowKnown[slot] && projector.projectAltAz(belowAzimuth[slot], belowElevation[slot], projected)) {
-                towardX = projected[0] - dotX
-                towardY = projected[1] - dotY
+        if (showPaths) {
+            for (slot in 0 until 4) {
+                markerOnScreen[slot] = markerSprites[slot] >= 0 &&
+                    projector.projectAltAz(markerAzimuth[slot], markerElevation[slot], projected)
+                if (!markerOnScreen[slot]) continue
+                val dotX = projected[0]
+                val dotY = projected[1]
+                // The pill lies on the arc, on its stretch below the horizon: towards the arc's point there,
+                // or straight down when the arc is not known or that point is behind the camera.
+                var towardX = 0f
+                var towardY = 1f
+                if (belowKnown[slot] && projector.projectAltAz(belowAzimuth[slot], belowElevation[slot], projected)) {
+                    towardX = projected[0] - dotX
+                    towardY = projected[1] - dotY
+                }
+                BadgeOnArc.offset(
+                    towardX, towardY, markerHalfWidth[slot], badgeHalfHeight,
+                    BADGE_GAP_DP * density, BADGE_MIN_GAP_DP * density, pillOffset,
+                )
+                pillOffsetX[slot] = pillOffset[0]
+                pillOffsetY[slot] = pillOffset[1]
+                markerScreenX[slot] = dotX + pillOffset[0]
+                markerScreenY[slot] = dotY + pillOffset[1]
+                peaks.reserve(markerScreenX[slot], markerScreenY[slot], markerHalfWidth[slot], badgeHalfHeight)
             }
-            BadgeOnArc.offset(
-                towardX, towardY, markerHalfWidth[slot], badgeHalfHeight,
-                BADGE_GAP_DP * density, BADGE_MIN_GAP_DP * density, pillOffset,
-            )
-            pillOffsetX[slot] = pillOffset[0]
-            pillOffsetY[slot] = pillOffset[1]
-            markerScreenX[slot] = dotX + pillOffset[0]
-            markerScreenY[slot] = dotY + pillOffset[1]
-            peaks.reserve(markerScreenX[slot], markerScreenY[slot], markerHalfWidth[slot], badgeHalfHeight)
-        }
 
-        // Only points above -15° are labelled, as only those stretches of the arcs are drawn.
-        val sunBubbles = solar.timeBubbles
-        for (i in sunBubbles.indices) {
-            val c = sunBubbles[i].coordinates
-            if (c.apparentElevationDegrees < MIN_BUBBLE_ELEVATION) continue
-            if (!bubbleFits(projector, c.azimuthDegrees, c.apparentElevationDegrees)) continue
-            AltAzGridBuilder.direction(c.azimuthDegrees, c.apparentElevationDegrees, d)
-            labels.add(sunBubbleSprites.getOrElse(i) { -1 }, d[0], d[1], d[2])
-        }
-        val moonBubbles = lunar.timeBubbles
-        for (i in moonBubbles.indices) {
-            val c = moonBubbles[i].coordinates
-            if (c.apparentElevationDegrees < MIN_BUBBLE_ELEVATION) continue
-            if (!bubbleFits(projector, c.azimuthDegrees, c.apparentElevationDegrees)) continue
-            AltAzGridBuilder.direction(c.azimuthDegrees, c.apparentElevationDegrees, d)
-            labels.add(moonBubbleSprites.getOrElse(i) { -1 }, d[0], d[1], d[2])
-        }
+            // Only points above -15° are labelled, as only those stretches of the arcs are drawn. A sun
+            // bubble on a golden or blue stretch is left out while those are shown: it covered the
+            // stretch, and a tap on the stretch gives its times.
+            if (lightHours) projectBandEnds(projector, solar)
+            val sunBubbles = solar.timeBubbles
+            for (i in sunBubbles.indices) {
+                val c = sunBubbles[i].coordinates
+                if (c.apparentElevationDegrees < MIN_BUBBLE_ELEVATION) continue
+                if (lightHours && LightHours.of(c.apparentElevationDegrees) != LightHour.NONE) continue
+                if (lightHours && coversBandEnd(projector, c.azimuthDegrees, c.apparentElevationDegrees, density)) continue
+                if (!bubbleFits(projector, c.azimuthDegrees, c.apparentElevationDegrees)) continue
+                AltAzGridBuilder.direction(c.azimuthDegrees, c.apparentElevationDegrees, d)
+                labels.add(sunBubbleSprites.getOrElse(i) { -1 }, d[0], d[1], d[2])
+            }
+            val moonBubbles = lunar.timeBubbles
+            for (i in moonBubbles.indices) {
+                val c = moonBubbles[i].coordinates
+                if (c.apparentElevationDegrees < MIN_BUBBLE_ELEVATION) continue
+                if (!bubbleFits(projector, c.azimuthDegrees, c.apparentElevationDegrees)) continue
+                AltAzGridBuilder.direction(c.azimuthDegrees, c.apparentElevationDegrees, d)
+                labels.add(moonBubbleSprites.getOrElse(i) { -1 }, d[0], d[1], d[2])
+            }
 
-        if (markerSprites[0] >= 0) addMarkerAt(labels, glyphs, 0, NormalSunrise, density)
-        if (markerSprites[1] >= 0) addMarkerAt(labels, glyphs, 1, NormalSunset, density)
-        if (markerSprites[2] >= 0) addMarkerAt(labels, glyphs, 2, MoonRise, density)
-        if (markerSprites[3] >= 0) addMarkerAt(labels, glyphs, 3, MoonSet, density)
+            if (markerSprites[0] >= 0) addMarkerAt(labels, glyphs, 0, NormalSunrise, density)
+            if (markerSprites[1] >= 0) addMarkerAt(labels, glyphs, 1, NormalSunset, density)
+            if (markerSprites[2] >= 0) addMarkerAt(labels, glyphs, 2, MoonRise, density)
+            if (markerSprites[3] >= 0) addMarkerAt(labels, glyphs, 3, MoonSet, density)
 
-        val shape = GlyphBatch.Shape
-        if (sunPos != null && isOnScreen(scene.projector, sunPos.azimuthDegrees, sunPos.apparentElevationDegrees)) {
-            AltAzGridBuilder.direction(sunPos.azimuthDegrees, sunPos.apparentElevationDegrees, d)
-            glyphs.add(shape.DISC, d[0], d[1], d[2], 11f * density, 0f, NormalGoldSolar.toArgb())
-            glyphs.add(shape.DISC, d[0], d[1], d[2], 4f * density, 0f, android.graphics.Color.WHITE)
-            glyphs.add(shape.RING, d[0], d[1], d[2], 11.5f * density, 1.2f * density, Casing.toArgb())
-        }
-        if (moonPos != null && isOnScreen(scene.projector, moonPos.azimuthDegrees, moonPos.apparentElevationDegrees)) {
-            AltAzGridBuilder.direction(moonPos.azimuthDegrees, moonPos.apparentElevationDegrees, d)
-            glyphs.add(shape.DISC, d[0], d[1], d[2], 10.5f * density, 0f, SunArScene.MoonArc.toArgb())
-            glyphs.add(shape.DISC, d[0], d[1], d[2], 7.5f * density, 0f, MoonDisk.toArgb())
-            glyphs.add(shape.DISC, d[0], d[1], d[2], 3.5f * density, 0f, android.graphics.Color.WHITE)
-            glyphs.add(shape.RING, d[0], d[1], d[2], 11f * density, 1.2f * density, Casing.toArgb())
+            val shape = GlyphBatch.Shape
+            if (sunPos != null && isOnScreen(scene.projector, sunPos.azimuthDegrees, sunPos.apparentElevationDegrees)) {
+                AltAzGridBuilder.direction(sunPos.azimuthDegrees, sunPos.apparentElevationDegrees, d)
+                glyphs.add(shape.DISC, d[0], d[1], d[2], 11f * density, 0f, NormalGoldSolar.toArgb())
+                glyphs.add(shape.DISC, d[0], d[1], d[2], 4f * density, 0f, android.graphics.Color.WHITE)
+                glyphs.add(shape.RING, d[0], d[1], d[2], 11.5f * density, 1.2f * density, Casing.toArgb())
+            }
+            if (moonPos != null && isOnScreen(scene.projector, moonPos.azimuthDegrees, moonPos.apparentElevationDegrees)) {
+                AltAzGridBuilder.direction(moonPos.azimuthDegrees, moonPos.apparentElevationDegrees, d)
+                glyphs.add(shape.DISC, d[0], d[1], d[2], 10.5f * density, 0f, SunArScene.MoonArc.toArgb())
+                glyphs.add(shape.DISC, d[0], d[1], d[2], 7.5f * density, 0f, MoonDisk.toArgb())
+                glyphs.add(shape.DISC, d[0], d[1], d[2], 3.5f * density, 0f, android.graphics.Color.WHITE)
+                glyphs.add(shape.RING, d[0], d[1], d[2], 11f * density, 1.2f * density, Casing.toArgb())
+            }
         }
         // Last, so every peak name yields to a bubble or a badge it would land on.
         peaks.emit(labels, projector)
@@ -468,6 +503,47 @@ internal class SunArMarks {
      * Whether a time bubble at this direction may be drawn: not when it would land on one of this
      * frame's badges. A bubble that is drawn on screen is reserved, so the peak names keep off it.
      */
+    /** Finds the band ends once per trajectory, then projects them for this frame. No allocation. */
+    private fun projectBandEnds(projector: SkyProjector, solar: SolarTrajectory) {
+        if (solar !== bandEndsSolar) {
+            bandEndsSolar = solar
+            bandEndCount = 0
+            val path = solar.pathPoints
+            var previous = false
+            for (i in 0 until path.size - 1) {
+                val inBand = LightHours.forSegment(
+                    path[i].coordinates.apparentElevationDegrees, path[i + 1].coordinates.apparentElevationDegrees,
+                ) != LightHour.NONE
+                if (inBand != previous && bandEndCount < MAX_BAND_ENDS) {
+                    // A stretch starts at its first point and ends at the last point of its last segment.
+                    val c = path[i].coordinates
+                    bandEndAzimuth[bandEndCount] = c.azimuthDegrees
+                    bandEndElevation[bandEndCount] = c.apparentElevationDegrees
+                    bandEndCount++
+                }
+                previous = inBand
+            }
+        }
+        for (e in 0 until bandEndCount) {
+            bandEndInFront[e] = projector.projectAltAz(bandEndAzimuth[e], bandEndElevation[e], projected)
+            bandEndX[e] = projected[0]
+            bandEndY[e] = projected[1]
+        }
+    }
+
+    /** Whether a bubble at this direction would cover a band's round end (its glow radius included). */
+    private fun coversBandEnd(projector: SkyProjector, azimuth: Double, elevation: Double, density: Float): Boolean {
+        if (!projector.projectAltAz(azimuth, elevation, projected)) return false
+        val reach = BAND_END_RADIUS_DP * density
+        for (e in 0 until bandEndCount) {
+            if (!bandEndInFront[e]) continue
+            if (abs(bandEndX[e] - projected[0]) < bubbleHalfWidth + reach &&
+                abs(bandEndY[e] - projected[1]) < bubbleHalfHeight + reach
+            ) return true
+        }
+        return false
+    }
+
     private fun bubbleFits(projector: SkyProjector, azimuth: Double, elevation: Double): Boolean {
         if (!projector.projectAltAz(azimuth, elevation, projected)) return true
         val x = projected[0]
@@ -528,8 +604,8 @@ internal class SunArMarks {
         fontScale: Float,
     ) {
         val sp = density * fontScale
-        grid.horizonTextPaint.textSize = 5.3f * sp
-        grid.gridTextPaint.textSize = 4.5f * sp
+        grid.horizonTextPaint.textSize = 10.5f * density
+        grid.gridTextPaint.textSize = 9.0f * density
         if (scene === builtScene && solar === builtSolar && lunar === builtLunar && badges === builtBadges &&
             density == builtDensity && fontScale == builtFontScale && grid.contentKey == builtGridKey &&
             peaks.revision == builtPeaksRevision
@@ -759,6 +835,12 @@ internal class SunArMarks {
 
     private companion object {
         const val MIN_BUBBLE_ELEVATION = -15.0
+
+        /** Golden and blue stretch ends a day can have (two runs a day; polar days may split them). */
+        const val MAX_BAND_ENDS = 8
+
+        /** How far a stretch's round end reaches: half its glow (`SunArScene.GLOW_WIDTH_DP` / 2). */
+        const val BAND_END_RADIUS_DP = 5f
         const val BUBBLE_WIDTH_DP = 46f
         const val BUBBLE_HEIGHT_DP = 21f
         const val BADGE_HEIGHT_DP = 26f

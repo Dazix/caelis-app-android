@@ -231,6 +231,8 @@ internal fun LayerToggleRow(
     enabled: Boolean = true,
     /** A line under the label saying what the switch does, where its name alone does not. */
     supportingText: String? = null,
+    /** What the info button opens, read out by TalkBack; the symbol legend unless said otherwise. */
+    infoContentDescription: String? = null,
 ) {
     ListItem(
         supportingContent = supportingText?.let {
@@ -262,7 +264,7 @@ internal fun LayerToggleRow(
                     ) {
                         Icon(
                             imageVector = AppIcons.Info,
-                            contentDescription = stringResource(R.string.dso_legend_button),
+                            contentDescription = infoContentDescription ?: stringResource(R.string.dso_legend_button),
                             tint = iconColor,
                             modifier = Modifier.size(20.dp),
                         )

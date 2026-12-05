@@ -5,6 +5,7 @@ import com.dazix.caelis.domain.solar.GeoLocation
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -75,6 +76,23 @@ class ObserverPolicyTest {
         assertTrue("same rounded cell", ObserverPolicy.profileBelongsTo(profile, GeoLocation(50.0758, 14.4381)))
         assertFalse("another screen's place", ObserverPolicy.profileBelongsTo(profile, GeoLocation(50.7360, 15.7399)))
         assertFalse("two cells away", ObserverPolicy.profileBelongsTo(profile, GeoLocation(50.0775, 14.4378)))
+    }
+
+    @Test
+    fun `a profile is asked for again only when the place or the rounded position changes`() {
+        fun key(loc: GeoLocation, fix: Boolean = true, place: SavedPlace? = null) =
+            ObserverPolicy.profileRequestKey(ObserverPolicy.observe(loc, fix, place, prague))
+
+        assertNull("no fix, no request", key(gps, fix = false))
+        // Fused, GPS and network report every second with jitter and another altitude: the same
+        // request, or a debounce on the observer never settles.
+        assertEquals(key(gps), key(GeoLocation(50.07551, 14.43779, 250.0)))
+        assertEquals(key(gps), key(GeoLocation(50.0758, 14.4381, 230.0)))
+        assertNotEquals("two cells away", key(gps), key(GeoLocation(50.0775, 14.4378)))
+        // Leaving a place for GPS is a new request even if the place stands where the phone is.
+        val here = SavedPlace("h", "Here", gps.latitude, gps.longitude, "Europe/Prague", 0L)
+        assertNotEquals(key(gps, place = here), key(gps))
+        assertEquals("a place needs no fix", key(gps, fix = true, place = chile), key(gps, fix = false, place = chile))
     }
 
     private fun profileAt(observer: GeoLocation) = HorizonProfile(

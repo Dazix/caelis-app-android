@@ -1,11 +1,7 @@
 # "What's new" on Google Play. See en-US.txt for the rules; the lines here translate it line by line.
-Virtuelle Orte für Sonne und Nachthimmel
-Gipfelnamen auf dem Gipfel, tagsüber dunkel hinterlegt
-Jetzt auf Slowakisch, Polnisch und Deutsch, auch Gipfelnamen
-Warnung bei Zeitraffer aus der Hand
-Läuft auf Android 11 und 12
-Nachthimmel: Namen überlappen nicht, leicht antippbar, Asterismen im Sterndetail
-Obere Leiste meidet die Kameraaussparung
-Kompasswarnung nur bei Fehler
-Sonne: Kamerabild kommt schneller
-Geländedaten: Gesamtgröße, Limit oder auf Anfrage; Höhe über Gelände
+Nacht und Astro: nächstes Foto ein Intervall nach dem fertigen; Modus gleich beim Start
+Pixel Camera: Nachtmodus öffnet keine Einstellungen mehr
+Eigene Kameramodi: Tipp- und Wischschritte in jeder Kamera-App aufnehmen
+Studio: Serie aus der Liste entfernen; Serien ohne Fotos stehen am Ende
+Sonne AR: größere Beschriftungen; goldene und blaue Stunde auf der Sonnenbahn, antippen für Zeiten; Bahnen ausblendbar
+Gelände gleich nach Verlassen eines Orts; Gipfelnamen in Ihrer Sprache

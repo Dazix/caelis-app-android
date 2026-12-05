@@ -6,6 +6,8 @@ import com.dazix.caelis.domain.arframe.SkyFrameMath
 import com.dazix.caelis.domain.arframe.SkyProjector
 import com.dazix.caelis.domain.horizon.HorizonProfile
 import com.dazix.caelis.domain.nightsky.NightVisionTheme
+import com.dazix.caelis.domain.solar.LightHour
+import com.dazix.caelis.domain.solar.LightHours
 import com.dazix.caelis.domain.solar.LunarTrajectory
 import com.dazix.caelis.domain.solar.SolarTrajectory
 
@@ -66,6 +68,8 @@ class SunArScene(private val surface: SkySurface) {
     private var builtLunar: LunarTrajectory? = null
     private var builtShadeProfile: HorizonProfile? = null
     private var builtDensity = 0f
+    private var builtLightHours = false
+    private var builtShowPaths = true
     private var destroyed = false
 
     init {
@@ -124,19 +128,66 @@ class SunArScene(private val surface: SkySurface) {
         lunar: LunarTrajectory,
         shadeProfile: HorizonProfile?,
         density: Float,
+        lightHours: Boolean = false,
+        showPaths: Boolean = true,
     ) {
-        if (solar === builtSolar && lunar === builtLunar && shadeProfile === builtShadeProfile && density == builtDensity) return
+        if (solar === builtSolar && lunar === builtLunar && shadeProfile === builtShadeProfile &&
+            density == builtDensity && lightHours == builtLightHours && showPaths == builtShowPaths
+        ) return
         builtSolar = solar
         builtLunar = lunar
         builtShadeProfile = shadeProfile
         builtDensity = density
+        builtLightHours = lightHours
+        builtShowPaths = showPaths
         arcCasing.begin()
         arcs.begin()
+        if (!showPaths) {
+            arcCasing.end()
+            arcs.end()
+            return
+        }
         val sun = solar.pathPoints
         val sunCount = minOf(sun.size, MAX_PATH_POINTS)
         for (i in 0 until sunCount) writePoint(i, sun[i].coordinates.azimuthDegrees, sun[i].coordinates.apparentElevationDegrees)
-        for (i in 0 until sunCount - 1) {
-            addArcSegment(i, sunCount, sun[i].coordinates.apparentElevationDegrees, sun[i + 1].coordinates.apparentElevationDegrees, NormalGoldSolar, shadeProfile, density)
+        val segments = sunCount - 1
+        fun elevation(i: Int) = sun[i].coordinates.apparentElevationDegrees
+        fun band(i: Int): LightHour =
+            if (!lightHours || i !in 0 until segments) LightHour.NONE else LightHours.forSegment(elevation(i), elevation(i + 1))
+        fun inBand(i: Int) = band(i) != LightHour.NONE
+        // In view: a golden or blue stretch the terrain does not hide. Only these are wide and glow.
+        fun inView(i: Int) = inBand(i) && !isOccluded(i, elevation(i), elevation(i + 1), shadeProfile)
+        if (lightHours) {
+            // A soft glow under the golden and blue stretches, in the casing batch and before every
+            // casing, so it lies under all the lines: a coloured line alone was lost among the
+            // bubbles on a bright sky.
+            for (i in 0 until segments) {
+                if (!inView(i)) continue
+                val glow = if (band(i) == LightHour.GOLDEN) GoldenHourArc else BlueHourArc
+                addArcPiece(
+                    arcCasing, i, sunCount, GLOW_WIDTH_DP * density, glow, GLOW_ALPHA,
+                    roundStart = !inView(i - 1), roundEnd = !inView(i + 1),
+                )
+            }
+        }
+        for (i in 0 until segments) {
+            // The golden and blue hours are stretches of the arc itself, coloured, wider and glowing,
+            // with round ends where they change width (golden and blue run into each other without
+            // one). Behind a ridge they keep their colour at the arc's own width.
+            val band = band(i)
+            val color = when (band) {
+                LightHour.GOLDEN -> GoldenHourArc
+                LightHour.BLUE -> BlueHourArc
+                LightHour.NONE -> NormalGoldSolar
+            }
+            val coloured = band != LightHour.NONE
+            val wide = inView(i)
+            val roundStart = if (wide) !inView(i - 1) else coloured && !inBand(i - 1)
+            val roundEnd = if (wide) !inView(i + 1) else coloured && !inBand(i + 1)
+            addArcSegment(
+                i, sunCount, elevation(i), elevation(i + 1), color, shadeProfile, density, coloured,
+                roundStart = roundStart, roundEnd = roundEnd,
+            )
         }
         val moon = lunar.pathPoints
         val moonCount = minOf(moon.size, MAX_PATH_POINTS)
@@ -153,22 +204,45 @@ class SunArScene(private val surface: SkySurface) {
      * only stretches with an end above -15° are shown, and behind a ridge the arc is thin and faint
      * with no casing — the shaded stretch is how much of the golden hour the terrain takes away,
      * legible without becoming a competing line.
+     *
+     * A golden or blue stretch ([band]) behind the ridge is not faded: the blue hour always lies
+     * below the horizon, and faded with the rest it could not be seen at all. It loses only its
+     * extra width and glow there, so the narrower stretch still shows what the terrain takes.
      */
     private fun addArcSegment(
         i: Int, count: Int, el1: Double, el2: Double,
         color: Color, shadeProfile: HorizonProfile?, density: Float,
+        band: Boolean = false,
+        roundStart: Boolean = false,
+        roundEnd: Boolean = false,
     ) {
         if (el1 < MIN_ARC_ELEVATION && el2 < MIN_ARC_ELEVATION) return
-        val occluded = shadeProfile != null &&
+        val occluded = isOccluded(i, el1, el2, shadeProfile)
+        val faded = occluded && !band
+        val extra = if (band && !occluded) WIDE_ARC_EXTRA_DP else 0f
+        if (!faded) addArcPiece(arcCasing, i, count, (3.2f + extra) * density, ArcCasing, ArcCasing.alpha, roundStart, roundEnd)
+        val alpha = if (faded) 0.3f else color.alpha
+        val width = (if (faded) 1.4f else 2.0f + extra) * density
+        addArcPiece(arcs, i, count, width, color, alpha, roundStart, roundEnd)
+    }
+
+    private fun isOccluded(i: Int, el1: Double, el2: Double, shadeProfile: HorizonProfile?): Boolean =
+        shadeProfile != null &&
             shadeProfile.isOccluded(azimuths[i], el1) && shadeProfile.isOccluded(azimuths[i + 1], el2)
-        val hasPrevious = i > 0
-        val hasNext = i + 2 < count
+
+    /**
+     * Path segment [i] -> i + 1 of a [count]-point path into [batch], mitred with its neighbours;
+     * an end with [roundStart] / [roundEnd] is left open and gets a round cap instead.
+     */
+    private fun addArcPiece(
+        batch: LineBatch, i: Int, count: Int, widthPx: Float, color: Color, alpha: Float,
+        roundStart: Boolean = false, roundEnd: Boolean = false,
+    ) {
+        val hasPrevious = i > 0 && !roundStart
+        val hasNext = i + 2 < count && !roundEnd
         val previous = if (hasPrevious) i - 1 else i
         val next = if (hasNext) i + 2 else i + 1
-        if (!occluded) addJoined(arcCasing, previous, i, i + 1, next, hasPrevious, hasNext, 3.2f * density, ArcCasing, ArcCasing.alpha)
-        val alpha = if (occluded) 0.3f else color.alpha
-        val width = (if (occluded) 1.4f else 2.0f) * density
-        addJoined(arcs, previous, i, i + 1, next, hasPrevious, hasNext, width, color, alpha)
+        addJoined(batch, previous, i, i + 1, next, hasPrevious, hasNext, widthPx, color, alpha, roundStart, roundEnd)
     }
 
     /** Stores path point [i] as an ENU position on the sky sphere (and its azimuth). */
@@ -185,6 +259,7 @@ class SunArScene(private val surface: SkySurface) {
         batch: LineBatch, p: Int, a: Int, b: Int, n: Int,
         hasPrevious: Boolean, hasNext: Boolean,
         widthPx: Float, color: Color, alpha: Float,
+        roundStart: Boolean = false, roundEnd: Boolean = false,
     ) {
         val s = points
         batch.addJoinedSegment(
@@ -193,6 +268,7 @@ class SunArScene(private val surface: SkySurface) {
             s[b * 3], s[b * 3 + 1], s[b * 3 + 2],
             s[n * 3], s[n * 3 + 1], s[n * 3 + 2], hasNext,
             widthPx, color.red, color.green, color.blue, alpha,
+            roundStart, roundEnd,
         )
     }
 
@@ -248,12 +324,19 @@ class SunArScene(private val surface: SkySurface) {
     }
 
     companion object {
-        /** Sun and moon together; each is a day sampled every 2 minutes (720 points). */
+        /** Sun and moon together, each a day sampled every 2 minutes (720 points), plus the light-hour glow (a few dozen). */
         private const val MAX_ARC_SEGMENTS = 2 * 1440
 
         /** The longest polyline: the terrain ring, larger than either day path. */
         private const val MAX_PATH_POINTS = HorizonProfile.SAMPLE_COUNT
         private const val MIN_ARC_ELEVATION = -15.0
+
+        /** How much wider (dp) a golden or blue hour stretch is than the rest of the arc. */
+        private const val WIDE_ARC_EXTRA_DP = 1.5f
+
+        /** The glow under a golden or blue hour stretch: its full width (dp) and strength. */
+        private const val GLOW_WIDTH_DP = 10f
+        private const val GLOW_ALPHA = 0.2f
 
         /** Two days of bubbles every 15 minutes, four badges, the grid's labels and the peak names. */
         val MAX_MARK_SPRITES = 2 * 96 + 4 + SkyGridMarkers.LABEL_COUNT + LandmarkMarks.LISTED_SPRITES

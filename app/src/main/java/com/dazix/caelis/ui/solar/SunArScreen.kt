@@ -49,6 +49,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -64,6 +65,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -98,6 +100,12 @@ import com.dazix.caelis.ar.CameraFrameSource
 import com.dazix.caelis.ar.CameraPreview
 import com.dazix.caelis.ar.DeviceOrientation
 import com.dazix.caelis.ar.PreviewFrameClock
+import com.dazix.caelis.ar.scene.BlueHourArc
+import com.dazix.caelis.ar.scene.GoldenHourArc
+import com.dazix.caelis.domain.solar.LightHour
+import com.dazix.caelis.domain.solar.LightHourHit
+import com.dazix.caelis.domain.solar.LightHourTimes
+import com.dazix.caelis.domain.solar.LightHours
 import com.dazix.caelis.domain.horizon.SkylineRefusal
 import com.dazix.caelis.domain.solar.BubbleInterval
 import com.dazix.caelis.domain.solar.CardinalDirection
@@ -115,6 +123,7 @@ import com.dazix.caelis.ui.formatOffsetDegrees
 import com.dazix.caelis.ui.nameRes
 import com.dazix.caelis.ui.rememberBottomGestureSlopPx
 import com.dazix.caelis.ui.rememberSkyPoseRig
+import com.dazix.caelis.domain.arframe.SkyProjector
 import com.dazix.caelis.domain.arframe.SystemGestureZone
 import androidx.compose.runtime.rememberUpdatedState
 import java.time.Instant
@@ -185,6 +194,10 @@ fun SunArScreen(
         showInfoSheet = false
     }
     var showPlacesSheet by remember { mutableStateOf(false) }
+    // A tap on a golden or blue stretch of the sun's arc opens its times; the hit test projects
+    // through the sky scene's projector, handed over by SunArGpuSky.
+    var tappedLightHour by remember { mutableStateOf<LightHourHit?>(null) }
+    val skyProjector = remember { arrayOfNulls<SkyProjector>(1) }
     // A virtual place: no camera, no alignment, the place's own skyline on a neutral backdrop.
     val isVirtual = uiState.observer.isVirtual
     val previewFrameClock = remember { PreviewFrameClock() }
@@ -355,12 +368,17 @@ fun SunArScreen(
                         return@awaitEachGesture
                     }
                     var isPanning = false
+                    var released = false
 
                     while (true) {
                         val event = awaitPointerEvent()
                         val changes = event.changes
                         if (changes.any { it.isConsumed }) break
-                        val change = changes.firstOrNull { it.pressed } ?: break
+                        val change = changes.firstOrNull { it.pressed }
+                        if (change == null) {
+                            released = true
+                            break
+                        }
 
                         val deltaX = change.position.x - change.previousPosition.x
                         val deltaY = change.position.y - change.previousPosition.y
@@ -384,6 +402,16 @@ fun SunArScreen(
                             }
                             if (change.positionChanged()) change.consume()
                         }
+                    }
+                    // A tap (no drag) on a golden or blue stretch: 24 dp either side, a 48 dp target.
+                    val projector = skyProjector[0]
+                    if (released && !isPanning && !uiState.hidePaths && uiState.lightHours && projector != null) {
+                        val trajectory = uiState.trajectory
+                        LightHours.hit(
+                            trajectory.pathPoints, trajectory.dayTimes.solarNoonUtc,
+                            downX, downY, 24.dp.toPx(),
+                        ) { az, el, out -> projector.projectAltAz(az, el, out) }
+                            ?.let { tappedLightHour = it }
                     }
                 }
             }
@@ -421,7 +449,10 @@ fun SunArScreen(
                 shadeOccludedTrajectory = uiState.horizonSettings.shadeOccludedTrajectory,
                 terrainTimes = uiState.terrainTimes,
                 showPeakNames = uiState.horizonSettings.peakNamesInSunAr,
+                lightHours = uiState.lightHours,
+                showPaths = !uiState.hidePaths,
                 modifier = Modifier.fillMaxSize(),
+                sceneProjector = { skyProjector[0] = it },
                 virtualPlace = isVirtual,
             )
         } else {
@@ -513,33 +544,49 @@ fun SunArScreen(
         }
 
         // Bottom Controls Layer
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 28.dp, start = 12.dp, end = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            // Date Navigator Bar
-            DateNavigatorBar(
-                selectedDate = uiState.selectedDate,
-                isToday = uiState.isToday,
-                onPrevDay = viewModel::prevDay,
-                onNextDay = viewModel::nextDay,
-                onToday = viewModel::setToday,
-                onOpenDatePicker = { showDatePicker = true },
+        if (uiState.hidePaths) {
+            PlacesButton(
                 place = uiState.observer.place,
-                onOpenPlaces = { showPlacesSheet = true },
+                onClick = { showPlacesSheet = true },
+                accent = NormalGoldSolar,
+                idleTint = NormalGoldSolar,
+                // The pill: a 38dp button plus 4dp padding above and below.
+                size = 46.dp,
+                containerColor = Color(0xDD1A1A1A),
+                borderColor = Color(0x33FFFFFF),
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(bottom = 28.dp, end = 12.dp),
             )
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 28.dp, start = 12.dp, end = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                // Date Navigator Bar
+                DateNavigatorBar(
+                    selectedDate = uiState.selectedDate,
+                    isToday = uiState.isToday,
+                    onPrevDay = viewModel::prevDay,
+                    onNextDay = viewModel::nextDay,
+                    onToday = viewModel::setToday,
+                    onOpenDatePicker = { showDatePicker = true },
+                    place = uiState.observer.place,
+                    onOpenPlaces = { showPlacesSheet = true },
+                )
 
-            // Interval Selector Pills
-            SegmentedChoice(
-                options = BubbleInterval.entries,
-                selected = uiState.bubbleInterval,
-                onSelect = viewModel::setBubbleInterval,
-                modifier = Modifier.fillMaxWidth(),
-            ) { interval ->
-                interval.formatLabel()
+                // Interval Selector Pills
+                SegmentedChoice(
+                    options = BubbleInterval.entries,
+                    selected = uiState.bubbleInterval,
+                    onSelect = viewModel::setBubbleInterval,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { interval ->
+                    interval.formatLabel()
+                }
             }
         }
 
@@ -558,6 +605,10 @@ fun SunArScreen(
                     keepScreenOn = uiState.keepScreenOn,
                     isCalibrated = uiState.isCalibrated,
                     onToggleKeepScreenOn = viewModel::toggleKeepScreenOn,
+                    lightHoursOn = uiState.lightHours,
+                    onToggleLightHours = viewModel::toggleLightHours,
+                    hidePaths = uiState.hidePaths,
+                    onToggleHidePaths = viewModel::toggleHidePaths,
                     onResetCalibration = {
                         toastHostState.showToast(
                             resId = R.string.calib_reset_toast,
@@ -591,6 +642,14 @@ fun SunArScreen(
                         .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                 )
             }
+        }
+
+        tappedLightHour?.let { hit ->
+            LightHourDetailDialog(
+                hit = hit,
+                times = if (hit.band == LightHour.GOLDEN) uiState.trajectory.goldenHour else uiState.trajectory.blueHour,
+                onDismiss = { tappedLightHour = null },
+            )
         }
 
         if (showPlacesSheet) {
@@ -957,6 +1016,10 @@ internal fun SunArSettingsSheet(
     onToggleKeepScreenOn: () -> Unit,
     onResetCalibration: () -> Unit,
     modifier: Modifier = Modifier,
+    lightHoursOn: Boolean = true,
+    onToggleLightHours: () -> Unit = {},
+    hidePaths: Boolean = false,
+    onToggleHidePaths: () -> Unit = {},
     terrainTimes: TerrainTimes = TerrainTimes(),
     horizonEnabled: Boolean = false,
     onToggleHorizon: () -> Unit = {},
@@ -983,6 +1046,10 @@ internal fun SunArSettingsSheet(
     val cardBorderColor = Color(0x22FFFFFF)
     val dividerColor = Color(0x1AFFFFFF)
     val switchColors = SwitchDefaults.colors()
+    var showLightHoursInfo by rememberSaveable { mutableStateOf(false) }
+    if (showLightHoursInfo) {
+        LightHoursInfoDialog(onDismiss = { showLightHoursInfo = false })
+    }
 
     Column(
         modifier = modifier.verticalScroll(rememberScrollState()),
@@ -1045,7 +1112,36 @@ internal fun SunArSettingsSheet(
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.Center,
                 )
+                LightHourRow(
+                    label = stringResource(R.string.sun_ar_golden_hour),
+                    times = solarTrajectory.goldenHour,
+                    dotColor = GoldenHourArc,
+                    titleColor = titleColor,
+                    subColor = subColor,
+                )
+                LightHourRow(
+                    label = stringResource(R.string.sun_ar_blue_hour),
+                    times = solarTrajectory.blueHour,
+                    dotColor = BlueHourArc,
+                    titleColor = titleColor,
+                    subColor = subColor,
+                )
             }
+            HorizontalDivider(color = dividerColor, thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 12.dp))
+            // Golden/blue hour is drawn on the sun's path, so the switch works only while paths are shown.
+            LayerToggleRow(
+                label = stringResource(R.string.sun_ar_light_hours_on_arc),
+                supportingText = stringResource(R.string.sun_ar_light_hours_on_arc_desc),
+                icon = AppIcons.Sunset,
+                isChecked = lightHoursOn && !hidePaths,
+                headlineColor = titleColor,
+                iconColor = GoldenHourArc,
+                switchColors = switchColors,
+                enabled = !hidePaths,
+                onCheckedChange = { onToggleLightHours() },
+                onInfoClick = { showLightHoursInfo = true },
+                infoContentDescription = stringResource(R.string.sun_ar_light_hours_info),
+            )
         }
 
         // 2. Moon
@@ -1137,7 +1233,26 @@ internal fun SunArSettingsSheet(
             )
         }
 
-        // 4. Alignment
+        // 4. Display
+        LayerGroupCard(
+            title = stringResource(R.string.sun_ar_section_display),
+            titleColor = groupTitleColor,
+            containerColor = cardContainerColor,
+            borderColor = cardBorderColor,
+        ) {
+            LayerToggleRow(
+                label = stringResource(R.string.sun_ar_hide_paths),
+                supportingText = stringResource(R.string.sun_ar_hide_paths_desc),
+                icon = AppIcons.SunAndMoon,
+                isChecked = hidePaths,
+                headlineColor = titleColor,
+                iconColor = groupTitleColor,
+                switchColors = switchColors,
+                onCheckedChange = { onToggleHidePaths() },
+            )
+        }
+
+        // 5. Alignment
         LayerGroupCard(
             title = stringResource(R.string.ar_align_title),
             titleColor = groupTitleColor,
@@ -1161,7 +1276,7 @@ internal fun SunArSettingsSheet(
             }
         }
 
-        // 5. Device
+        // 6. Device
         LayerGroupCard(
             title = stringResource(R.string.night_sky_group_tracking),
             titleColor = groupTitleColor,
@@ -1181,6 +1296,121 @@ internal fun SunArSettingsSheet(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
+    }
+}
+
+/** What the golden and the blue hour are, and what the times and the arc's colours mean. */
+@Composable
+private fun LightHoursInfoDialog(onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(AppIcons.Sunset, contentDescription = null, tint = GoldenHourArc) },
+        title = { Text(stringResource(R.string.sun_ar_light_hours_on_arc)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                LightHourExplanation(
+                    title = stringResource(R.string.sun_ar_golden_hour),
+                    body = stringResource(R.string.sun_ar_golden_hour_info),
+                    dotColor = GoldenHourArc,
+                )
+                LightHourExplanation(
+                    title = stringResource(R.string.sun_ar_blue_hour),
+                    body = stringResource(R.string.sun_ar_blue_hour_info),
+                    dotColor = BlueHourArc,
+                )
+                Text(
+                    text = stringResource(R.string.sun_ar_light_hours_info_terrain),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.sun_ar_light_hours_info_close)) }
+        },
+    )
+}
+
+/** The tapped golden or blue stretch: which hour, its window that morning or evening, and what it is. */
+@Composable
+private fun LightHourDetailDialog(hit: LightHourHit, times: LightHourTimes, onDismiss: () -> Unit) {
+    val golden = hit.band == LightHour.GOLDEN
+    val color = if (golden) GoldenHourArc else BlueHourArc
+    val part = stringResource(if (hit.morning) R.string.sun_ar_morning else R.string.sun_ar_evening)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Box(modifier = Modifier.size(14.dp).background(color, CircleShape)) },
+        title = { Text(stringResource(if (golden) R.string.sun_ar_golden_hour else R.string.sun_ar_blue_hour)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "$part ${hit.window(times) ?: "—"}",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = stringResource(if (golden) R.string.sun_ar_golden_hour_info else R.string.sun_ar_blue_hour_info),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.sun_ar_light_hours_info_close)) }
+        },
+    )
+}
+
+@Composable
+private fun LightHourExplanation(title: String, body: String, dotColor: Color) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(modifier = Modifier.size(10.dp).background(dotColor, CircleShape))
+            Text(text = title, style = MaterialTheme.typography.titleSmall)
+        }
+        Text(text = body, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/**
+ * One light band's windows of the day: a dot in the colour it has on the arc, its name, and the
+ * morning and evening times. The name says which band it is, so the colour is never the only cue.
+ */
+@Composable
+private fun LightHourRow(
+    label: String,
+    times: LightHourTimes,
+    dotColor: Color,
+    titleColor: Color,
+    subColor: Color,
+) {
+    val none = "—"
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .background(dotColor, CircleShape),
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = titleColor,
+            modifier = Modifier.weight(1f),
+        )
+        // Two lines rather than one, so both windows and the name fit the sheet's width in every language.
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                text = "${stringResource(R.string.sun_ar_morning)} ${times.morning ?: none}",
+                style = MaterialTheme.typography.bodySmall,
+                color = subColor,
+            )
+            Text(
+                text = "${stringResource(R.string.sun_ar_evening)} ${times.evening ?: none}",
+                style = MaterialTheme.typography.bodySmall,
+                color = subColor,
+            )
+        }
     }
 }
 

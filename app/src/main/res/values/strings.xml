@@ -3,7 +3,7 @@
     <string name="app_name">CAELIS</string>
     <string name="accessibility_service_label">CAELIS shutter</string>
     <string name="accessibility_service_summary">Taps the shutter of your camera app on a timer</string>
-    <string name="accessibility_service_description">Lets CAELIS press the shutter button in the camera app you choose, so time-lapse frames keep your camera app\'s full image quality. No screen content is stored or sent anywhere.</string>
+    <string name="accessibility_service_description">Lets CAELIS press the shutter button in the camera app you choose, so time-lapse frames keep your camera app\'s full image quality. No screen content is stored or sent anywhere, except the steps of a camera mode you record yourself, kept on this phone.</string>
 
     <!-- Shared -->
     <string name="action_back">Back</string>
@@ -33,6 +33,109 @@
     <string name="nav_ramp_summary">Slowly change the interval during the session</string>
     <string name="nav_advanced">Advanced extras</string>
     <string name="nav_advanced_summary">Optional device and camera-app specific tweaks</string>
+    <string name="nav_studio">Studio</string>
+    <string name="badge_beta" translatable="false">BETA</string>
+    <string name="nav_studio_summary">Videos and star trails from finished sessions</string>
+    <string name="studio_title">Studio</string>
+    <string name="studio_subtitle">Build a result from a session\'s photos</string>
+    <string name="studio_photos_title">Photos</string>
+    <string name="studio_photos_missing">Allow access to all photos and Studio finds the photos of each session itself, in whatever folder or storage the camera app saved them. They are processed only on this phone.</string>
+    <string name="studio_photos_granted">Studio finds the photos of each session itself, in any folder and on an SD card.</string>
+    <string name="studio_photos_partial">Only the photos you picked are shared, so Studio cannot see the photos of your sessions. Open app settings and set Photos and videos to Allow all.</string>
+    <string name="studio_photos_allow">Allow access</string>
+    <string name="studio_photos_settings">Open app settings</string>
+    <string name="studio_folder_instead">Use one folder instead</string>
+    <string name="studio_folder_unnamed">Folder chosen</string>
+    <string name="studio_folder_error">The folder cannot be read. Choose it again.</string>
+    <string name="studio_folder_change">Change folder</string>
+    <string name="studio_sessions_title">Finished sessions</string>
+    <string name="studio_sessions_empty">No finished time-lapse yet.</string>
+    <string name="studio_options_title">Output</string>
+    <string name="studio_options_fps">Frames per second</string>
+    <string name="studio_options_resolution">Resolution</string>
+    <string name="studio_options_aspect">Aspect</string>
+    <string name="studio_options_aspect_original">Original</string>
+    <string name="studio_framing_crop">Crop</string>
+    <string name="studio_framing_fit">Black bars</string>
+    <string name="studio_framing_drag">Drag the picture to choose what stays in the frame.</string>
+    <string name="studio_framing_bars">The whole picture, black bars fill the rest.</string>
+    <string name="studio_zoom_in">Zoom in</string>
+    <string name="studio_zoom_out">Zoom out</string>
+    <string name="studio_options_deflicker">Even out flicker</string>
+    <string name="studio_options_deflicker_summary">Smooths brightness jumps between photos, keeps a sunset getting darker</string>
+    <string name="studio_options_join_mute">Join videos without sound</string>
+    <string name="studio_session_length">≈ %1$.1f s of video</string>
+    <string name="home_studio_shortcut_summary">Video, star trails or an average in Studio</string>
+    <plurals name="home_studio_shortcut">
+        <item quantity="one">Build from %1$d shot</item>
+        <item quantity="other">Build from %1$d shots</item>
+    </plurals>
+    <string name="studio_session_found_unknown">photos not searched</string>
+    <string name="studio_action_trails">Star trails</string>
+    <string name="studio_action_average">Average</string>
+    <string name="studio_action_video">Video</string>
+    <string name="studio_action_growing">Growing trails</string>
+    <string name="studio_action_join">Join videos</string>
+    <string name="studio_action_video_summary">Time-lapse video from all the photos</string>
+    <string name="studio_action_trails_summary">One picture with the stars\' paths across the sky</string>
+    <string name="studio_action_growing_summary">Video in which the trails grow shot by shot</string>
+    <string name="studio_action_average_summary">One picture averaged from all the photos, with less noise</string>
+    <string name="studio_action_join_summary">One video from the session\'s clips</string>
+    <string name="studio_action_start">Create: %1$s</string>
+    <string name="studio_session_preview">Photo %1$d</string>
+    <string name="studio_photo_info">Photo information</string>
+    <string name="studio_info_name">Name</string>
+    <string name="studio_info_taken">Taken</string>
+    <string name="studio_info_size">Size</string>
+    <string name="studio_info_camera">Camera</string>
+    <string name="studio_info_exposure">Exposure</string>
+    <plurals name="studio_photo_position">
+        <item quantity="one">Photo %1$d of %2$d</item>
+        <item quantity="other">Photo %1$d of %2$d</item>
+    </plurals>
+    <plurals name="studio_photos_grid_title">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <plurals name="studio_photos_show_all">
+        <item quantity="one">Show %1$d photo</item>
+        <item quantity="other">Show all %1$d photos</item>
+    </plurals>
+    <string name="studio_session_pick">Choose a session</string>
+    <string name="studio_session_change">change session</string>
+    <string name="studio_session_selected">Selected</string>
+    <string name="studio_session_delete_named">Remove session %1$s</string>
+    <string name="studio_session_delete_title">Remove session?</string>
+    <string name="studio_session_delete_body">Removes this session from the Studio list. Its photos and videos stay on your phone.</string>
+    <string name="studio_session_delete">Remove</string>
+    <string name="studio_session_delete_cancel">Cancel</string>
+    <string name="studio_job_preparing">Reading photos…</string>
+    <string name="studio_job_done_video">Saved to Movies/Caelis</string>
+    <plurals name="studio_session_videos">
+        <item quantity="one">%1$d video</item>
+        <item quantity="other">%1$d videos</item>
+    </plurals>
+    <string name="studio_job_progress">Stacking photos… %1$d %%</string>
+    <string name="studio_job_cancel">Cancel</string>
+    <string name="studio_job_done">Saved to Pictures/Caelis</string>
+    <string name="studio_job_open">Open</string>
+    <string name="studio_job_rename">Rename</string>
+    <string name="studio_rename_title">Rename file</string>
+    <string name="studio_rename_name">Name</string>
+    <string name="studio_rename_failed">The file could not be renamed.</string>
+    <string name="studio_job_failed">Stacking failed. Check that the photos are still in the folder.</string>
+    <plurals name="studio_job_skipped">
+        <item quantity="one">%1$d photo of another size left out</item>
+        <item quantity="other">%1$d photos of another size left out</item>
+    </plurals>
+    <plurals name="studio_session_shots">
+        <item quantity="one">%1$d shot</item>
+        <item quantity="other">%1$d shots</item>
+    </plurals>
+    <plurals name="studio_session_found">
+        <item quantity="one">%1$d photo found</item>
+        <item quantity="other">%1$d photos found</item>
+    </plurals>
     <string name="nav_permissions">Permissions</string>
     <string name="nav_permissions_summary">Everything the app needs in order to tap for you</string>
     <string name="nav_app_picker">Camera app</string>
@@ -86,6 +189,9 @@
     <string name="home_starts_in">Starts in %1$s</string>
     <string name="home_current_interval">Current interval %1$s</string>
     <string name="home_planned_interval">Planned interval %1$s</string>
+    <string name="home_planned_ramp_linear">Interval %1$s → %2$s, linear</string>
+    <string name="home_planned_ramp_exponential">Interval %1$s → %2$s, exponential</string>
+    <string name="home_launch_mode">Camera mode: %1$s</string>
     <string name="home_target_app_none">No camera app chosen yet</string>
     <string name="home_calibrate">Calibrate shutter position</string>
     <string name="home_recalibrate">Recalibrate shutter position</string>
@@ -120,6 +226,7 @@
     <string name="setup_interval">Interval</string>
     <string name="setup_interval_desc">Time between two captures.</string>
     <string name="setup_interval_floor">This camera app needs at least %1$s between captures.</string>
+    <string name="setup_interval_night_hint">Night and Astro photos may need a longer interval: the camera keeps processing each one.</string>
     <string name="setup_shots">Number of shots</string>
     <string name="setup_shots_unlimited">Shoot until I stop</string>
     <string name="setup_shots_count">Shots</string>
@@ -132,11 +239,12 @@
     <string name="setup_min_battery_value">%1$d %%</string>
     <string name="setup_min_free_space">Stop below free space</string>
     <string name="setup_verify_captures">Verify captures</string>
-    <string name="setup_verify_captures_desc">After each shot the app checks that a new photo really appeared, and warns you if the camera app stopped saving. To do that it has to read your photo library, which is why Android asks for the photos permission when you switch this on. Leave it off and no photo access is requested at all.</string>
+    <string name="setup_verify_captures_desc">After each shot the app checks that a new photo really appeared, and warns you if the camera app stopped saving. To do that it has to read your photo library, which is why Android asks for access to all photos when you switch this on (selected photos are not enough). Leave it off and no photo access is requested at all.</string>
     <string name="setup_verify_permission_needed">Verification needs access to all photos and does not have it yet. The session still runs and still takes photos — it just cannot tell you when the camera app stops saving.</string>
     <string name="setup_verify_permission_partial">Only the photos you picked are shared with the app, so it cannot see the frames this session is about to take. Open app settings and set Photos and videos to Allow all.</string>
     <string name="setup_verify_open_settings">Open app settings</string>
     <string name="setup_verify_permission_granted">Photos permission granted.</string>
+    <string name="setup_verify_turned_off">Verification off: no photo access</string>
     <string name="setup_tap_area">Tap target</string>
     <string name="setup_tap_area_none">Nothing calibrated yet. Use Calibrate on the home screen: tap once for a single point, or drag a rectangle for an area.</string>
     <string name="setup_tap_area_point">Calibrated as a single point.</string>
@@ -195,10 +303,63 @@
     <string name="advanced_launch_mode_photo">Photo</string>
     <string name="advanced_launch_mode_night">Night mode</string>
     <string name="advanced_launch_mode_astro">Astrophotography</string>
-    <string name="advanced_launch_mode_unavailable">The profile for %1$s does not know that app\'s mode buttons, so there is no mode to switch into.</string>
+    <string name="advanced_launch_mode_unavailable">CAELIS knows no built-in modes of %1$s. Record your own below.</string>
     <string name="advanced_launch_mode_unsupported">%1$s is not a mode the profile for %2$s can switch into, so nothing is switched. Pick one of the modes below.</string>
-    <string name="advanced_adaptive_wait">Adaptive long-exposure wait</string>
-    <string name="advanced_adaptive_wait_desc">Waits for a long exposure to finish instead of tapping again after a fixed time.</string>
+    <string name="advanced_launch_mode_custom_desc">Recorded by you</string>
+    <string name="advanced_launch_mode_custom_missing">The recorded mode chosen here belongs to another app or was deleted, so nothing is switched in %1$s.</string>
+    <string name="advanced_launch_mode_manage">Your own modes…</string>
+    <string name="advanced_launch_mode_manage_desc">Record switching the camera into the mode you want by hand.</string>
+    <string name="custom_modes_title">Your camera modes</string>
+    <string name="custom_modes_intro">Teach CAELIS a mode it does not know: record how you switch the camera app into it once, and every session started with it does the same.</string>
+    <string name="custom_modes_privacy">Only the positions of your taps and swipes, and which buttons of the camera app they hit, are stored on this phone.</string>
+    <string name="custom_modes_new">New mode</string>
+    <string name="custom_modes_row">%1$s · %2$s</string>
+    <string name="custom_mode_new_title">New mode</string>
+    <string name="custom_mode_edit_title">Edit mode</string>
+    <string name="custom_mode_name">Name</string>
+    <string name="custom_mode_name_hint">Night, Portrait…</string>
+    <string name="custom_mode_app">Camera app</string>
+    <string name="custom_mode_app_none">None chosen</string>
+    <string name="custom_mode_interval_after_capture_desc">Choosing this mode also turns that setting on, as Night mode does. For modes whose photos take a long time.</string>
+    <string name="custom_mode_steps">Steps</string>
+    <string name="custom_mode_steps_desc">Replayed at the start of a session, after the camera app opens.</string>
+    <string name="custom_mode_steps_none">Nothing recorded yet.</string>
+    <string name="custom_mode_steps_other_app">The steps were recorded in another app. Record them again in this one.</string>
+    <string name="custom_mode_proof_found">CAELIS saw which button became selected, so a camera already in this mode is left alone.</string>
+    <string name="custom_mode_proof_none">No button became selected while recording, so the steps are replayed at every start.</string>
+    <string name="custom_mode_record">Record</string>
+    <string name="custom_mode_record_again">Record again</string>
+    <string name="custom_mode_test">Test</string>
+    <string name="custom_mode_save">Save</string>
+    <string name="custom_mode_delete">Delete</string>
+    <string name="custom_mode_close">Close</string>
+    <string name="custom_mode_delete_title">Delete “%1$s”?</string>
+    <string name="custom_mode_delete_body">Sessions set to start in this mode will leave the camera as it is.</string>
+    <string name="custom_mode_step_tap">Tap</string>
+    <string name="custom_mode_step_tap_on">Tap on “%1$s”</string>
+    <string name="custom_mode_step_swipe">Swipe</string>
+    <string name="custom_mode_step_row">%1$d. %2$s, after %3$s s</string>
+    <string name="custom_mode_step_remove">Remove step %1$d</string>
+    <string name="custom_mode_problem_name">Give the mode a name.</string>
+    <string name="custom_mode_problem_app">Choose the camera app.</string>
+    <string name="custom_mode_problem_steps">Record the steps.</string>
+    <string name="custom_mode_needs_service">Turn on CAELIS shutter in the accessibility settings, and stop a running session first.</string>
+    <string name="custom_mode_test_no_app">The camera app did not open.</string>
+    <string name="custom_mode_test_switched">All steps replayed.</string>
+    <string name="custom_mode_test_already">The camera is already in this mode; nothing was tapped.</string>
+    <string name="custom_mode_test_cancelled">Test stopped: the camera app left the screen.</string>
+    <string name="custom_mode_test_step_failed">Step %1$d was not found. Record the mode again.</string>
+    <string name="custom_mode_test_screen_mismatch">Step %1$d needs the screen it was recorded on. Record the mode again.</string>
+    <plurals name="custom_modes_steps">
+        <item quantity="one">%d step</item>
+        <item quantity="other">%d steps</item>
+    </plurals>
+    <string name="advanced_interval_after_capture">Interval after the photo is finished</string>
+    <string name="advanced_interval_after_capture_desc">The next shot is taken one interval after the previous photo is finished, never during it. For Night Sight and Astro, which take minutes. The end is seen in the photo library when access to all photos is allowed, otherwise on the camera app’s shutter.</string>
+    <string name="advanced_photo_access_title">Allow photo access?</string>
+    <string name="advanced_photo_access_body">With access to your photos the app sees exactly when the camera app has saved the photo, and only then starts the interval. It reads only the date, folder and source app of new photos. Without access it still works and judges the end by the camera app’s shutter, which is less reliable.</string>
+    <string name="advanced_photo_access_later">Not now</string>
+    <string name="advanced_photo_access_missing">No photo access: the end of a photo is judged by the camera app’s shutter, which is less reliable.</string>
     <string name="advanced_self_timer">Make sure the self-timer is off</string>
     <string name="advanced_self_timer_desc">Checks the camera app\'s timer setting before starting, because a self-timer would offset every frame.</string>
     <string name="advanced_dismiss_post_capture">Dismiss post-capture screens</string>
@@ -240,7 +401,7 @@
     <string name="onboarding_exact_alarm_desc">Intervals of a minute or longer wait on an alarm while the phone sleeps. Without this permission Android may deliver it minutes late. Switch on Alarms &amp; reminders for CAELIS.</string>
     <string name="onboarding_exact_alarm_action">Open alarm settings</string>
     <string name="a11y_disclosure_title">Allow CAELIS to use an accessibility service?</string>
-    <string name="a11y_disclosure_body">CAELIS is not an accessibility tool. It uses Android\'s accessibility service only to tap the screen for you on a timer: the shutter button in the camera app you choose or, in Periodic tap mode, the spot you calibrated, whatever is on screen.\n\nWhile the service is on, it sees which app is in the foreground and the layout of that app\'s screen, so it can find the shutter button and check before every tap that the right app is open and the screen is unlocked. It taps only during a session you started.\n\nNothing the service sees is stored, logged or sent anywhere.\n\nAfter you agree, Android\'s accessibility settings open: find CAELIS shutter and switch it on. You can switch it off there at any time.</string>
+    <string name="a11y_disclosure_body">CAELIS is not an accessibility tool. It uses Android\'s accessibility service only to tap the screen for you on a timer: the shutter button in the camera app you choose or, in Periodic tap mode, the spot you calibrated, whatever is on screen.\n\nWhile the service is on, it sees which app is in the foreground and the layout of that app\'s screen, so it can find the shutter button and check before every tap that the right app is open and the screen is unlocked. It taps only during a session you started.\n\nNothing the service sees is stored, logged or sent anywhere. The one exception is a camera mode you record yourself: the positions of your taps and swipes and which buttons of the camera app they hit are kept on this phone, to switch the camera into that mode at the start of a session.\n\nAfter you agree, Android\'s accessibility settings open: find CAELIS shutter and switch it on. You can switch it off there at any time.</string>
     <string name="a11y_disclosure_agree">Agree</string>
     <string name="a11y_disclosure_decline">Not now</string>
     <string name="onboarding_media_title">Photo access for capture verification</string>
@@ -265,6 +426,19 @@
     <string name="sun_ar_solar_noon">Solar noon</string>
     <string name="sun_ar_day_length">Day length</string>
     <string name="sun_ar_golden_hour">Golden hour</string>
+    <string name="sun_ar_blue_hour">Blue hour</string>
+    <string name="sun_ar_morning">Morning</string>
+    <string name="sun_ar_evening">Evening</string>
+    <string name="sun_ar_light_hours_on_arc">Golden and blue hour</string>
+    <string name="sun_ar_light_hours_on_arc_desc">Colour them on the sun’s path</string>
+    <string name="sun_ar_light_hours_info">About the golden and blue hour</string>
+    <string name="sun_ar_golden_hour_info">The sun is between 6° above and 4° below the horizon. Soft, warm light and long shadows: the best time for landscapes and portraits.</string>
+    <string name="sun_ar_blue_hour_info">The sun is 4° to 6° below the horizon. The sky turns deep blue and matches city lights: the time for cityscapes and long exposures.</string>
+    <string name="sun_ar_light_hours_info_terrain">Times are for a flat horizon. Hills cut the golden hour short; on the path, the part behind the terrain is narrower.</string>
+    <string name="sun_ar_light_hours_info_close">Close</string>
+    <string name="sun_ar_section_display">Display</string>
+    <string name="sun_ar_hide_paths">Hide Sun and Moon paths</string>
+    <string name="sun_ar_hide_paths_desc">Hides trajectories, time labels and markers to leave a clear view of the horizon and peaks.</string>
 
     <!-- Terrain horizon -->
     <string name="horizon_section_title">Terrain horizon</string>
@@ -636,6 +810,8 @@
     <string name="settings_debug_group_compass">Compass</string>
     <string name="settings_debug_log_compass">Compass diagnostics log</string>
     <string name="settings_debug_log_compass_desc">Writes what the compass warning is decided from to logcat (CaelisCompass), once a second</string>
+    <string name="settings_debug_disable_tilt_recovery">Disable tilt recovery</string>
+    <string name="settings_debug_disable_tilt_recovery_desc">Draws the sensor tilt as it is, without pulling it back onto gravity after a fast swing</string>
     <string name="settings_debug_star_tap_radius">Touch hit-test radius</string>
     <string name="settings_debug_star_tap_radius_desc">Search radius for selecting celestial bodies. Objects within this radius are evaluated based on distance and brightness (default 48 dp).</string>
     <string name="settings_debug_show_tap_indicator">Show tap search radius</string>
@@ -710,6 +886,8 @@
     <string name="settings_section_version">Version</string>
     <string name="settings_version_name_label">Version Name</string>
     <string name="settings_version_code_label">Version Code</string>
+    <string name="settings_privacy_policy">Privacy policy</string>
+    <string name="settings_privacy_policy_url">https://caelis-app.com/privacy/</string>
 
     <!-- Virtual places -->
     <string name="places_title">Places</string>

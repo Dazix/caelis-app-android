@@ -28,6 +28,10 @@ data class SolarDayTimes(
     val goldenHourMorningEndUtc: Instant?,
     val goldenHourEveningStartUtc: Instant?,
     val goldenHourEveningEndUtc: Instant?,
+    val blueHourMorningStartUtc: Instant? = null,
+    val blueHourMorningEndUtc: Instant? = null,
+    val blueHourEveningStartUtc: Instant? = null,
+    val blueHourEveningEndUtc: Instant? = null,
 )
 
 object SolarDayTimesCalculator {
@@ -35,8 +39,9 @@ object SolarDayTimesCalculator {
     private const val RAD = Math.PI / 180.0
     private const val DEG = 180.0 / Math.PI
     private const val HORIZON_ZENITH = 90.8333 // 90°50' for standard sunrise/sunset
-    private const val GOLDEN_HOUR_TOP_ALTITUDE = 6.0
-    private const val GOLDEN_HOUR_BOTTOM_ALTITUDE = -4.0
+    private const val GOLDEN_HOUR_TOP_ALTITUDE = LightHours.GOLDEN_TOP_DEGREES
+    private const val GOLDEN_HOUR_BOTTOM_ALTITUDE = LightHours.GOLDEN_BOTTOM_DEGREES
+    private const val BLUE_HOUR_BOTTOM_ALTITUDE = LightHours.BLUE_BOTTOM_DEGREES
 
     /**
      * Calculates solar events for the specified [date], [location], and [zoneId].
@@ -75,6 +80,10 @@ object SolarDayTimesCalculator {
         val ghEveningStart = findAltitudeCrossing(date, location, zoneId, GOLDEN_HOUR_TOP_ALTITUDE, isRising = false)?.first
         val ghEveningEnd = findAltitudeCrossing(date, location, zoneId, GOLDEN_HOUR_BOTTOM_ALTITUDE, isRising = false)?.first
 
+        // Blue Hour crossings (-6° to -4°), right below the golden hour
+        val bhMorningStart = findAltitudeCrossing(date, location, zoneId, BLUE_HOUR_BOTTOM_ALTITUDE, isRising = true)?.first
+        val bhEveningEnd = findAltitudeCrossing(date, location, zoneId, BLUE_HOUR_BOTTOM_ALTITUDE, isRising = false)?.first
+
         return SolarDayTimes(
             date = date,
             location = location,
@@ -91,6 +100,11 @@ object SolarDayTimesCalculator {
             goldenHourMorningEndUtc = ghMorningEnd,
             goldenHourEveningStartUtc = ghEveningStart,
             goldenHourEveningEndUtc = ghEveningEnd,
+            blueHourMorningStartUtc = bhMorningStart,
+            // The blue hour ends where the golden one starts: the same -4° crossing.
+            blueHourMorningEndUtc = ghMorningStart,
+            blueHourEveningStartUtc = ghEveningEnd,
+            blueHourEveningEndUtc = bhEveningEnd,
         )
     }
 

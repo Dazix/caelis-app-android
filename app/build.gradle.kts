@@ -91,6 +91,13 @@ android {
         buildConfig = true
     }
 
+    androidResources {
+        // Writes the locale config from the values-<language> directories, so Android 13+ offers the
+        // app's own language picker in its settings (Settings > Apps > Caelis > Language). Without it the
+        // picker is not shown at all. res/resources.properties says what values/ is: English.
+        generateLocaleConfig = true
+    }
+
     testOptions {
         unitTests {
             isReturnDefaultValues = true
@@ -163,6 +170,10 @@ dependencies {
     implementation(libs.androidx.camera.core)
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.media3.transformer)
+    implementation(libs.androidx.media3.effect)
+    implementation(libs.androidx.media3.common)
+    implementation(libs.androidx.exifinterface)
     implementation(libs.flatbuffers.java)
     implementation(libs.filament.android)
     // Consent-gated at runtime (ArCoreSessionController); `optional` in the manifest.

@@ -18,6 +18,9 @@ import com.dazix.caelis.domain.SessionConfig
 import com.dazix.caelis.domain.StopConditions
 import com.dazix.caelis.domain.TapTarget
 import com.dazix.caelis.domain.TriggerMode
+import com.dazix.caelis.domain.cameramode.CustomCameraMode
+import com.dazix.caelis.domain.cameramode.CustomModeCodec
+import com.dazix.caelis.domain.cameramode.CustomModeKey
 import com.dazix.caelis.domain.nightsky.ConstellationArtOpacity
 import com.dazix.caelis.domain.nightsky.NightVisionActivationMode
 import com.dazix.caelis.domain.nightsky.NightVisionTheme
@@ -56,7 +59,16 @@ class SettingsStore(context: Context) {
 
     val advanced: Flow<AdvancedSettings> = preferences.map { SettingsMapping.readAdvanced(it) }
 
+    /** The camera modes the user recorded, for every app. */
+    val customModes: Flow<List<CustomCameraMode>> = preferences.map { SettingsMapping.readCustomModes(it) }
+
     val sunArKeepScreenOn: Flow<Boolean> = preferences.map { SettingsMapping.readSunArKeepScreenOn(it) }
+
+    /** Whether Sun AR colours the golden and blue hour on the sun's arc. */
+    val sunArLightHours: Flow<Boolean> = preferences.map { SettingsMapping.readSunArLightHours(it) }
+
+    /** Whether Sun AR hides the sun and moon paths, their labels and markers. */
+    val sunArHidePaths: Flow<Boolean> = preferences.map { SettingsMapping.readSunArHidePaths(it) }
 
     val notificationPermissionPrompted: Flow<Boolean> =
         preferences.map { SettingsMapping.readNotificationPermissionPrompted(it) }
@@ -187,6 +199,14 @@ class SettingsStore(context: Context) {
 
     suspend fun saveSunArKeepScreenOn(enabled: Boolean) {
         dataStore.edit { SettingsMapping.writeSunArKeepScreenOn(it, enabled) }
+    }
+
+    suspend fun saveSunArLightHours(enabled: Boolean) {
+        dataStore.edit { SettingsMapping.writeSunArLightHours(it, enabled) }
+    }
+
+    suspend fun saveSunArHidePaths(enabled: Boolean) {
+        dataStore.edit { SettingsMapping.writeSunArHidePaths(it, enabled) }
     }
 
     suspend fun saveSunArRedVisionMode(enabled: Boolean) {
@@ -343,6 +363,18 @@ class SettingsStore(context: Context) {
     suspend fun saveAdvanced(settings: AdvancedSettings) {
         dataStore.edit { SettingsMapping.writeAdvanced(it, settings) }
     }
+
+    /** One read, for the session: a failed read is "no such mode", which the session reports. */
+    suspend fun customMode(id: String): CustomCameraMode? =
+        runCatching { SettingsMapping.readCustomModes(currentPreferences()).firstOrNull { it.id == id } }.getOrNull()
+
+    suspend fun saveCustomMode(mode: CustomCameraMode) {
+        dataStore.edit { SettingsMapping.putCustomMode(it, mode) }
+    }
+
+    suspend fun deleteCustomMode(id: String) {
+        dataStore.edit { SettingsMapping.deleteCustomMode(it, id) }
+    }
 }
 
 /**
@@ -383,6 +415,7 @@ internal object SettingsMapping {
     private val CONFIG_TARGET_JITTER = booleanPreferencesKey("config_target_jitter")
 
     private val ADV_LAUNCH_CAMERA_MODE = stringPreferencesKey("advanced_launch_camera_mode")
+    // Interval after capture; the key is the adaptive long-exposure wait's, which it replaced.
     private val ADV_ADAPTIVE_LONG_EXPOSURE_WAIT = booleanPreferencesKey("advanced_adaptive_long_exposure_wait")
     private val ADV_ENSURE_SELF_TIMER_OFF = booleanPreferencesKey("advanced_ensure_self_timer_off")
     private val ADV_DISMISS_POST_CAPTURE_UI = booleanPreferencesKey("advanced_dismiss_post_capture_ui")
@@ -390,6 +423,8 @@ internal object SettingsMapping {
     private val ADV_DIM_OVERLAY = booleanPreferencesKey("advanced_dim_overlay")
     private val ADV_HANDHELD_WARNING = booleanPreferencesKey("advanced_handheld_warning")
     private val SUN_AR_KEEP_SCREEN_ON = booleanPreferencesKey("sun_ar_keep_screen_on")
+    private val SUN_AR_LIGHT_HOURS = booleanPreferencesKey("sun_ar_light_hours")
+    private val SUN_AR_HIDE_PATHS = booleanPreferencesKey("sun_ar_hide_paths")
     private val SUN_AR_RED_VISION_MODE = booleanPreferencesKey("sun_ar_red_vision_mode")
     /**
      * One compass correction per phone, shared by every AR screen.
@@ -428,6 +463,7 @@ internal object SettingsMapping {
     private val NIGHT_SKY_ASTERISM_NAMES_VISIBLE = booleanPreferencesKey("night_sky_asterism_names_visible")
     private val NIGHT_SKY_SENSOR_TRACKING = booleanPreferencesKey("night_sky_sensor_tracking")
     private val NIGHT_SKY_SEARCH_HISTORY = stringPreferencesKey("night_sky_search_history")
+    private val CUSTOM_CAMERA_MODES = stringPreferencesKey("custom_camera_modes")
     private val NIGHT_VISION_THEME_KEY = stringPreferencesKey("night_vision_theme")
     private val NIGHT_VISION_MODE_KEY = stringPreferencesKey("night_vision_mode")
     private val CUSTOM_START_MINUTES_KEY = intPreferencesKey("custom_start_minutes")
@@ -438,6 +474,7 @@ internal object SettingsMapping {
     private val DEBUG_STAR_TAP_RADIUS = intPreferencesKey("debug_star_tap_radius")
     private val DEBUG_SHOW_TAP_RADIUS_INDICATOR = booleanPreferencesKey("debug_show_tap_radius_indicator")
     private val DEBUG_LOG_COMPASS = booleanPreferencesKey("debug_log_compass")
+    private val DEBUG_DISABLE_TILT_RECOVERY = booleanPreferencesKey("debug_disable_tilt_recovery")
 
     private val ARCORE_CONSENT = booleanPreferencesKey("arcore_consent")
     private val GEOSPATIAL_CONSENT = booleanPreferencesKey("geospatial_consent")
@@ -576,7 +613,7 @@ internal object SettingsMapping {
 
     fun writeAdvanced(prefs: MutablePreferences, settings: AdvancedSettings) {
         prefs.put(ADV_LAUNCH_CAMERA_MODE, settings.launchCameraMode)
-        prefs[ADV_ADAPTIVE_LONG_EXPOSURE_WAIT] = settings.adaptiveLongExposureWait
+        prefs[ADV_ADAPTIVE_LONG_EXPOSURE_WAIT] = settings.intervalAfterCapture
         prefs[ADV_ENSURE_SELF_TIMER_OFF] = settings.ensureSelfTimerOff
         prefs[ADV_DISMISS_POST_CAPTURE_UI] = settings.dismissPostCaptureUi
         prefs[ADV_KEEP_SCREEN_ON] = settings.keepScreenOn
@@ -587,7 +624,7 @@ internal object SettingsMapping {
     fun readAdvanced(prefs: Preferences): AdvancedSettings = runCatching {
         AdvancedSettings(
             launchCameraMode = prefs[ADV_LAUNCH_CAMERA_MODE],
-            adaptiveLongExposureWait = prefs[ADV_ADAPTIVE_LONG_EXPOSURE_WAIT] ?: false,
+            intervalAfterCapture = prefs[ADV_ADAPTIVE_LONG_EXPOSURE_WAIT] ?: false,
             ensureSelfTimerOff = prefs[ADV_ENSURE_SELF_TIMER_OFF] ?: false,
             dismissPostCaptureUi = prefs[ADV_DISMISS_POST_CAPTURE_UI] ?: false,
             // Absent key -> the shared default, which for these two is whatever
@@ -599,6 +636,29 @@ internal object SettingsMapping {
             handheldWarning = prefs[ADV_HANDHELD_WARNING] ?: AdvancedSettings().handheldWarning,
         )
     }.getOrElse { AdvancedSettings() }
+
+    fun readCustomModes(prefs: Preferences): List<CustomCameraMode> =
+        runCatching { CustomModeCodec.decode(prefs[CUSTOM_CAMERA_MODES]) }.getOrElse { emptyList() }
+
+    /** Adds [mode], or replaces the one with its id in place, so the list keeps its order. */
+    fun putCustomMode(prefs: MutablePreferences, mode: CustomCameraMode) {
+        val current = readCustomModes(prefs)
+        val updated = if (current.any { it.id == mode.id }) {
+            current.map { if (it.id == mode.id) mode else it }
+        } else {
+            current + mode
+        }
+        prefs[CUSTOM_CAMERA_MODES] = CustomModeCodec.encode(updated)
+    }
+
+    /**
+     * Removes the mode and, when the session was set to launch into it, that setting too: a pointer
+     * to a deleted mode would only turn into a warning at the next start.
+     */
+    fun deleteCustomMode(prefs: MutablePreferences, id: String) {
+        prefs[CUSTOM_CAMERA_MODES] = CustomModeCodec.encode(readCustomModes(prefs).filterNot { it.id == id })
+        if (CustomModeKey.idOf(prefs[ADV_LAUNCH_CAMERA_MODE]) == id) prefs.remove(ADV_LAUNCH_CAMERA_MODE)
+    }
 
     private fun readRamp(prefs: Preferences): RampSpec? {
         val curve = RampCurve.entries.firstOrNull { it.name == prefs[RAMP_CURVE] } ?: return null
@@ -643,6 +703,20 @@ internal object SettingsMapping {
 
     fun writeSunArKeepScreenOn(prefs: MutablePreferences, enabled: Boolean) {
         prefs[SUN_AR_KEEP_SCREEN_ON] = enabled
+    }
+
+    fun readSunArLightHours(prefs: Preferences): Boolean =
+        prefs[SUN_AR_LIGHT_HOURS] ?: true
+
+    fun writeSunArLightHours(prefs: MutablePreferences, enabled: Boolean) {
+        prefs[SUN_AR_LIGHT_HOURS] = enabled
+    }
+
+    fun readSunArHidePaths(prefs: Preferences): Boolean =
+        prefs[SUN_AR_HIDE_PATHS] ?: false
+
+    fun writeSunArHidePaths(prefs: MutablePreferences, enabled: Boolean) {
+        prefs[SUN_AR_HIDE_PATHS] = enabled
     }
 
     fun readSunArRedVisionMode(prefs: Preferences): Boolean =
@@ -909,6 +983,7 @@ internal object SettingsMapping {
             starTapRadiusDp = prefs[DEBUG_STAR_TAP_RADIUS] ?: DebugPreferences.DEFAULT_STAR_TAP_RADIUS_DP,
             showTapRadiusIndicator = prefs[DEBUG_SHOW_TAP_RADIUS_INDICATOR] ?: false,
             logCompass = prefs[DEBUG_LOG_COMPASS] ?: false,
+            disableTiltRecovery = prefs[DEBUG_DISABLE_TILT_RECOVERY] ?: false,
         )
     }
 
@@ -918,6 +993,7 @@ internal object SettingsMapping {
         prefs[DEBUG_STAR_TAP_RADIUS] = preferences.starTapRadiusDp
         prefs[DEBUG_SHOW_TAP_RADIUS_INDICATOR] = preferences.showTapRadiusIndicator
         prefs[DEBUG_LOG_COMPASS] = preferences.logCompass
+        prefs[DEBUG_DISABLE_TILT_RECOVERY] = preferences.disableTiltRecovery
     }
 
     /**
