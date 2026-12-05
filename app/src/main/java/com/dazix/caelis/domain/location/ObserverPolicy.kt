@@ -37,6 +37,9 @@ data class Observer(
     val dragPans: Boolean get() = isVirtual
 }
 
+/** See [ObserverPolicy.profileRequestKey]. */
+data class ProfileRequestKey(val placeId: String?, val latitude: Double, val longitude: Double)
+
 /**
  * Pure decision of the [Observer]. Magnetic declination is deliberately not in it: it corrects the
  * physical compass where the phone is, so it stays on the GPS position under a virtual place.
@@ -72,6 +75,21 @@ object ObserverPolicy {
     fun profileBelongsTo(profile: HorizonProfile, location: GeoLocation): Boolean =
         abs(round3(profile.observer.latitude) - round3(location.latitude)) < SAME_SPOT_DEG &&
             abs(round3(profile.observer.longitude) - round3(location.longitude)) < SAME_SPOT_DEG
+
+    /**
+     * What a terrain request for [observer] depends on, or null while none may be made: the place,
+     * and the position to the 0.001° (~110 m) `HorizonRepository` rounds a request to. A screen asks
+     * again only when this changes. Debouncing the observer itself never fired under GPS: fused, GPS
+     * and network each report every second, every report is a new observer, and the profile of a
+     * screen switched from a virtual place back to GPS was never asked for until the screen was left
+     * and entered again.
+     */
+    fun profileRequestKey(observer: Observer): ProfileRequestKey? =
+        if (!observer.canRequestProfile) {
+            null
+        } else {
+            ProfileRequestKey(observer.place?.id, round3(observer.location.latitude), round3(observer.location.longitude))
+        }
 
     private fun round3(v: Double) = Math.round(v * 1000.0) / 1000.0
 

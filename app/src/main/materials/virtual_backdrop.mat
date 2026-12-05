@@ -2,9 +2,12 @@
 //
 // Under a virtual place the camera is off: its picture shows where the phone is, and the skyline,
 // Sun and Moon drawn over it are those of somewhere else. This stands in for it: a muted slate sky
-// that darkens towards the zenith, and a dark neutral ground below the geometric horizon (the filled
-// terrain ring covers it wherever the place has terrain). Opaque; no texture, no per-frame upload.
-// Night vision mutes it like the other sky layers.
+// that darkens towards the zenith. It is sky in every direction, below 0° too: the ground is the
+// filled terrain ring shown with it (SunArScene.setVirtualBackdrop), solid below the ridge, or below
+// 0° while there is no profile. It once drew its own ground below the geometric horizon, and on a
+// summit, whose ridge lies below 0° (Praděd), the band between the two was ground where the sky
+// should show. Opaque; no texture, no per-frame upload. Night vision mutes it like the other sky
+// layers.
 material {
     name : VirtualBackdrop,
     shadingModel : unlit,
@@ -29,15 +32,10 @@ fragment {
         prepareMaterial(material);
         float3 worldDir = normalize(variable_eyeDirection.xyz);
         float sinElevation = worldDir.z;
-        float3 color;
-        if (sinElevation >= 0.0) {
-            // Horizon haze to zenith, eased so most of the sky sits near the darker tone.
-            float t = pow(clamp(sinElevation, 0.0, 1.0), 0.6);
-            color = mix(float3(0.40, 0.45, 0.52), float3(0.12, 0.16, 0.23), t);
-        } else {
-            float t = clamp(-sinElevation / 0.5, 0.0, 1.0);
-            color = mix(float3(0.20, 0.19, 0.17), float3(0.10, 0.10, 0.09), t);
-        }
+        // Horizon haze to zenith, eased so most of the sky sits near the darker tone; below 0° the
+        // haze goes on, because the ground is the fill's to draw (see the header).
+        float t = pow(clamp(sinElevation, 0.0, 1.0), 0.6);
+        float3 color = mix(float3(0.40, 0.45, 0.52), float3(0.12, 0.16, 0.23), t);
         float4 nv = getMaterialGlobal0();
         if (nv.w > 0.5) {
             float luminance = dot(color, float3(0.299, 0.587, 0.114));

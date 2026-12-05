@@ -71,8 +71,9 @@ Built-in augmented reality module for planning solar and lunar time-lapses (suns
   are off while it is shown, and a neutral backdrop with the place's terrain stands in for the picture. The
   two screens choose their place independently unless you switch on syncing. Places stay on the phone and
   out of the Google account backup.
-- **Peak Names**: The peaks that really stand on that skyline are labelled "Sněžka · 1603 m" (in Czech, the
-  Czech name; otherwise the English one, then the local one) in both Sun AR and Night Sky, with a switch per
+- **Peak Names**: The peaks that really stand on that skyline are labelled "Sněžka · 1603 m" (in the app's
+  language when OpenStreetMap has it; otherwise the local name where it is in Latin script, else the
+  English or a Latin spelling, so a summit in Japan is not printed in kanji) in both Sun AR and Night Sky, with a switch per
   screen that works only while the terrain is on. A peak is drawn only when it *is* the ridge at its
   azimuth, so a summit hidden behind a nearer hill gets no label; the names come from OpenStreetMap
   (© OpenStreetMap contributors, ODbL) as 1° tiles that are downloaded with the elevation, stored with the
@@ -163,7 +164,7 @@ only after you say yes. There is no analytics of any kind and no request body.
 - **Terrain**: elevation tiles and the names of the peaks on them, for the real-horizon layer in the AR
   views. All that is sent is the name of a 1°×1° map square — no coordinates, no identifiers. Elevation
   comes from the Tilezen tiles on AWS; peak names come from the public
-  [`Dazix/caelis-landmarks`](https://github.com/Dazix/caelis-landmarks) repository, pinned to the tag `v1`
+  [`Dazix/caelis-landmarks`](https://github.com/Dazix/caelis-landmarks) repository, pinned to the tag `v2`
   so an installed app only ever downloads a format it can read.
 - **Forecast**: weather for the Forecast screen. To Open-Meteo (`api.open-meteo.com`) goes the chosen
   saved place's position as entered (four decimals) or, for "My location", the phone's position rounded to 0.1° (about 10 km; the screen asks for approximate location only), the points 30 and 80 km toward sunrise and sunset (rounded to 0.1°; for "My location" computed from the rounded position), six points 7 km around it (rounded to 0.01°) and

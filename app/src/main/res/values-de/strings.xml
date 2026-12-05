@@ -435,6 +435,9 @@
     <string name="sun_ar_blue_hour_info">Die Sonne steht 4° bis 6° unter dem Horizont. Der Himmel wird tiefblau und passt zu den Lichtern der Stadt: Zeit für Stadtansichten und Langzeitbelichtungen.</string>
     <string name="sun_ar_light_hours_info_terrain">Die Zeiten gelten für einen flachen Horizont. Berge verkürzen die goldene Stunde; auf der Bahn ist der Teil hinter dem Gelände schmaler.</string>
     <string name="sun_ar_light_hours_info_close">Schließen</string>
+    <string name="sun_ar_section_display">Anzeige</string>
+    <string name="sun_ar_hide_paths">Sonnen- und Mondbahn ausblenden</string>
+    <string name="sun_ar_hide_paths_desc">Blendet Bahnen, Zeitlabels und Marker aus, für freie Sicht auf Horizont und Gipfelnamen.</string>
 
     <!-- Terrain horizon -->
     <string name="horizon_section_title">Geländehorizont</string>

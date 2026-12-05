@@ -153,6 +153,8 @@ data class SunArUiState(
     val keepScreenOn: Boolean = false,
     /** Golden and blue hour coloured on the sun's arc. */
     val lightHours: Boolean = true,
+    /** Hides the sun and moon paths, their labels, discs and off-screen pointers (default off). */
+    val hidePaths: Boolean = false,
     val isCalibrated: Boolean = false,
     /** A pan holds the sensors; only under a virtual place, see [Observer.dragPans]. */
     val isPanned: Boolean = false,
@@ -315,6 +317,13 @@ class SunArViewModel(application: Application) : AndroidViewModel(application) {
         true,
     )
 
+    /** Whether Sun AR hides the sun and moon paths and markers (default off). */
+    val hidePaths: StateFlow<Boolean> = settingsStore.sunArHidePaths.stateIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        false,
+    )
+
     val isSensorTrackingPaused: StateFlow<Boolean> = orientationTracker.isSensorTrackingPaused.asStateFlow()
 
     val panAzimuthOffset = MutableStateFlow(0f)
@@ -423,6 +432,7 @@ class SunArViewModel(application: Application) : AndroidViewModel(application) {
         placeSyncEnabled,
         isSensorTrackingPaused,
         lightHours,
+        hidePaths,
     ) { args: Array<Any?> ->
         val date = args[0] as LocalDate
         val interval = args[1] as BubbleInterval
@@ -449,6 +459,7 @@ class SunArViewModel(application: Application) : AndroidViewModel(application) {
         val sync = args[21] as Boolean
         val panned = args[22] as Boolean
         val bands = args[23] as Boolean
+        val pathsHidden = args[24] as Boolean
 
         SunArUiState(
             selectedDate = date,
@@ -462,6 +473,7 @@ class SunArViewModel(application: Application) : AndroidViewModel(application) {
             currentMoonPosition = moonPos,
             keepScreenOn = keepOn,
             lightHours = bands,
+            hidePaths = pathsHidden,
             isCalibrated = calib,
             isPanned = panned,
             cameraFov = fov,
@@ -520,12 +532,18 @@ class SunArViewModel(application: Application) : AndroidViewModel(application) {
 
         // Keep a terrain profile for wherever the observer currently is.
         //
-        // Debounced because the location provider emits every few seconds while the GPS settles, and
-        // each emission would otherwise be a candidate for a 26 MB download. The repository rounds
-        // the position to about 110 m and ignores a repeat of the same request, so a stationary
-        // observer resolves this exactly once. A virtual place needs no fix: its position is exact.
+        // Only a change of the request counts (ObserverPolicy.profileRequestKey: the place, the
+        // position rounded to about 110 m as the repository does): fused, GPS and network each report
+        // every second, and a debounce on the raw observer never settled, so a screen switched from a
+        // virtual place back to GPS never asked for its profile. Debounced on top because a settling
+        // fix may cross a few cells, each a candidate for a 26 MB download. A virtual place needs no
+        // fix: its position is exact.
         viewModelScope.launch {
             combine(observer, horizonSettings) { obs, cfg -> obs to cfg }
+                .distinctUntilChanged { a, b ->
+                    a.second == b.second &&
+                        ObserverPolicy.profileRequestKey(a.first) == ObserverPolicy.profileRequestKey(b.first)
+                }
                 .debounce(1_000L)
                 .collect { (obs, cfg) ->
                     if (obs.canRequestProfile) {
@@ -1157,6 +1175,13 @@ class SunArViewModel(application: Application) : AndroidViewModel(application) {
         val enabled = !lightHours.value
         viewModelScope.launch {
             settingsStore.saveSunArLightHours(enabled)
+        }
+    }
+
+    fun toggleHidePaths() {
+        val enabled = !hidePaths.value
+        viewModelScope.launch {
+            settingsStore.saveSunArHidePaths(enabled)
         }
     }
 

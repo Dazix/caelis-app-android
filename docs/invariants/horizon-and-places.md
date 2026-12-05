@@ -8,7 +8,9 @@ Invariants that were bugs once in `domain/horizon/`, `data/horizon/`, `domain/lo
   (stored with it; Android cannot tell a zone from a coordinate offline). The camera is off (CameraX
   unbound, the rig parks ARCore, `NightSkyCameraPolicy` says no even in planetarium mode): its picture
   shows this street under that skyline. Sun AR draws `virtual_backdrop.mat` and the place's terrain filled
-  below its ridge instead. Automatic alignment, nudges, drag-calibration and the calibration reset are
+  below its ridge instead. The backdrop is sky in every direction and the fill is the only ground: a
+  backdrop with its own ground below 0° painted the band between 0° and a summit's lower ridge (Praděd)
+  as land (`SkyMaterialSourceTest`). Automatic alignment, nudges, drag-calibration and the calibration reset are
   disabled in both screens (shown greyed with the reason, not hidden) and refused by the view models; Night
   Sky's bottom reset button then only ends a pan and keeps the stored correction, and Sun AR's drag pans
   instead of calibrating, the same way. There is no real
@@ -17,12 +19,17 @@ Invariants that were bugs once in `domain/horizon/`, `data/horizon/`, `domain/lo
 - **One horizon profile, so the screen in front asks for its own.** `HorizonRepository` holds a single
   profile; with the selection not synced, Sun AR may show a place while Night Sky shows GPS. Each view
   model filters the shared profile by `ObserverPolicy.profileBelongsTo` (a foreign skyline is null, never
-  drawn) and `startSensors` asks for its own profile again (stored, so instant).
+  drawn) and `startSensors` asks for its own profile again (stored, so instant). While the screen is
+  open it asks again only when `ObserverPolicy.profileRequestKey` changes (the place, the position
+  rounded as the repository rounds it), then debounced. A debounce on the raw observer never fired
+  under GPS: fused, GPS and network each report every second, and leaving a place for GPS showed no
+  skyline until the screen was entered again.
 - **Peak names have their own source, and it is pinned.** `DemTileDownloader.downloadLandmarks` fetches
-  `https://raw.githubusercontent.com/Dazix/caelis-landmarks/v1/tiles/N50/N50E015.peaks` — the public
+  `https://raw.githubusercontent.com/Dazix/caelis-landmarks/v2/tiles/N50/N50E015.peaks` — the public
   data repository (built by `data_pipeline/generate_peaks.py` from mapsforge POI extracts of OpenStreetMap),
   never the app repository, never a branch. A change of file format is a new tag **and** a new
-  constant in the code. The request carries the tile name and nothing else, behind the same per-call
+  constant in the code. `v1` (Czech and English in fixed slots) is frozen; the codec refuses it, so a v1
+  tile left in the cache is deleted and fetched again from `v2`. The request carries the tile name and nothing else, behind the same per-call
   consent as terrain; it is the same file, so `NetworkIsolationTest` is unchanged. The pipeline writes an
   empty file for every tile of a region it covers, which is why a 404 means "not covered" and not "no
   peaks". OSM data is ODbL: the attribution in Settings (`horizon_attribution_body`) is a licence
@@ -47,7 +54,8 @@ Invariants that were bugs once in `domain/horizon/`, `data/horizon/`, `domain/lo
   DEM. The retry is not only at the first resolve: a repeated `ensureProfile` for the same spot (screen
   entry, a consent change) names a shown unresolved profile again (`HorizonRepository.retryNames`,
   `ProfileNamer.needsNames`: not while a naming job runs, at most every 30 s, because a failed attempt
-  costs a connection timeout). The names live with the profile (`filesDir/horizons/`, codec v3, v2 still
+  costs a connection timeout). The names live with the profile (`filesDir/horizons/`, codec v4; v3, named
+  in Czech and English only, is read as unresolved and named again from the tiles, and v2 is still
   read); the peak tiles in `cacheDir/landmarks/` are cache, like the elevation tiles. An offline region
   prefetches its peak tiles into that cache and names no profile, so names for a region are best effort:
   Android may reclaim the tiles, and the profile is then named from the network when the user is there.
