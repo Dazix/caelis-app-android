@@ -3,6 +3,6 @@ Nacht/Astro: nächstes Foto ein Intervall nach dem fertigen; Modus beim Start
 Pixel Camera: Nachtmodus öffnet keine Einstellungen
 Eigene Modi: Tippen und Wischen in jeder Kamera-App aufnehmen
 Studio: Serie entfernen; leere Serien am Ende
-Sonne AR: größere Schrift; goldene und blaue Stunde mit Zeiten; Bahnen ausblendbar
+Sonne AR: größere Schrift, flüssiger; goldene und blaue Stunde; Bahnen ausblendbar
 Gelände sofort nach Verlassen eines Orts; Gipfelnamen in Ihrer Sprache
 Neuer Tab Vorhersage: Sonne, Nebel, Nachthimmel, Polarlicht für 7 Tage (online mit Zustimmung)

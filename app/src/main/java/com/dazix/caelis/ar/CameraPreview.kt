@@ -4,6 +4,7 @@ import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CaptureRequest
 import android.hardware.camera2.CaptureResult
 import android.hardware.camera2.TotalCaptureResult
+import android.util.Range
 import android.view.Surface
 import android.view.View
 import androidx.camera.camera2.interop.Camera2CameraInfo
@@ -29,6 +30,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
+import com.dazix.caelis.domain.arframe.CameraFrameRatePolicy
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -153,6 +155,12 @@ fun CameraPreview(
                     CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE,
                     CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE_OFF,
                 )
+                // The overlay moves once per camera image, so the camera's frame rate is the
+                // overlay's. The default [15, 30] dropped to 15-25 fps in a lit room and stepped the
+                // paths unevenly (CameraFrameRatePolicy). Set on every use case with the same value:
+                // different values for one option in one session conflict.
+                val fpsRange = aeTargetFpsRange(cameraProvider)
+                fpsRange?.let { previewExtender.setCaptureRequestOption(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, it) }
 
                 // Assigned once the camera is bound. The first capture results can arrive before that,
                 // so this stays nullable rather than lateinit: an early frame simply updates the crop
@@ -209,6 +217,7 @@ fun CameraPreview(
                         CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE,
                         CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE_OFF,
                     )
+                    fpsRange?.let { analysisExtender.setCaptureRequestOption(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, it) }
                     analysisBuilder.build()
                 } else {
                     null
@@ -338,6 +347,24 @@ private fun surfaceRotation(rotation: Int): Int = when (rotation) {
     2 -> Surface.ROTATION_180
     3 -> Surface.ROTATION_270
     else -> Surface.ROTATION_0
+}
+
+/**
+ * The AE target frame rate range for the back camera, chosen by [CameraFrameRatePolicy] from what the
+ * camera lists; null (camera default) when it lists nothing usable or cannot be asked.
+ */
+@androidx.annotation.OptIn(ExperimentalCamera2Interop::class)
+private fun aeTargetFpsRange(provider: ProcessCameraProvider): Range<Int>? {
+    val info = try {
+        CameraSelector.DEFAULT_BACK_CAMERA.filter(provider.availableCameraInfos).firstOrNull()
+    } catch (_: IllegalArgumentException) {
+        null
+    } ?: return null
+    val offered = Camera2CameraInfo.from(info)
+        .getCameraCharacteristic(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES)
+        ?.map { CameraFrameRatePolicy.FpsRange(it.lower, it.upper) }
+        ?: return null
+    return CameraFrameRatePolicy.choose(offered)?.let { Range(it.lower, it.upper) }
 }
 
 /** What this composable has bound, so that leaving the screen can unbind exactly that. Main thread only. */

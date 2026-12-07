@@ -3,6 +3,6 @@ Noční a astro: další snímek interval po dokončení; režim hned po startu
 Pixel Camera: noční režim neotevře nastavení
 Vlastní režimy: nahrajte klepnutí a tažení v libovolném fotoaparátu
 Studio: sérii lze odebrat; prázdné jsou na konci
-Slunce AR: větší popisky; zlatá a modrá hodinka s časy; dráhy Slunce a Měsíce lze skrýt
+Slunce AR: větší popisky, plynulejší pohyb; zlatá a modrá hodinka s časy; skrytí drah
 Terén hned po opuštění místa; názvy vrcholů ve vašem jazyce
 Nová záložka Předpověď: východ, západ, mlha, noční obloha, polární záře na 7 dní (online se souhlasem)
