@@ -15,6 +15,12 @@ Invariants that were bugs once in `ar/`, `ar/pose/`, `ar/scene/`, `domain/arfram
   else the default) on the preview and the analysis alike; a noisier picture at dusk is the price.
   Not 60: tried, the camera delivered 58.9 fps on a 120 Hz display and a pan looked jerkier than at
   30, with half the exposure again.
+- **The AR camera is focused at infinity, not by continuous autofocus.** Everything drawn is far away;
+  `CONTINUOUS_PICTURE` hunts in fog, haze and backlight, and a Pixel lens changes magnification as it
+  focuses, so the photographed skyline swelled under a still overlay. Above a sea of fog the skyline
+  twitched sideways only where it was faint; on a featureless table the AF had run to its closest
+  distance. `CameraFocusPolicy`: `CONTROL_AF_MODE_OFF` + `LENS_FOCUS_DISTANCE` 0 on preview and analysis
+  alike, only when `LENS_INFO_MINIMUM_FOCUS_DISTANCE` is above 0 (a fixed-focus camera keeps its default).
 - **Camera frame orientation must use timestamp-interpolated sensor readings (SLERP).** Camera frames
   arrive tens of milliseconds after exposure; using the latest live sensor matrix causes drift during
   camera rotation. `SensorTimestampRingBuffer` + `QuaternionSlerp` queries orientation at the exact
