@@ -37,6 +37,25 @@ class HeadingLockTest {
     }
 
     @Test
+    fun `an older pose is corrected with psi from its own instant, not the newest`() {
+        val lock = HeadingLock()
+        lock.addCompass(14f)
+        lock.lock()
+        // The fusion steps ψ by 0.4° after the camera image was exposed (at ψ = 14.0).
+        lock.addCompass(14.4f)
+        assertEquals(0f, lock.correctionDegreesAt(14f), 1e-5f)
+        assertEquals(-0.4f, lock.correctionDegreesAt(14.4f), 1e-5f)
+        assertEquals(lock.correctionDegrees(), lock.correctionDegreesAt(Float.NaN), 0f)
+    }
+
+    @Test
+    fun `unlocked, a pose at any instant gets no correction`() {
+        val lock = HeadingLock()
+        lock.addCompass(14f)
+        assertEquals(0f, lock.correctionDegreesAt(3f), 0f)
+    }
+
+    @Test
     fun `the correction takes the short way round`() {
         val lock = HeadingLock()
         lock.addCompass(175f)

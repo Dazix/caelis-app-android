@@ -138,6 +138,10 @@ Invariants that were bugs once in `ar/`, `ar/pose/`, `ar/scene/`, `domain/arfram
   session unlocks it. Indoors the compass needed +14° by a window and −7° on the roof, and the
   rotation vector alone pulled an aligned overlay off again as soon as the phone turned towards
   different steel. Do not draw the game vector itself: on a Pixel 7 Pro it visibly trailed a tilt.
+  The correction is taken with ψ from the pose's own instant (`PsiHistory`,
+  `HeadingLock.correctionDegreesAt`), not the newest ψ: a pose drawn at a camera image's instant is
+  50-90 ms old, and with the newest ψ every step of the magnetometer fusion in between showed as a
+  sideways twitch of the whole skyline (`OrientationLockedPoseInstantTest`).
 - **No heading is locked before the game vector has settled.** After a start the game vector's tilt
   stood 10.8° off the rotation vector's and converged over ~15 s, its yaw with it; an auto-align
   10 s in locked ψ mid-convergence and the lock then "cancelled" 5.8° of convergence in 12 s, which
