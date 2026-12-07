@@ -73,7 +73,7 @@ import kotlin.math.roundToLong
 /** The app is a single activity; this is the whole navigation model. */
 enum class Screen {
     HOME, SETUP, RAMP, ADVANCED, ONBOARDING, APP_PICKER, SUN_AR, NIGHT_SKY_AR, SETTINGS, OFFLINE_TERRAIN,
-    CUSTOM_MODES, CUSTOM_MODE_EDIT, STUDIO,
+    CUSTOM_MODES, CUSTOM_MODE_EDIT, STUDIO, FORECAST,
 }
 
 enum class ModeChoice { TIMELAPSE, PERIODIC_TAP }
@@ -278,6 +278,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setGeospatialConsent(granted: Boolean) {
         viewModelScope.launch { settings.setGeospatialConsent(granted) }
+    }
+
+    /** The forecast download consent for the Settings switch; the client re-reads it per request. */
+    val forecastConsent: StateFlow<Boolean?> = settings.forecastConsent.stateIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        null,
+    )
+
+    fun setForecastConsent(granted: Boolean) {
+        viewModelScope.launch { settings.setForecastConsent(granted) }
     }
 
     /** Whether this build can offer the Geospatial API at all: it needs a key given at build time. */

@@ -89,9 +89,12 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -127,8 +130,14 @@ fun ScreenScaffold(
     trailing: @Composable (() -> Unit)? = null,
     floating: @Composable (BoxScope.() -> Unit)? = null,
     scrollState: ScrollState = rememberScrollState(),
+    /** A short note set after the title in a smaller type, on its baseline (the forecast's update time). */
+    titleNote: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val noteStyle = SpanStyle(
+        fontSize = MaterialTheme.typography.labelLarge.fontSize,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
     val scrollBehavior =
         TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     val navigation = LocalNavigationBar.current
@@ -142,7 +151,16 @@ fun ScreenScaffold(
                 title = {
                     // Two lines in the expanded row, ellipsised rather than clipped once the font
                     // scale outgrows the app bar Material gives it.
-                    Text(text = title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (titleNote == null) {
+                        Text(text = title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    } else {
+                        val text = buildAnnotatedString {
+                            append(title)
+                            append("  ")
+                            withStyle(noteStyle) { append(titleNote) }
+                        }
+                        Text(text = text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
                 },
                 subtitle = subtitle?.let {
                     {

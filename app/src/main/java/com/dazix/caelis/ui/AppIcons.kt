@@ -959,6 +959,40 @@ object AppIcons {
         }
     }
 
+    /** A cloud with the Sun peeking over it: the forecast. */
+    val Forecast: ImageVector by lazy {
+        icon("Forecast") {
+            strokePath {
+                // The Sun's visible part, above and left of the cloud, and three short rays.
+                moveTo(4.6f, 10.2f)
+                arcTo(3.4f, 3.4f, 0f, false, true, 11.4f, 7.1f)
+                moveTo(8f, 2.4f); lineTo(8f, 3.6f)
+                moveTo(2.4f, 8f); lineTo(3.6f, 8f)
+                moveTo(4f, 4f); lineTo(4.9f, 4.9f)
+                // Cloud: flat base, a small lobe on each side and a big one on top.
+                moveTo(7f, 19.5f)
+                lineTo(17.5f, 19.5f)
+                arcTo(3.5f, 3.5f, 0f, false, false, 17.5f, 12.5f)
+                arcTo(5f, 5f, 0f, false, false, 8.4f, 13.4f)
+                arcTo(3.1f, 3.1f, 0f, false, false, 7f, 19.5f)
+                close()
+            }
+        }
+    }
+
+    /** A circular arrow: fetch again. */
+    val Refresh: ImageVector by lazy {
+        icon("Refresh") {
+            strokePath {
+                moveTo(19f, 12f)
+                arcTo(7f, 7f, 0f, true, true, 15.5f, 5.94f)
+                moveTo(19.4f, 3.8f)
+                lineTo(19.2f, 7.6f)
+                lineTo(15.4f, 7.4f)
+            }
+        }
+    }
+
     /** Warning: triangle outline with an exclamation stem and dot. */
     val Warning: ImageVector by lazy {
         icon("Warning") {

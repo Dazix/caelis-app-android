@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Forecast: the fifth navigation destination. -->
+    <string name="nav_short_forecast">Forecast</string>
+    <string name="forecast_title">Forecast</string>
+    <string name="forecast_refresh">Refresh forecast</string>
+    <string name="forecast_retry">Try again</string>
+    <string name="forecast_loading">Downloading the forecast…</string>
+    <string name="forecast_updated">Updated %1$s</string>
+    <plurals name="forecast_stale">
+        <item quantity="one">Could not refresh. Showing the forecast from %1$d hour ago.</item>
+        <item quantity="other">Could not refresh. Showing the forecast from %1$d hours ago.</item>
+    </plurals>
+
+    <string name="forecast_consent_title">Download the weather forecast?</string>
+    <string name="forecast_consent_body">The forecast comes from Open-Meteo (weather) and NOAA SWPC (aurora). To get it, the app sends Open-Meteo the position of the place you chose: a saved place as you entered it, or your current location rounded to about 10 km, plus rounded points 30 and 80 km towards sunrise and sunset and 7 km around the place. The aurora request sends nothing about you. Like any website, both servers see your IP address. Nothing else is sent. You can turn this off in Settings at any time.</string>
+    <string name="forecast_consent_allow">Allow</string>
+    <string name="forecast_consent_decline">Not now</string>
+    <string name="forecast_consent_declined">Forecast downloads are off. Nothing is downloaded until you allow them.</string>
+
+    <string name="forecast_unavailable_title">Forecast unavailable</string>
+    <string name="forecast_no_internet_permission">This build has no internet permission, so it cannot download a forecast.</string>
+    <string name="forecast_failed_title">Could not get the forecast</string>
+    <string name="forecast_failed_offline">No connection to the forecast server.</string>
+    <string name="forecast_failed_server">The forecast server did not answer properly. Try again later.</string>
+    <string name="forecast_failed_malformed">The forecast server sent something the app cannot read.</string>
+
+    <string name="forecast_my_location">My location (approximate)</string>
+    <string name="forecast_location_permission_title">Allow approximate location</string>
+    <string name="forecast_location_permission_body">For “My location” the forecast needs your approximate position. It is sent to Open-Meteo rounded to about 10 km. Or choose a saved place.</string>
+    <string name="forecast_location_allow">Allow</string>
+    <string name="forecast_locating_title">Finding your location…</string>
+    <string name="forecast_locating_body">If location is off, turn it on, or choose a saved place.</string>
+    <string name="forecast_choose_place">Choose a place</string>
+
+    <string name="forecast_today">Today</string>
+    <string name="forecast_tomorrow">Tomorrow</string>
+    <string name="forecast_sunrise">Sunrise</string>
+    <string name="forecast_sunset">Sunset</string>
+    <string name="forecast_no_event">The Sun does not rise or set</string>
+    <string name="forecast_no_data">No data for this time.</string>
+    <string name="forecast_band_weak">Weak</string>
+    <string name="forecast_band_decent">Decent</string>
+    <string name="forecast_band_excellent">Excellent</string>
+    <string name="forecast_canvas_value">Mid and high cloud: %1$d %%</string>
+    <string name="forecast_window_value">Low cloud towards the Sun: %1$d %%</string>
+    <string name="forecast_window_unknown">Horizon towards the Sun: unknown</string>
+    <string name="forecast_reason_good_canvas">Broken mid or high cloud to catch the colour</string>
+    <string name="forecast_reason_no_canvas">Clear sky: a clean gradient, little colour</string>
+    <string name="forecast_reason_overcast">Closed cloud deck blocks the light</string>
+    <string name="forecast_reason_horizon_blocked">Low cloud on the horizon towards the Sun</string>
+    <string name="forecast_reason_low_cloud">Low cloud overhead</string>
+    <string name="forecast_reason_rain">Rain likely</string>
+
+    <string name="forecast_info_close">Close</string>
+    <string name="forecast_info_canvas">The canvas is the mid cloud (2–6 km) and high cloud (above 6 km) that sunrise and sunset light up. Broken cloud covering roughly a third to two thirds of the sky is best. A clear sky gives a clean gradient without much colour; a closed deck lets no light through.</string>
+    <string name="forecast_info_window">The horizon window is the sky low towards the Sun. The low Sun lights the clouds above you from below, so its light has to get through there first. Low cloud (below 2 km) 30 and 80 km in the Sun\'s direction blocks it, however good the canvas above you is.</string>
+    <string name="forecast_info_score">The score is the chance, from a weather model, that the conditions turn out photogenic: 0–39 weak, 40–64 decent, 65 and above excellent. It is an estimate, not a promise. Local effects such as valley fog or a cloud bank the model misses can change everything.</string>
+
+    <string name="forecast_timeline_title">Hour by hour</string>
+    <string name="forecast_timeline_description">Hourly chart of high, mid and low cloud, chance of rain and temperature, with night, twilight and the golden hour marked</string>
+    <string name="forecast_row_high">High</string>
+    <string name="forecast_row_mid">Mid</string>
+    <string name="forecast_row_low">Low</string>
+    <string name="forecast_row_rain">Rain</string>
+    <string name="forecast_row_temperature">°C</string>
+    <string name="forecast_row_light">Light</string>
+    <string name="forecast_sun_times">Sunrise %1$s · Sunset %2$s</string>
+
+    <string name="forecast_fog_title">Fog</string>
+    <string name="forecast_fog_radiation">Morning fog</string>
+    <string name="forecast_fog_spread">Temperature to dew point: %1$.1f °C</string>
+    <string name="forecast_fog_wind">Wind up to %1$.1f m/s</string>
+    <string name="forecast_fog_visibility">Model visibility from %1$.1f km</string>
+    <string name="forecast_fog_peak">Most likely around %1$s</string>
+    <string name="forecast_fog_sea">Sea of fog</string>
+    <string name="forecast_fog_layer_top">Top of the layer around %1$d m</string>
+    <string name="forecast_fog_inversion_yes">Temperature inversion: yes</string>
+    <string name="forecast_fog_inversion_no">Temperature inversion: no</string>
+    <string name="forecast_fog_viewpoint">Your viewpoint: %1$d m</string>
+    <string name="forecast_fog_valley">Valley floor: %1$d m</string>
+    <string name="forecast_fog_sea_no_elevation">Not judged: the height of this place is not known. Open it in Sun AR with terrain on.</string>
+    <string name="forecast_fog_sea_too_low">Not judged: this spot is not high enough above the surrounding land to look down on fog.</string>
+    <string name="forecast_fog_sea_no_profile">Not judged: the model has no vertical profile here.</string>
+    <string name="forecast_info_fog">Morning fog forms when the air near the ground cools to its dew point: a clear, calm night and a small difference between temperature and dew point (under 1.5 °C is very likely). Model visibility under 1 km already counts as fog, but models often miss thin ground fog. A sea of fog is a fog or low-cloud layer seen from above: humid air in the valley, dry air above it and a temperature inversion holding it there, with your viewpoint above its top. The sea of fog is looked for in the valleys up to 7 km around the place.</string>
+
+    <string name="forecast_night_title">Night sky</string>
+    <string name="forecast_night_dark">Astronomically dark %1$s – %2$s</string>
+    <string name="forecast_night_nautical">Never fully dark: nautical darkness %1$s – %2$s</string>
+    <string name="forecast_night_white">The sky does not get dark tonight.</string>
+    <string name="forecast_night_cloud">Average cloud: %1$d %%</string>
+    <string name="forecast_night_moon">Moon %1$d %% lit, up for %2$d %% of the dark</string>
+    <string name="forecast_night_clearest">Clearest around %1$s</string>
+    <string name="forecast_info_night">The night score uses the cloud cover during astronomical darkness (Sun more than 18° below the horizon) and the Moon: above about half lit and above the horizon, it washes out the Milky Way. Light pollution is not known to the app and not counted.</string>
+
+    <string name="forecast_aurora_title">Aurora</string>
+    <string name="forecast_aurora_no_data">No aurora forecast at the moment.</string>
+    <string name="forecast_aurora_beyond">No Kp forecast for this night yet (it covers three days).</string>
+    <string name="forecast_aurora_overhead">Possible high in the sky</string>
+    <string name="forecast_aurora_horizon_north">Possible low on the northern horizon, best seen by a camera</string>
+    <string name="forecast_aurora_horizon_south">Possible low on the southern horizon, best seen by a camera</string>
+    <string name="forecast_aurora_unlikely">Unlikely here tonight</string>
+    <string name="forecast_aurora_best">Highest Kp tonight %1$s, from %2$s</string>
+    <string name="forecast_aurora_clouds">Clouds may hide it.</string>
+    <string name="forecast_aurora_needed">Here it takes Kp %1$s for the horizon and Kp %2$s overhead.</string>
+    <string name="forecast_kp_description">Kp index forecast in three-hour steps, with the level needed here marked by a line</string>
+    <string name="forecast_info_aurora">The Kp index (0–9) measures geomagnetic activity; the higher it is, the further from the pole the aurora reaches. The app compares the Kp forecast from NOAA SWPC with your geomagnetic latitude. Kp is forecast in three-hour steps up to three days ahead, and it can change quickly.</string>
+
+    <string name="forecast_show_details">Show details</string>
+    <string name="forecast_what_means">What does this mean?</string>
+    <string name="forecast_score_value">Score %1$d of 100</string>
+    <string name="forecast_reason_few_clouds">Few clouds to catch the colour</string>
+    <string name="forecast_reason_dense_clouds">Thick cloud, light only in gaps</string>
+    <string name="forecast_fog_likely">Likely, around %1$s</string>
+    <string name="forecast_fog_possible">Possible, around %1$s</string>
+    <string name="forecast_fog_unlikely">Unlikely</string>
+    <string name="forecast_sea_layer">Fog layer below you, up to %1$d m</string>
+    <string name="forecast_sea_none">No fog layer below you</string>
+    <string name="forecast_night_window_dark">Dark %1$s–%2$s</string>
+    <string name="forecast_night_window_nautical">Only twilight %1$s–%2$s</string>
+    <string name="forecast_night_factor_cloudy">mostly cloudy</string>
+    <string name="forecast_night_factor_partly">partly cloudy</string>
+    <string name="forecast_night_factor_moon">bright Moon</string>
+    <string name="forecast_night_factor_clear">clear, no Moon</string>
+    <string name="forecast_aurora_short_overhead">High in the sky</string>
+    <string name="forecast_aurora_short_north">Low in the north</string>
+    <string name="forecast_aurora_short_south">Low in the south</string>
+    <string name="forecast_aurora_short_unlikely">Unlikely here</string>
+    <string name="forecast_aurora_kp">Kp up to %1$s, needs %2$s</string>
+    <string name="forecast_aurora_no_kp">No Kp forecast yet</string>
+    <string name="forecast_legend_night">Night</string>
+    <string name="forecast_legend_twilight">Twilight</string>
+    <string name="forecast_legend_golden">Golden hour</string>
+    <string name="forecast_legend_day">Day</string>
+    <string name="forecast_legend_clouds">Cloud cover</string>
+    <string name="forecast_legend_full">%1$d%%</string>
+    <string name="forecast_kp_legend">Dashed line: the Kp needed here</string>
+
+    <string name="forecast_disclaimer">The scores are estimates from a weather model, not guarantees.</string>
+    <string name="forecast_attribution">Weather data by Open-Meteo.com (CC BY 4.0). Kp forecast by NOAA Space Weather Prediction Center.</string>
+
+    <string name="settings_section_forecast">Forecast</string>
+    <string name="forecast_settings_enabled">Download the forecast</string>
+    <string name="forecast_settings_desc">Sends Open-Meteo the place you chose for the weather, your current location only rounded to about 10 km; the aurora forecast from NOAA needs no position.</string>
+</resources>

@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_short_forecast">Vorhersage</string>
+    <string name="forecast_title">Vorhersage</string>
+    <string name="forecast_refresh">Vorhersage aktualisieren</string>
+    <string name="forecast_retry">Erneut versuchen</string>
+    <string name="forecast_loading">Vorhersage wird geladen…</string>
+    <string name="forecast_updated">Aktualisiert %1$s</string>
+    <plurals name="forecast_stale">
+        <item quantity="one">Aktualisierung fehlgeschlagen. Angezeigt wird die Vorhersage von vor %1$d Stunde.</item>
+        <item quantity="other">Aktualisierung fehlgeschlagen. Angezeigt wird die Vorhersage von vor %1$d Stunden.</item>
+    </plurals>
+
+    <string name="forecast_consent_title">Wettervorhersage herunterladen?</string>
+    <string name="forecast_consent_body">Die Vorhersage stammt von Open-Meteo (Wetter) und NOAA SWPC (Polarlicht). Dafür sendet die App Open-Meteo die Position des gewählten Orts: einen gespeicherten Ort so, wie Sie ihn eingegeben haben, oder Ihren aktuellen Standort auf etwa 10 km gerundet, sowie gerundete Punkte 30 und 80 km Richtung Sonnenaufgang und Sonnenuntergang und 7 km rund um den Ort. Die Polarlicht-Anfrage sendet nichts über Sie. Wie jede Website sehen beide Server Ihre IP-Adresse. Sonst wird nichts gesendet. Sie können das jederzeit in den Einstellungen ausschalten.</string>
+    <string name="forecast_consent_allow">Erlauben</string>
+    <string name="forecast_consent_decline">Nicht jetzt</string>
+    <string name="forecast_consent_declined">Vorhersage-Downloads sind aus. Nichts wird geladen, bis Sie sie erlauben.</string>
+
+    <string name="forecast_unavailable_title">Vorhersage nicht verfügbar</string>
+    <string name="forecast_no_internet_permission">Diese Version hat keine Internetberechtigung und kann daher keine Vorhersage laden.</string>
+    <string name="forecast_failed_title">Vorhersage nicht erhalten</string>
+    <string name="forecast_failed_offline">Keine Verbindung zum Vorhersageserver.</string>
+    <string name="forecast_failed_server">Der Vorhersageserver hat nicht richtig geantwortet. Versuchen Sie es später erneut.</string>
+    <string name="forecast_failed_malformed">Der Vorhersageserver hat Daten gesendet, die die App nicht lesen kann.</string>
+
+    <string name="forecast_my_location">Mein Standort (ungefähr)</string>
+    <string name="forecast_location_permission_title">Ungefähren Standort erlauben</string>
+    <string name="forecast_location_permission_body">Für „Mein Standort“ braucht die Vorhersage Ihren ungefähren Standort. An Open-Meteo geht er auf etwa 10 km gerundet. Oder wählen Sie einen gespeicherten Ort.</string>
+    <string name="forecast_location_allow">Erlauben</string>
+    <string name="forecast_locating_title">Standort wird ermittelt…</string>
+    <string name="forecast_locating_body">Ist der Standort aus, schalten Sie ihn ein oder wählen Sie einen gespeicherten Ort.</string>
+    <string name="forecast_choose_place">Ort wählen</string>
+
+    <string name="forecast_today">Heute</string>
+    <string name="forecast_tomorrow">Morgen</string>
+    <string name="forecast_sunrise">Sonnenaufgang</string>
+    <string name="forecast_sunset">Sonnenuntergang</string>
+    <string name="forecast_no_event">Die Sonne geht weder auf noch unter</string>
+    <string name="forecast_no_data">Keine Daten für diese Zeit.</string>
+    <string name="forecast_band_weak">Schwach</string>
+    <string name="forecast_band_decent">Ordentlich</string>
+    <string name="forecast_band_excellent">Hervorragend</string>
+    <string name="forecast_canvas_value">Mittlere und hohe Wolken: %1$d %%</string>
+    <string name="forecast_window_value">Tiefe Wolken Richtung Sonne: %1$d %%</string>
+    <string name="forecast_window_unknown">Horizont Richtung Sonne: unbekannt</string>
+    <string name="forecast_reason_good_canvas">Aufgelockerte mittlere oder hohe Wolken fangen die Farben</string>
+    <string name="forecast_reason_no_canvas">Klar: sauberer Verlauf, wenig Farbe</string>
+    <string name="forecast_reason_overcast">Geschlossene Wolkendecke blockiert das Licht</string>
+    <string name="forecast_reason_horizon_blocked">Tiefe Wolken am Horizont Richtung Sonne</string>
+    <string name="forecast_reason_low_cloud">Tiefe Wolken über Ihnen</string>
+    <string name="forecast_reason_rain">Regen wahrscheinlich</string>
+
+    <string name="forecast_info_close">Schließen</string>
+    <string name="forecast_info_canvas">Die Leinwand sind die mittleren (2–6 km) und hohen Wolken (über 6 km), die Sonnenauf- und -untergang zum Leuchten bringen. Am besten sind aufgelockerte Wolken über etwa ein bis zwei Drittel des Himmels. Ein klarer Himmel gibt einen sauberen Verlauf ohne viel Farbe, eine geschlossene Decke lässt kein Licht durch.</string>
+    <string name="forecast_info_window">Das Horizontfenster ist der Himmel tief Richtung Sonne. Die tiefe Sonne beleuchtet die Wolken über Ihnen von unten, ihr Licht muss also zuerst dort durch. Tiefe Wolken (unter 2 km) 30 und 80 km in Sonnenrichtung halten es auf, egal wie gut die Leinwand über Ihnen ist.</string>
+    <string name="forecast_info_score">Der Wert ist die von einem Wettermodell geschätzte Chance, dass die Bedingungen fotogen werden: 0–39 schwach, 40–64 ordentlich, ab 65 hervorragend. Eine Schätzung, kein Versprechen. Lokale Effekte wie Talnebel oder eine Wolkenbank, die das Modell nicht sieht, können alles ändern.</string>
+
+    <string name="forecast_timeline_title">Stunde für Stunde</string>
+    <string name="forecast_timeline_description">Stündliches Diagramm der hohen, mittleren und tiefen Wolken, der Regenwahrscheinlichkeit und der Temperatur, mit Nacht, Dämmerung und goldener Stunde</string>
+    <string name="forecast_row_high">Hoch</string>
+    <string name="forecast_row_mid">Mittel</string>
+    <string name="forecast_row_low">Tief</string>
+    <string name="forecast_row_rain">Regen</string>
+    <string name="forecast_row_temperature">°C</string>
+    <string name="forecast_row_light">Licht</string>
+    <string name="forecast_sun_times">Aufgang %1$s · Untergang %2$s</string>
+
+    <string name="forecast_fog_title">Nebel</string>
+    <string name="forecast_fog_radiation">Morgennebel</string>
+    <string name="forecast_fog_spread">Temperatur minus Taupunkt: %1$.1f °C</string>
+    <string name="forecast_fog_wind">Wind bis %1$.1f m/s</string>
+    <string name="forecast_fog_visibility">Sichtweite im Modell ab %1$.1f km</string>
+    <string name="forecast_fog_peak">Am wahrscheinlichsten gegen %1$s</string>
+    <string name="forecast_fog_sea">Nebelmeer</string>
+    <string name="forecast_fog_layer_top">Obergrenze der Schicht etwa %1$d m</string>
+    <string name="forecast_fog_inversion_yes">Temperaturinversion: ja</string>
+    <string name="forecast_fog_inversion_no">Temperaturinversion: nein</string>
+    <string name="forecast_fog_viewpoint">Ihr Standpunkt: %1$d m</string>
+    <string name="forecast_fog_valley">Talboden: %1$d m</string>
+    <string name="forecast_fog_sea_no_elevation">Nicht bewertet: Die Höhe dieses Orts ist unbekannt. Öffnen Sie ihn in Sonne AR mit Gelände.</string>
+    <string name="forecast_fog_sea_too_low">Nicht bewertet: Der Ort liegt nicht hoch genug über der Umgebung, um auf Nebel hinabzusehen.</string>
+    <string name="forecast_fog_sea_no_profile">Nicht bewertet: Das Modell hat hier kein Höhenprofil.</string>
+    <string name="forecast_info_fog">Morgennebel entsteht, wenn sich die Luft am Boden bis zum Taupunkt abkühlt: eine klare, windstille Nacht und ein kleiner Abstand zwischen Temperatur und Taupunkt (unter 1,5 °C sehr wahrscheinlich). Sichtweite im Modell unter 1 km gilt schon als Nebel, dünnen Bodennebel übersehen Modelle aber oft. Ein Nebelmeer ist eine Nebel- oder Hochnebelschicht von oben gesehen: feuchte Luft im Tal, trockene darüber und eine Inversion, die sie hält, und Ihr Standpunkt über ihrer Obergrenze. Das Nebelmeer wird in den Tälern bis 7 km rund um den Ort gesucht.</string>
+
+    <string name="forecast_night_title">Nachthimmel</string>
+    <string name="forecast_night_dark">Astronomisch dunkel %1$s – %2$s</string>
+    <string name="forecast_night_nautical">Nie ganz dunkel: nautische Dunkelheit %1$s – %2$s</string>
+    <string name="forecast_night_white">Heute Nacht wird es nicht dunkel.</string>
+    <string name="forecast_night_cloud">Mittlere Bewölkung: %1$d %%</string>
+    <string name="forecast_night_moon">Mond zu %1$d %% beleuchtet, %2$d %% der Dunkelheit über dem Horizont</string>
+    <string name="forecast_night_clearest">Am klarsten gegen %1$s</string>
+    <string name="forecast_info_night">Der Nachtwert nutzt die Bewölkung während der astronomischen Dunkelheit (Sonne mehr als 18° unter dem Horizont) und den Mond: Ist er mehr als etwa halb beleuchtet und über dem Horizont, überstrahlt er die Milchstraße. Lichtverschmutzung kennt die App nicht und rechnet sie nicht ein.</string>
+
+    <string name="forecast_aurora_title">Polarlicht</string>
+    <string name="forecast_aurora_no_data">Derzeit keine Polarlicht-Vorhersage.</string>
+    <string name="forecast_aurora_beyond">Für diese Nacht gibt es noch keine Kp-Vorhersage (sie reicht drei Tage).</string>
+    <string name="forecast_aurora_overhead">Möglich hoch am Himmel</string>
+    <string name="forecast_aurora_horizon_north">Möglich tief am Nordhorizont, am besten mit der Kamera</string>
+    <string name="forecast_aurora_horizon_south">Möglich tief am Südhorizont, am besten mit der Kamera</string>
+    <string name="forecast_aurora_unlikely">Heute Nacht hier unwahrscheinlich</string>
+    <string name="forecast_aurora_best">Höchster Kp heute Nacht %1$s, ab %2$s</string>
+    <string name="forecast_aurora_clouds">Wolken können es verdecken.</string>
+    <string name="forecast_aurora_needed">Hier braucht es Kp %1$s für den Horizont und Kp %2$s für den Zenit.</string>
+    <string name="forecast_kp_description">Kp-Vorhersage in Dreistundenschritten, der hier nötige Wert ist als Linie markiert</string>
+    <string name="forecast_info_aurora">Der Kp-Index (0–9) misst die geomagnetische Aktivität; je höher, desto weiter vom Pol reicht das Polarlicht. Die App vergleicht die Kp-Vorhersage von NOAA SWPC mit Ihrer geomagnetischen Breite. Kp wird in Dreistundenschritten bis zu drei Tage im Voraus vorhergesagt und kann sich schnell ändern.</string>
+
+    <string name="forecast_show_details">Details anzeigen</string>
+    <string name="forecast_what_means">Was bedeutet das?</string>
+    <string name="forecast_score_value">Wert %1$d von 100</string>
+    <string name="forecast_reason_few_clouds">Wenig Wolken, die Farbe fangen</string>
+    <string name="forecast_reason_dense_clouds">Dichte Wolken, Licht nur in Lücken</string>
+    <string name="forecast_fog_likely">Wahrscheinlich, gegen %1$s</string>
+    <string name="forecast_fog_possible">Möglich, gegen %1$s</string>
+    <string name="forecast_fog_unlikely">Unwahrscheinlich</string>
+    <string name="forecast_sea_layer">Nebelschicht unter Ihnen, bis %1$d m</string>
+    <string name="forecast_sea_none">Keine Nebelschicht unter Ihnen</string>
+    <string name="forecast_night_window_dark">Dunkel %1$s–%2$s</string>
+    <string name="forecast_night_window_nautical">Nur Dämmerung %1$s–%2$s</string>
+    <string name="forecast_night_factor_cloudy">meist bewölkt</string>
+    <string name="forecast_night_factor_partly">teils bewölkt</string>
+    <string name="forecast_night_factor_moon">heller Mond</string>
+    <string name="forecast_night_factor_clear">klar, kein Mond</string>
+    <string name="forecast_aurora_short_overhead">Hoch am Himmel</string>
+    <string name="forecast_aurora_short_north">Tief im Norden</string>
+    <string name="forecast_aurora_short_south">Tief im Süden</string>
+    <string name="forecast_aurora_short_unlikely">Hier unwahrscheinlich</string>
+    <string name="forecast_aurora_kp">Kp bis %1$s, nötig %2$s</string>
+    <string name="forecast_aurora_no_kp">Noch keine Kp-Vorhersage</string>
+    <string name="forecast_legend_night">Nacht</string>
+    <string name="forecast_legend_twilight">Dämmerung</string>
+    <string name="forecast_legend_golden">Goldene Stunde</string>
+    <string name="forecast_legend_day">Tag</string>
+    <string name="forecast_legend_clouds">Bewölkung</string>
+    <string name="forecast_legend_full">%1$d %%</string>
+    <string name="forecast_kp_legend">Gestrichelte Linie: hier nötiger Kp</string>
+
+    <string name="forecast_disclaimer">Die Werte sind Schätzungen eines Wettermodells, keine Garantien.</string>
+    <string name="forecast_attribution">Wetterdaten: Open-Meteo.com (CC BY 4.0). Kp-Vorhersage: NOAA Space Weather Prediction Center.</string>
+
+    <string name="settings_section_forecast">Vorhersage</string>
+    <string name="forecast_settings_enabled">Vorhersage herunterladen</string>
+    <string name="forecast_settings_desc">Sendet für das Wetter den gewählten Ort an Open-Meteo, den aktuellen Standort nur auf etwa 10 km gerundet; die Polarlicht-Vorhersage von NOAA braucht keine Position.</string>
+</resources>

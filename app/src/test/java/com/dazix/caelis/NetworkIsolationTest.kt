@@ -26,12 +26,16 @@ import org.junit.Test
 class NetworkIsolationTest {
 
     /**
-     * The single file allowed to touch the network, as a path suffix.
+     * The files allowed to touch the network, as path suffixes.
      *
-     * If this list ever needs a second entry, that is the decision to argue about — not the test.
+     * A new entry is the decision to argue about — not the test. The second one, the forecast client,
+     * was argued: a weather forecast needs a position, so it sends the saved place the user entered (never
+     * the phone's own) and coarsely rounded points around it, behind its own consent (see the forecast
+     * tests below and `docs/invariants/forecast.md`).
      */
     private val allowedNetworkFiles = listOf(
         "com/dazix/caelis/data/horizon/DemTileDownloader.kt",
+        "com/dazix/caelis/data/forecast/ForecastClient.kt",
     )
 
     /**
@@ -63,7 +67,7 @@ class NetworkIsolationTest {
     )
 
     @Test
-    fun `only the tile downloader opens a connection`() {
+    fun `only the tile downloader and the forecast client open a connection`() {
         val sources = mainSources()
         assertTrue("no Kotlin sources found — wrong working directory?", sources.size > 50)
 
@@ -79,23 +83,69 @@ class NetworkIsolationTest {
         }
 
         assertEquals(
-            "network access must stay inside ${allowedNetworkFiles.single()}",
+            "network access must stay inside $allowedNetworkFiles",
             emptyList<String>(),
             offenders,
         )
     }
 
     @Test
-    fun `the downloader really is where the network lives`() {
-        val downloader = mainSources().single { it.invariantPath().endsWith(allowedNetworkFiles.single()) }
-        val text = downloader.readText()
+    fun `each allowed file really is where the network lives, and asks for consent`() {
+        for (allowed in allowedNetworkFiles) {
+            val file = mainSources().single { it.invariantPath().endsWith(allowed) }
+            val text = file.readText()
 
-        assertTrue("the allowed file no longer opens anything — is the allowance stale?", text.contains("openConnection("))
-        assertTrue("consent must be consulted before connecting", text.contains("if (!consent())"))
+            assertTrue("$allowed no longer opens anything — is the allowance stale?", text.contains("openConnection("))
+            assertTrue("$allowed must consult consent before connecting", text.contains("if (!consent())"))
+        }
+    }
+
+    // ---- The forecast client: what it may send ----
+
+    private val forecastClient = "com/dazix/caelis/data/forecast/ForecastClient.kt"
+
+    /**
+     * Every URL the forecast opens is built by ForecastRequest, which only accepts points it rounded. A
+     * string literal URL or a coordinate formatted here would bypass the rounding unseen.
+     */
+    @Test
+    fun `the forecast client builds no URL of its own`() {
+        val text = mainSources().single { it.invariantPath().endsWith(forecastClient) }.readText()
+        val code = text.lines().filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        assertFalse("no URL literal in the client", code.contains("\"http"))
+        assertTrue(code.contains("ForecastRequest.weatherUrl("))
+        assertTrue(code.contains("ForecastRequest.NOAA_KP_URL"))
+        assertFalse("no position may be formatted in the client", Regex("""latitude|longitude""").containsMatchIn(code))
+        // Each fetch asks for consent itself, not only one of them.
+        assertEquals(2, Regex("""if \(!consent\(\)\) throw NotPermittedException\(\)""").findAll(code).count())
     }
 
     @Test
-    fun `the manifest declares no network permission beyond the two the tile fetch needs`() {
+    fun `the forecast request picks every grid itself and the Kp URL carries nothing`() {
+        val request = mainSources()
+            .single { it.invariantPath().endsWith("com/dazix/caelis/domain/forecast/ForecastRequest.kt") }
+            .readText()
+        // RoundedPoint can only be made by rounding (private constructor, the factory rounds), and
+        // weatherUrl takes nothing else.
+        assertTrue(request.contains("class RoundedPoint private constructor"))
+        assertTrue(request.contains("fun weatherUrl(points: ForecastPoints)"))
+        // The grids are decided here and nowhere else: the place to four decimals (as entered, the
+        // owner's decision), the derived points coarser.
+        assertTrue(request.contains("const val PLACE_GRID_DEGREES = 0.0001"))
+        assertTrue(request.contains("const val GRID_DEGREES = 0.1"))
+        assertTrue(request.contains("const val SURROUNDINGS_GRID_DEGREES = 0.01"))
+        val elsewhere = mainSources()
+            .filterNot { it.invariantPath().endsWith("com/dazix/caelis/domain/forecast/ForecastRequest.kt") }
+            .filter { it.readText().contains("RoundedPoint.of(") }
+            .map { it.invariantPath() }
+        assertEquals("only ForecastRequest picks a grid", emptyList<String>(), elsewhere)
+        val kp = Regex("""NOAA_KP_URL = "([^"]+)"""").find(request)!!.groupValues[1]
+        assertFalse("the Kp request must not carry a query", kp.contains("?"))
+    }
+
+    @Test
+    fun `the manifest declares no network permission beyond the two the downloads need`() {
         val manifest = manifestFile()
         val declared = Regex("""uses-permission\s+android:name="([^"]+)"""")
             .findAll(manifest.readText())

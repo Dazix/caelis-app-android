@@ -25,9 +25,16 @@ NOCNE NIEBO W ROZSZERZONEJ RZECZYWISTOŚCI
 • Suwak czasu ±12 godz. i dowolna data do planowania z wyprzedzeniem
 • Wyszukiwanie, tryb planetarium i czerwony tryb nocny, który chroni adaptację wzroku
 
+PROGNOZA DLA FOTOGRAFÓW
+• Szanse na wschód i zachód słońca na 7 dni – chmury jako płótno, czysty horyzont, deszcz
+• Godzinowe warstwy chmur, poranna mgła i morze mgieł
+• Ocena nocnego nieba: ciemność, chmury i Księżyc
+• Prognoza zorzy dla Twojej szerokości geograficznej
+• Dla zapisanego miejsca lub Twojej bieżącej lokalizacji (wysyłanej tylko z grubsza, do ok. 10 km)
+
 PRYWATNOŚĆ PRZEDE WSZYSTKIM
 • Bez reklam, bez analityki, bez konta
-• Internet tylko do pobrania terenu i nazw szczytów, i tylko za Twoją zgodą – wysyłana jest wyłącznie nazwa kwadratu mapy 1° × 1°, nigdy współrzędne
+• Internet tylko do pobrania terenu i nazw szczytów (nazwa kwadratu mapy 1° × 1°, nigdy współrzędne) oraz, dla prognozy, danych o pogodzie i zorzy (pozycja wybranego miejsca lub Twoja bieżąca lokalizacja zaokrąglona do ok. 10 km) – zawsze tylko za Twoją zgodą, a serwery widzą Twój adres IP jak każda strona
 • Opcjonalny Google ARCore dla stabilniejszego AR jest domyślnie wyłączony; zanim go włączysz, aplikacja powie Ci, co otrzymuje Google
 • Otwarte oprogramowanie na licencji GPL-3.0
 

@@ -173,6 +173,19 @@ class SettingsStore(context: Context) {
         }
     }
 
+    /** The forecast download consent: null never asked, false said no, true agreed. */
+    val forecastConsent: Flow<Boolean?> = preferences.map { SettingsMapping.readForecastConsent(it) }
+
+    /**
+     * One-shot read for [com.dazix.caelis.data.forecast.ForecastClient], asked on every request. An
+     * unreadable store propagates; the caller treats that as "no".
+     */
+    suspend fun currentForecastConsent(): Boolean? = SettingsMapping.readForecastConsent(currentPreferences())
+
+    suspend fun setForecastConsent(granted: Boolean) {
+        dataStore.edit { SettingsMapping.writeForecastConsent(it, granted) }
+    }
+
     suspend fun saveNightVisionTheme(theme: NightVisionTheme) {
         dataStore.edit { SettingsMapping.writeNightVisionTheme(it, theme) }
     }
@@ -478,6 +491,8 @@ internal object SettingsMapping {
 
     private val ARCORE_CONSENT = booleanPreferencesKey("arcore_consent")
     private val GEOSPATIAL_CONSENT = booleanPreferencesKey("geospatial_consent")
+
+    private val FORECAST_NETWORK_CONSENT = booleanPreferencesKey("forecast_network_consent")
 
     private val HORIZON_ENABLED = booleanPreferencesKey("horizon_enabled")
     private val HORIZON_NETWORK_CONSENT = booleanPreferencesKey("horizon_network_consent")
@@ -1011,6 +1026,16 @@ internal object SettingsMapping {
         val normalized = settings.normalized()
         prefs[ARCORE_CONSENT] = normalized.arCoreConsent
         prefs[GEOSPATIAL_CONSENT] = normalized.geospatialConsent
+    }
+
+    /**
+     * Absent means "never asked", as for the terrain download: the forecast screen asks on first
+     * open, and must be able to tell that from a "no", which it respects without asking again.
+     */
+    fun readForecastConsent(prefs: Preferences): Boolean? = prefs[FORECAST_NETWORK_CONSENT]
+
+    fun writeForecastConsent(prefs: MutablePreferences, granted: Boolean) {
+        prefs[FORECAST_NETWORK_CONSENT] = granted
     }
 
     fun readHorizon(prefs: Preferences): HorizonSettings = HorizonSettings(

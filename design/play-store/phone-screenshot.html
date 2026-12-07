@@ -48,6 +48,8 @@
 // holds the night-sky captures from the phone (manual mode, 278°/+26° at 1x and 246°/+29° at 0.6x,
 // virtual time 22:00 on 2026-11-05) and the app screens rendered by StoreListingScreenshotsTest.
 // The Sun AR shot needs daylight and is still one Czech capture for every language.
+// forecast.png: the Forecast screen on the phone for Ještěd (1012 m) on 2026-12-05, one capture per
+// app language (`cmd locale set-app-locales`), the status bar cut off (rows 0-119).
 const SHOTS = [
   { src: 'raw/{lang}/night-sky-cygnus.png', pos: 'bottom',
     cs: ['Hvězdy přesně tam,<br>kde <em>svítí</em>', '88 souhvězdí, planety a Messierovy objekty v rozšířené realitě'],
@@ -85,6 +87,12 @@ const SHOTS = [
     sk: ['Časozber aj <em>klepanie</em><br>v akejkoľvek aplikácii', 'Presný rozvrh bez driftu, automatické zastavenie'],
     pl: ['Timelapse i <em>stukanie</em><br>w dowolnej aplikacji', 'Dokładny harmonogram bez dryfu, automatyczne zatrzymanie'],
     de: ['Zeitraffer oder <em>Tippen</em><br>in jeder App', 'Driftfreier Zeitplan, automatischer Stopp'] },
+  { src: 'raw/{lang}/forecast.png', pos: 'top',
+    cs: ['Kdy se vyplatí<br>vyrazit <em>fotit</em>', 'Západ slunce, mlha, hvězdy a polární záře na 7 dní'],
+    en: ['When it is worth<br>going out to <em>shoot</em>', 'Sunsets, fog, stars and aurora for 7 days ahead'],
+    sk: ['Kedy sa oplatí<br>vyraziť <em>fotiť</em>', 'Západ slnka, hmla, hviezdy a polárna žiara na 7 dní'],
+    pl: ['Kiedy warto<br>wyjść <em>fotografować</em>', 'Zachód słońca, mgła, gwiazdy i zorza na 7 dni'],
+    de: ['Wann sich das<br><em>Fotografieren</em> lohnt', 'Sonnenuntergang, Nebel, Sterne und Polarlicht für 7 Tage'] },
 ];
 const q = new URLSearchParams(location.search);
 const shot = SHOTS[+(q.get('i') || 0)];

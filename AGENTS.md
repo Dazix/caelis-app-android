@@ -64,6 +64,7 @@ the final verification before a commit.
 scripts/run_tests.sh caelis    # intervalometer, service, overlay, planner, calibration, stability, custom modes, Studio, repo-wide checks, translation parity
 scripts/run_tests.sh solar     # Sun & Moon, ephemeris, AR projection, terrain horizon, skyline matching, tile cache and download
 scripts/run_tests.sh nightsky  # night sky AR, Meeus math, FlatBuffers catalog, overlay & hit test, sky materials, sky names
+scripts/run_tests.sh forecast  # forecast: twilight, golden/fog/night-sky/aurora scores, Open-Meteo and SWPC parsing, cache, places
 scripts/run_tests.sh all       # full gate: all suites + assemble + lint, i.e.
 # JAVA_HOME="$JAVA_HOME" ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:lintDebug --rerun-tasks
 scripts/run_instrumented.sh [Filter]   # device tests in the dev user, e.g. ScreenOffTest, StarCatalogDeviceTest
@@ -71,14 +72,15 @@ scripts/e2e_pixel_camera.sh    # end-to-end proof: real Pixel camera, real photo
 ```
 
 Read totals (`tests` / `failures` / `errors` / `skipped`) from
-`app/build/test-results/testDebugUnitTest/*.xml`, not the console. Baseline: **1420 JVM tests (379
-intervalometer, 828 solar/horizon/pose, 495 night sky, plus 31 in `docs`), 53 instrumented, 0 failures,
-0 skips, lint 0 errors.** Less is a regression. The suites sum to 313 more than the total: the packages
-under "both" below run in `solar` and `nightsky`, so not adding up is not a regression.
+`app/build/test-results/testDebugUnitTest/*.xml`, not the console. Baseline: **1657 JVM tests (535
+intervalometer, 850 solar/horizon/pose, 497 night sky, 109 forecast, plus 31 in `docs`), 53 instrumented, 0 failures,
+0 skips, lint 0 errors.** Less is a regression. The suites sum to 365 more than the total: the shared
+packages below run in more than one suite, so not adding up is not a regression.
 
 `run_tests.sh` filters by package; a new `domain/` package is in **no** suite until added.
 - `solar`: `domain.solar`, `domain.horizon`, `data.horizon`, `ar.*`.
 - `nightsky`: `domain.nightsky`, `ui.nightsky`.
+- `forecast`: `domain.forecast`, `data.forecast`, `ui.forecast`, `domain.solar.TwilightCalculatorTest`, `domain.location`, `data.location`.
 - both: `domain.arframe`, `ar.scene`, `domain.location`, `data.location`.
 - `caelis`: `service`, `overlay`, `domain.stability`, `domain.studio`, `domain.cameramode`,
   `SettingsMappingTest` (ARCore consent keys), `NetworkIsolationTest`, `WorkflowHardeningTest`,
@@ -96,7 +98,7 @@ forces the coordinate path), the broadcasts that start a session from the shell.
 | Package | Rule |
 | --- | --- |
 | `domain/` | Pure Kotlin, no Android imports, all unit-tested. |
-| `domain/solar/` | Sun and Moon ephemeris (PSA), rise/set incl. terrain, golden hour, twilight, day trajectories. |
+| `domain/solar/` | Sun and Moon ephemeris (PSA), rise/set incl. terrain, golden hour, twilight, day trajectories; `TwilightCalculator` (geometric-elevation bisection, also used by the forecast). |
 | `domain/horizon/` | Terrain horizon, no network: `.hgt` decoder, peaks (`HorizonLandmark`, `.peaks` codec, `LandmarkVisibility`), ray-marched 1440-sample `HorizonProfile`, `HorizonRangeEstimator`, auto-alignment fit (`SkylineExtractor`, `SkylineMatcher`). |
 | `domain/arframe/` | Filament-sky geometry and pose hand-over decisions, no ARCore types: projection (`SkyProjector`, `HorizonMeshBuilder`, …), camera crop (`CameraBackgroundUv`), `PoseTimestampPolicy`, heading (`HeadingLock`, `HeadingFusion`), `PoseArbiter` (which tracker draws), `CameraOwnerPolicy` (who owns the camera). |
 | `domain/nightsky/` | Meeus GMST/LST, RA/Dec to Az/Alt, culling, star optics, planets, constellations, DSOs, meteor showers, `CelestialVisibilityCalculator`, search, `SkyNames`. |
@@ -108,7 +110,9 @@ forces the coordinate path), the broadcasts that start a session from the shell.
 | `ar/pose/` | `ArCoreSessionController`: the only place a `com.google.ar.core.Session` is constructed, resumed or installed, behind per-call consent; the only importer of ARCore types. ARCore-free rest: `PoseSource` (sensor or ARCore), `PoseHandoff`, `SkyPoseRig` (camera owner, per-vsync decision), `ArCoreHost` behind the `ArFrameSource` seam. |
 | `ar/scene/` | Filament sky renderer of both AR screens: `SkySurface`, `NightSkyScene`, `SunArScene`, `CameraBackground`, batches, marks (`SpriteAtlas`, `LabelBatch`, `GlyphBatch`), `TerrainRing`, `SkyPalette`. Materials: `app/src/main/materials/`, compiled by `compileFilamentMaterials`. |
 | `data/` | DataStore settings (`SettingsStore`, advanced), ARCore + Geospatial consent (`ArCoreSettings`: both default off, Geospatial never on without ARCore), `SessionRepository`, `SessionHistoryStore`. |
-| `data/horizon/` | `DemTileDownloader`: **the only file in the app that touches the network**. Tile import, mmap DEM and peak tile caches, profile codec (v3 carries named peaks), `ProfileNamer`, `HorizonRepository` orchestrating them. |
+| `data/horizon/` | `DemTileDownloader`: **one of the two files in the app that touch the network** (the other is `data/forecast/ForecastClient.kt`). Tile import, mmap DEM and peak tile caches, profile codec (v4 carries named peaks in every language), `ProfileNamer`, `HorizonRepository` orchestrating them. |
+| `domain/forecast/` | Photographer's forecast, pure Kotlin: `ForecastRequest` (builds every URL, `RoundedPoint` the only position that may be sent), `GoldenScore`, `FogOutlook`, `NightSkyScore`, `AuroraOutlook`, `ForecastPlanner`/`ForecastDay`, `ForecastModel`. |
+| `data/forecast/` | **Second network file:** `ForecastClient` (Open-Meteo, NOAA SWPC; own consent per call). `ForecastCodec` (org.json), `ForecastRepository` (process singleton, cache in `cacheDir/forecast/`). |
 | `data/nightsky/` | FlatBuffers catalog accessors, hand-kept in step with `night_sky.fbs` and `data_pipeline/generate_catalog.py` (no `flatc` in the build); `SkyNamesResource` loads `res/raw*/sky_names.tsv` for the locale. |
 | `data/location/` | `SavedPlaceRepository` (process singleton): places and selection in `filesDir/locations/` (out of cloud backup), atomic writes. |
 | `data/studio/`, `media/` | Studio input (`MediaStoreFrames`, `FrameSource`, settings) and work (`VideoEncoder`, `StackRunner`, `OutputWriter`, `PhotoInfoReader`). |
@@ -119,6 +123,7 @@ forces the coordinate path), the broadcasts that start a session from the shell.
 | `monitor/` | `BatteryMonitor`, `StorageMonitor`, `MotionMonitor` (gyroscope for the "phone in hand" warning, `MotionSource` seam). |
 | `ui/` | `MainActivity`, Compose screens, Material 3 Expressive theme (`CaelisTheme`). Settings: ARCore/Geospatial switches and disclosures. `rememberSkyPoseRig` ties a `SkyPoseRig` to an AR screen's lifecycle and consent; `PoseSourceChip` shows only after ARCore consent. Custom modes: `CustomModesScreen`, `CustomModeEditScreen`. |
 | `ui/solar/`, `ui/nightsky/`, `ui/horizon/`, `ui/studio/` | Sun AR; Night Sky AR (`NightSkyGpuSky` GPU sky, `NightSkyRenderer` CPU overlay and tap hit test); Offline terrain + `TerrainDebugOverlay` (no standalone Terrain AR screen); Studio. |
+| `ui/forecast/` | Forecast screen (fifth bottom-bar place; the bar scrolls, labels never ellipsized): `ForecastScreen`, `ForecastCharts`, `ForecastViewModel`. |
 | `ui/location/` | Places UI of both AR screens: `PlacesSheet`, `PlacesButton`, `IncomingPlaceSheet`; coordinate field `ui/CoordinateInputField`, shared with Offline terrain. |
 | `site/` (repo root) | https://caelis-app.com: `template.html`, `strings.json`, `assets/`; `scripts/build_site.py` builds untracked `site/dist/`, `pages.yml` deploys from `main`. Screenshots cropped so the top bar (may show coordinates) stays out. |
 
@@ -135,6 +140,7 @@ matching file before editing that area:**
 | `ar/`, `ar/pose/`, `ar/scene/`, `domain/arframe/`, `ui/solar/`, `ui/nightsky/` (camera, gestures); AR camera/FOV/compass/ARCore/Filament | `docs/invariants/ar-pose-and-camera.md` |
 | `domain/horizon/`, `data/horizon/`, `domain/location/`, `data/location/`, `ui/horizon/`, `ui/location/`; GPS/DEM/peaks | `docs/invariants/horizon-and-places.md` |
 | `domain/nightsky/`, `data/nightsky/`, `ui/nightsky/` | `docs/invariants/nightsky.md` |
+| `domain/forecast/`, `data/forecast/`, `ui/forecast/`; the forecast network client | `docs/invariants/forecast.md` (and `docs/invariants/security-privacy-and-release.md` for what it sends) |
 | `service/`, `overlay/`, `domain/stability/`, `domain/cameramode/`, `ui/CustomMode*`, `monitor/`, `notify/`, `verify/`, permissions | `docs/invariants/intervalometer-and-overlay.md` |
 | Network isolation, manifest `<queries>`/backup, consent, signing/R8, dependency verification, `.github/workflows/`, `release-notes/` + release scripts, `site/privacy.json` | `docs/invariants/security-privacy-and-release.md` |
 

@@ -1,7 +1,8 @@
 # "What's new" on Google Play. See en-US.txt for the rules; the lines here translate it line by line.
-Nočný režim a astro: ďalšia snímka až interval po dokončení; režim hneď po štarte
-Pixel Camera: nočný režim už neotvára nastavenia
-Vlastné režimy fotoaparátu: nahrajte ťuknutia a ťahania v akejkoľvek aplikácii
-Štúdio: sériu možno odobrať zo zoznamu; série bez fotiek sú na konci
-Slnko AR: väčšie popisky, plynulejšie pri slabom svetle; zlatá a modrá hodinka na dráhe slnka, ťuknutím zobrazíte časy; možnosť skryť dráhy Slnka a Mesiaca
-Terén sa zobrazí hneď po opustení uloženého miesta
+Noc a astro: ďalšia snímka interval po dokončení; režim hneď po štarte
+Pixel Camera: nočný režim neotvorí nastavenia
+Vlastné režimy: nahrajte ťuknutia a ťahania v ľubovoľnom fotoaparáte
+Štúdio: sériu možno odobrať; prázdne sú na konci
+Slnko AR: väčšie popisky, plynulejšie pri slabom svetle; zlatá a modrá hodinka s časmi; dráhy Slnka a Mesiaca možno skryť
+Terén hneď po opustení miesta; vrcholy vo vašom jazyku
+Nová karta Predpoveď: východ, západ, hmla, nočná obloha, polárna žiara na 7 dní (online so súhlasom)

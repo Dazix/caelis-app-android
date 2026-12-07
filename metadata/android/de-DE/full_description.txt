@@ -25,9 +25,16 @@ NACHTHIMMEL IN AUGMENTED REALITY
 • Zeitregler ±12 h und jedes beliebige Datum zum Vorausplanen
 • Suche, Planetariumsmodus und ein roter Nachtmodus, der Ihre Dunkeladaptation erhält
 
+VORHERSAGE FÜR FOTOGRAFEN
+• Chancen auf Sonnenauf- und -untergang für 7 Tage – Wolken als Leinwand, freier Horizont, Regen
+• Stündliche Wolkenschichten, Morgennebel und Nebelmeer
+• Nachthimmel-Bewertung: Dunkelheit, Wolken und Mond
+• Polarlicht-Aussicht für Ihre Breite
+• Für einen gespeicherten Ort oder Ihren aktuellen Standort (nur grob gesendet, auf etwa 10 km)
+
 DATENSCHUTZ ZUERST
 • Keine Werbung, keine Analyse, kein Konto
-• Internet nur zum Laden von Gelände und Gipfelnamen, und nur mit Ihrer Zustimmung – gesendet wird allein der Name eines Kartenquadrats von 1° × 1°, nie Koordinaten
+• Internet nur zum Laden von Gelände und Gipfelnamen (der Name eines Kartenquadrats von 1° × 1°, nie Koordinaten) und, für die Vorhersage, von Wetter- und Polarlichtdaten (die Position eines gewählten Orts oder Ihr aktueller Standort, auf etwa 10 km gerundet) – jeweils nur mit Ihrer Zustimmung, und die Server sehen Ihre IP-Adresse wie bei jeder Website
 • Das optionale Google ARCore für stabileres AR ist standardmäßig aus; bevor Sie es einschalten, sagt Ihnen die App, was Google erhält
 • Open Source unter GPL-3.0
 

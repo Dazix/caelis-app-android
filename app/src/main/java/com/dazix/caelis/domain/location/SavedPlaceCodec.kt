@@ -39,13 +39,17 @@ object SavedPlaceCodec {
         }.distinctBy { it.id }.toList()
     }
 
-    /** `sync`, `shared`, `sunAr`, `nightSky`; an empty slot is GPS. */
+    /**
+     * `sync`, `shared`, `sunAr`, `nightSky`, `forecast`; an empty slot is GPS. The forecast slot came
+     * later and is appended, so a file written before it (four slots) still reads, as GPS there.
+     */
     fun encodeSelection(selection: PlaceSelection): String =
         listOf(
             if (selection.sync) "1" else "0",
             escape(selection.shared.orEmpty()),
             escape(selection.sunAr.orEmpty()),
             escape(selection.nightSky.orEmpty()),
+            escape(selection.forecast.orEmpty()),
         ).joinToString("\t")
 
     fun decodeSelection(raw: String): PlaceSelection {
@@ -57,6 +61,7 @@ object SavedPlaceCodec {
             shared = slot(1),
             sunAr = slot(2),
             nightSky = slot(3),
+            forecast = if (tokens.size > 4) slot(4) else null,
         )
     }
 

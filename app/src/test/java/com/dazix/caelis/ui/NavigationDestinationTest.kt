@@ -29,7 +29,7 @@ class NavigationDestinationTest {
         val covered = NavigationDestination.entries.map { it.screen }.toSet()
         val uncovered = Screen.entries.filterNot { it in covered }
 
-        // Home, Sun AR, Night Sky AR and Settings are top-level destinations. All other screens
+        // Home, Sun AR, Night Sky AR, Forecast and Settings are top-level destinations. All other screens
         // (setup, ramp, advanced, onboarding, app picker, offline terrain, recorded camera modes, studio)
         // are sub-screens and leave by Back.
         assertEquals(
@@ -39,6 +39,14 @@ class NavigationDestinationTest {
             ),
             uncovered,
         )
+    }
+
+    @Test
+    fun `the forecast is a destination of its own, before settings, which stays last`() {
+        val order = NavigationDestination.entries
+        assertEquals(NavigationDestination.FORECAST, NavigationDestination.forScreen(Screen.FORECAST))
+        assertEquals(NavigationDestination.SETTINGS, order.last())
+        assertEquals(order.size - 2, order.indexOf(NavigationDestination.FORECAST))
     }
 
     @Test

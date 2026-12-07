@@ -8,12 +8,23 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ShortNavigationBarDefaults
 import androidx.compose.material3.ShortNavigationBarItem
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.material3.Text
 import androidx.compose.material3.WideNavigationRail
 import androidx.compose.material3.WideNavigationRailItem
@@ -43,6 +54,7 @@ enum class NavigationDestination(
     SESSION(Screen.HOME, R.string.nav_short_home, AppIcons.Session),
     SUN_AR(Screen.SUN_AR, R.string.nav_short_sun_ar, AppIcons.SunAndMoon),
     NIGHT_SKY_AR(Screen.NIGHT_SKY_AR, R.string.nav_short_night_sky, AppIcons.NightSky),
+    FORECAST(Screen.FORECAST, R.string.nav_short_forecast, AppIcons.Forecast),
     SETTINGS(Screen.SETTINGS, R.string.nav_short_settings, AppIcons.Settings),
     ;
 
@@ -97,6 +109,75 @@ private fun RailItem(
     )
 }
 
+/** Room a bar item needs around its label, so the label is not pressed against its neighbour's. */
+private val BarItemLabelPadding: Dp = 20.dp
+
+/** Narrowest a bar item may get: the icon's 48 dp touch target plus breathing space. */
+private val BarItemMinWidth: Dp = 64.dp
+
+/**
+ * The bottom bar. With five places a 360 dp phone gives each 72 dp, and "Intervalometr" or
+ * "Intervallometer" do not fit (`NavigationBarLabelsTest`): rather than ellipsize a label into
+ * something that names nothing, an item is as wide as its label needs, and when the items together
+ * are wider than the window the bar scrolls sideways, keeping the selected item in view. When they fit,
+ * they share the width equally, exactly like Material's `ShortNavigationBar`.
+ */
+@Composable
+private fun ScrollingNavigationBar(current: Screen, onNavigate: (Screen) -> Unit) {
+    val destinations = NavigationDestination.entries
+    val labels = destinations.map { stringResource(it.labelRes) }
+    val measurer = rememberTextMeasurer()
+    val labelStyle = MaterialTheme.typography.labelMedium
+    val density = LocalDensity.current
+    val needed: List<Dp> = remember(labels, labelStyle, density) {
+        destinations.mapIndexed { i, d ->
+            if (d == NavigationDestination.SETTINGS) {
+                BarItemMinWidth
+            } else {
+                val px = measurer.measure(labels[i], labelStyle, maxLines = 1).size.width
+                maxOf(BarItemMinWidth, with(density) { px.toDp() } + BarItemLabelPadding)
+            }
+        }
+    }
+    Surface(color = ShortNavigationBarDefaults.containerColor, contentColor = ShortNavigationBarDefaults.contentColor) {
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth().windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)) {
+            val equal = maxWidth / destinations.size
+            val fits = needed.all { it <= equal }
+            val widths = if (fits) destinations.map { equal } else needed.map { maxOf(it, equal) }
+            val scroll = rememberScrollState()
+            val selectedIndex = destinations.indexOfFirst { it.screen == current }
+            if (!fits && selectedIndex >= 0) {
+                val offsetPx = with(density) {
+                    widths.take(selectedIndex).fold(0.dp) { a, b -> a + b }.roundToPx()
+                }
+                LaunchedEffect(selectedIndex, maxWidth) {
+                    scroll.animateScrollTo(offsetPx.coerceAtMost(scroll.maxValue))
+                }
+            }
+            Row(
+                modifier = Modifier
+                    .heightIn(min = 64.dp)
+                    .horizontalScroll(scroll, enabled = !fits)
+                    .selectableGroup(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                destinations.forEachIndexed { i, destination ->
+                    val label = labels[i]
+                    ShortNavigationBarItem(
+                        modifier = Modifier.width(widths[i]),
+                        selected = destination.screen == current,
+                        onClick = { onNavigate(destination.screen) },
+                        icon = { Icon(imageVector = destination.icon, contentDescription = label) },
+                        label = if (destination != NavigationDestination.SETTINGS) {
+                            { Text(text = label, maxLines = 1, softWrap = false) }
+                        } else null,
+                    )
+                }
+            }
+        }
+    }
+}
+
 /**
  * Wraps the current screen in the app's navigation, in whichever of its two forms the window can take.
  *
@@ -114,30 +195,7 @@ fun AppNavigationShell(
         val rail = wantsNavigationRail(maxWidth)
         val bar: (@Composable () -> Unit)? = if (!rail) {
             remember(current, onNavigate) {
-                @Composable {
-                    ShortNavigationBar {
-                        NavigationDestination.entries.forEach { destination ->
-                            val label = stringResource(destination.labelRes)
-                            val showLabel = destination != NavigationDestination.SETTINGS
-                            ShortNavigationBarItem(
-                                selected = destination.screen == current,
-                                onClick = { onNavigate(destination.screen) },
-                                icon = {
-                                    Icon(imageVector = destination.icon, contentDescription = label)
-                                },
-                                label = if (showLabel) {
-                                    {
-                                        Text(
-                                            text = label,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    }
-                                } else null,
-                            )
-                        }
-                    }
-                }
+                @Composable { ScrollingNavigationBar(current, onNavigate) }
             }
         } else {
             null

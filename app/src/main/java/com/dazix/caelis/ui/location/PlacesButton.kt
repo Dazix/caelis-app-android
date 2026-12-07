@@ -52,12 +52,18 @@ fun PlacesButton(
     size: Dp = 44.dp,
     containerColor: Color = Color.Transparent,
     borderColor: Color = Color.Transparent,
+    idleDescription: String = stringResource(R.string.places_button_gps),
+    /**
+     * Drawn on [accent] while a place is chosen. Black suits the AR screens' light accents; a theme
+     * accent needs its own "on" colour, or the icon vanished on the forecast's black light-theme primary.
+     */
+    activeContent: Color = Color.Black,
 ) {
     val active = place != null
     val description = if (place != null) {
         stringResource(R.string.places_button_virtual, place.name)
     } else {
-        stringResource(R.string.places_button_gps)
+        idleDescription
     }
     Box(modifier = modifier.size(size)) {
         // The circle is drawn by this box, not by the IconButton: the button enforces a 48dp touch
@@ -74,7 +80,7 @@ fun PlacesButton(
                 Icon(
                     imageVector = AppIcons.Map,
                     contentDescription = description,
-                    tint = if (active) Color.Black else idleTint,
+                    tint = if (active) activeContent else idleTint,
                     modifier = Modifier.size(size * 0.55f),
                 )
             }
@@ -85,7 +91,7 @@ fun PlacesButton(
                     .align(Alignment.TopEnd)
                     .offset(x = 2.dp, y = (-2).dp)
                     .size(18.dp)
-                    .background(Color.Black, CircleShape)
+                    .background(activeContent, CircleShape)
                     .border(1.dp, accent, CircleShape)
                     .padding(2.dp),
             ) {
