@@ -15,6 +15,12 @@ Invariants that were bugs once in `ar/`, `ar/pose/`, `ar/scene/`, `domain/arfram
   else the default) on the preview and the analysis alike; a noisier picture at dusk is the price.
   Not 60: tried, the camera delivered 58.9 fps on a 120 Hz display and a pan looked jerkier than at
   30, with half the exposure again.
+- **The AR camera is focused at infinity, not by continuous autofocus.** Everything drawn is far away;
+  `CONTINUOUS_PICTURE` hunts in fog, haze and backlight, and a Pixel lens changes magnification as it
+  focuses, so the photographed skyline swelled under a still overlay. Above a sea of fog the skyline
+  twitched sideways only where it was faint; on a featureless table the AF had run to its closest
+  distance. `CameraFocusPolicy`: `CONTROL_AF_MODE_OFF` + `LENS_FOCUS_DISTANCE` 0 on preview and analysis
+  alike, only when `LENS_INFO_MINIMUM_FOCUS_DISTANCE` is above 0 (a fixed-focus camera keeps its default).
 - **Camera frame orientation must use timestamp-interpolated sensor readings (SLERP).** Camera frames
   arrive tens of milliseconds after exposure; using the latest live sensor matrix causes drift during
   camera rotation. `SensorTimestampRingBuffer` + `QuaternionSlerp` queries orientation at the exact
@@ -138,6 +144,10 @@ Invariants that were bugs once in `ar/`, `ar/pose/`, `ar/scene/`, `domain/arfram
   session unlocks it. Indoors the compass needed +14° by a window and −7° on the roof, and the
   rotation vector alone pulled an aligned overlay off again as soon as the phone turned towards
   different steel. Do not draw the game vector itself: on a Pixel 7 Pro it visibly trailed a tilt.
+  The correction is taken with ψ from the pose's own instant (`PsiHistory`,
+  `HeadingLock.correctionDegreesAt`), not the newest ψ: a pose drawn at a camera image's instant is
+  50-90 ms old, and with the newest ψ every step of the magnetometer fusion in between showed as a
+  sideways twitch of the whole skyline (`OrientationLockedPoseInstantTest`).
 - **No heading is locked before the game vector has settled.** After a start the game vector's tilt
   stood 10.8° off the rotation vector's and converged over ~15 s, its yaw with it; an auto-align
   10 s in locked ψ mid-convergence and the lock then "cancelled" 5.8° of convergence in 12 s, which
@@ -166,8 +176,13 @@ Invariants that were bugs once in `ar/`, `ar/pose/`, `ar/scene/`, `domain/arfram
   alignment it is measured once, before the next swing, as where the fit puts the ridge against where
   the hand did, so the hand's choice is kept — the hand still outranks the fit ("Sun AR aligns
   itself at every start" above). A step under 0.2° is noise and is left alone, one over 3° is refused, a frame from before
-  a later swing is dropped, and a flat skyline answers nothing. Sensor path only, silent; debug builds
-  log it as `CaelisAlign headingCheck`.
+  a later swing is dropped, and a flat skyline answers nothing. One fit moves nothing: a second one
+  1 s later must agree within 0.3° (their mean is taken), and two steps in opposite directions with
+  no swing between them stop the check until the next alignment. On Ještěd over a sea of fog the
+  skyline was the fog's flat top with two hilltops out of it, the terrain had just enough relief to
+  pass the matcher, and the fit's shallow minimum wandered a degree or two between frames; every
+  check glided the overlay and its labels one way and back. Sensor path only, silent; debug builds
+  log it as `CaelisAlign headingCheck` (with the pending step and the suspension).
 - **Sensor matrices are row-major.** `SensorManager` writes them row-major; convert a slerped
   quaternion with `QuaternionSlerp.quaternionToRowMajorMatrix`, never the column-major
   `quaternionToRotationMatrix`. Mixing the two transposed the auto-align's synchronized matrix and

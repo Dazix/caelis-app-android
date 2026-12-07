@@ -6,6 +6,6 @@ Night and Astro: next shot an interval after the photo; mode set at start
 Pixel Camera: night mode no longer opens settings
 Own camera modes: record taps and swipes in any camera app
 Studio: remove a session; empty ones go last
-Sun AR: larger labels, smoother; golden and blue hour (tap for times); hide sun and moon paths
+Sun AR: larger labels, steadier; golden and blue hour (tap for times); hide sun and moon paths
 Terrain right after leaving a saved place; peak names in your language
 New Forecast tab: sunrise, sunset, fog, night sky, aurora for 7 days (online with consent)
