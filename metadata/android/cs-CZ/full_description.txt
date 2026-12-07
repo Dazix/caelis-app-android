@@ -9,7 +9,7 @@ CAELIS je intervalometr a astronomický plánovač v jednom. Nepoužívá vlastn
 • Automatické zastavení podle počtu snímků, času, baterie nebo volného místa
 • Plovoucí panel s odpočtem, pauzou a stopem, který nikdy nezakryje spoušť
 • Volitelná kontrola, že fotka opravdu vznikla – jinak to zkusí znovu
-• Režim pravidelného klepání na zvolený bod v libovolné aplikaci
+• Režim pravidelného klikání na zvolený bod v libovolné aplikaci
 
 SLUNCE A MĚSÍC V ROZŠÍŘENÉ REALITĚ
 • Dráha Slunce a Měsíce přímo v obraze kamery, s časovými značkami, zlatou hodinou a soumraky
@@ -39,7 +39,7 @@ SOUKROMÍ NA PRVNÍM MÍSTĚ
 • Otevřený zdrojový kód pod licencí GPL-3.0
 
 PROČ SLUŽBA PŘÍSTUPNOSTI
-CAELIS používá službu přístupnosti (Accessibility Service) jen k tomu, aby otevřela zvolenou aplikaci fotoaparátu, stiskla v ní spoušť nebo klepla na bod, který jste sami nastavili. Nic z toho, co služba vidí, neukládá ani neodesílá. Bez tohoto oprávnění časosběr nefunguje; AR moduly ho nepotřebují.
+CAELIS používá službu přístupnosti (Accessibility Service) jen k tomu, aby otevřela zvolenou aplikaci fotoaparátu, stiskla v ní spoušť nebo klikla na bod, který jste sami nastavili. Nic z toho, co služba vidí, neukládá ani neodesílá. Bez tohoto oprávnění časosběr nefunguje; AR moduly ho nepotřebují.
 
 Vyžaduje Android 11 nebo novější. Česky, slovensky, polsky, německy a anglicky.
 
