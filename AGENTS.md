@@ -125,7 +125,7 @@ forces the coordinate path), the broadcasts that start a session from the shell.
 | `ui/solar/`, `ui/nightsky/`, `ui/horizon/`, `ui/studio/` | Sun AR; Night Sky AR (`NightSkyGpuSky` GPU sky, `NightSkyRenderer` CPU overlay and tap hit test); Offline terrain + `TerrainDebugOverlay` (no standalone Terrain AR screen); Studio. |
 | `ui/forecast/` | Forecast screen (fifth bottom-bar place; the bar scrolls, labels never ellipsized): `ForecastScreen`, `ForecastCharts`, `ForecastViewModel`. |
 | `ui/location/` | Places UI of both AR screens: `PlacesSheet`, `PlacesButton`, `IncomingPlaceSheet`; coordinate field `ui/CoordinateInputField`, shared with Offline terrain. |
-| `site/` (repo root) | https://caelis-app.com: `template.html`, `strings.json`, `assets/`; `scripts/build_site.py` builds untracked `site/dist/`, `pages.yml` deploys from `main`. Screenshots cropped so the top bar (may show coordinates) stays out. |
+| `site/` (repo root) | https://caelis-app.com: `template.html`, `strings.json`, `assets/`; `scripts/build_site.py` builds untracked `site/dist/`, `pages.yml` deploys from `main`. Screenshots show the whole screen, rendered by `design/play-store/render.py`; an AR top bar must never show the real position (the script rewrites it). |
 
 `ShutterAccessibilityService`'s `==== INTEGRATION POINT ====` block holds the only calls into the
 notification and the panel.

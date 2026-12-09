@@ -535,7 +535,10 @@ retrying while the camera is still writing them.
 - **Adding a language** is adding files: `values-xx/` (and `app/src/debug/res/values-xx/`),
   `res/raw-xx/sky_names.tsv` and the language's plural forms in `TranslationParityTest`, which then
   names anything still missing. The store listing, `metadata/android/xx-XX/` with the images rendered
-  from `design/play-store/*.html?lang=xx`, goes live on merge rather than with a release, so it follows
+  from `design/play-store/*.html?lang=xx` (the phone screenshots and the website's phone screens by
+  `python3 design/play-store/render.py --lang xx`, which also rewrites the coordinates in the AR
+  captures' top bar; the language goes into its `LOCALES` too; take the AR captures in a debug build
+  with Settings > Debug > Screenshot mode on, which hides the compass chip), goes live on merge rather than with a release, so it follows
   in a PR of its own once a release speaks the language: the strings PR adds the language to the test's
   `listingPending`, the listing PR removes it. The system's per-app language picker (Android 13+) needs
   nothing more: AGP generates the locale config from the `values-<language>` directories

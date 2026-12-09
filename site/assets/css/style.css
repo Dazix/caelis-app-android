@@ -237,17 +237,35 @@ p { margin: 0; text-wrap: pretty; }
 .hero-visual { position: relative; justify-self: center; perspective: 1200px; }
 
 /* ---------- Phone mockup ---------- */
+/* The phone of the store screenshots (design/play-store/phone-screenshot.html): a generic flat-edged
+   phone, silver rim, black bezel, punch hole and two keys on the right, no logo. The screen is the
+   whole capture at its own 1080 x 2340 shape, rendered by design/play-store/render.py with the
+   coordinates rewritten, so nothing of the app is cropped. Hole and keys are sized from the
+   phone's width (cqw), which changes from section to section. */
 .phone {
-  position: relative; width: min(300px, 70vw);
-  padding: 10px; border-radius: var(--radius-phone);
-  background: linear-gradient(160deg, #2b3157, #0b0f26 60%, #1d2246);
+  position: relative; width: min(300px, 70vw); container-type: inline-size;
+  padding: 4px; border-radius: var(--radius-phone);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 6%, rgba(0, 0, 0, 0) 94%, rgba(0, 0, 0, 0.25)),
+    linear-gradient(90deg, #7f858e 0%, #f3f4f6 2.2%, #b4b9c1 6%, #d9dce1 30%, #c9cdd3 70%, #b4b9c1 94%, #f6f7f9 97.8%, #7a8089 100%);
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 0 0 1px rgba(40, 44, 52, 0.9),
+    0 0 0 1px rgba(255, 255, 255, 0.55) inset,
     0 40px 80px -30px rgba(0, 0, 0, 0.8),
     0 20px 60px -20px rgba(52, 60, 112, 0.7);
 }
-/* The screenshot fills the screen at its own aspect ratio: never cropped, no fake punch hole over the app's header. */
-.phone img { width: 100%; height: auto; aspect-ratio: 540 / 980; border-radius: calc(var(--radius-phone) - 10px); }
+.phone img {
+  display: block; box-sizing: border-box; width: 100%; height: auto; aspect-ratio: 540 / 1170; object-fit: cover;
+  border: 6px solid #050608; border-radius: calc(var(--radius-phone) - 4px); background: #131313;
+}
+.phone::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; right: -0.6cqw; pointer-events: none;
+  background:
+    radial-gradient(circle closest-side, #1d2230 18%, #050608 45%, #050608 88%, transparent 100%)
+      calc(50% - 0.3cqw) 6.6cqw / 3.7cqw 3.7cqw no-repeat,
+    linear-gradient(90deg, #8d939b, #e3e6ea 45%, #7d838b) right 46.7cqw / 0.9cqw 15.6cqw no-repeat,
+    linear-gradient(90deg, #8d939b, #e3e6ea 45%, #7d838b) right 70.8cqw / 0.9cqw 28.3cqw no-repeat;
+}
 .phone-hero { width: min(320px, 74vw); }
 .phone-hero::after, .phone-glow::after {
   content: ""; position: absolute; inset: 12% -18% -6%; z-index: -1; border-radius: 50%;
