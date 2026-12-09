@@ -40,3 +40,10 @@ Invariants that were bugs once in `domain/nightsky/`, `data/nightsky/`, and `ui/
   local name in another script; `LandmarkNames.pick` chooses.
   A new app language goes into `LANGUAGES` in `generate_peaks.py` and the tiles are regenerated under the
   same tag; the format does not change.
+- **A configuration change keeps the view; entering the screen does not.** Changing the app's language,
+  the theme, rotating the phone or resizing the window rebuilds the screen under the same view model;
+  `NightSkyArScreen` then stops the sensors with `keepView` (`Activity.isChangingConfigurations`) and
+  `ViewRestorePolicy` keeps a pan and manual mode at the next start. Every other entry returns to the
+  phone's direction and keeps only the calibration, as before. Dropping the view on a rebuild threw the
+  sky back to where the phone pointed at every language switch (store screenshots) and every turn of
+  the phone (`ViewRestorePolicyTest`).

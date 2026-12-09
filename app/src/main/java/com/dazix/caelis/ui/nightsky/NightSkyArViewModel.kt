@@ -180,6 +180,9 @@ class NightSkyArViewModel(application: Application) : AndroidViewModel(applicati
         true,
     )
 
+    /** Set by [stopSensors] for a configuration change; read once by the next [startSensors]. */
+    private var keepViewOnNextStart = false
+
     @Volatile
     var manualPanAzimuth: Float = 0f
         private set
@@ -2212,16 +2215,17 @@ class NightSkyArViewModel(application: Application) : AndroidViewModel(applicati
     fun startSensors() {
         routingAnimationJob?.cancel()
         routingAnimationJob = null
-        orientationTracker.resumeSensorTracking()
-        // Drop the pan, keep the calibration: returning to the screen must not silently undo the
-        // alignment the user did last time.
-        panAzimuthOffset.value = orientationTracker.calibrationAzimuthOffsetDeg
-        panPitchOffset.value = orientationTracker.calibrationPitchOffsetDeg
-        if (!isSensorTrackingEnabled.value) {
-            setSensorTrackingEnabled(true)
-        } else {
-            orientationTracker.start()
+        val start = ViewRestorePolicy.onStart(keepViewOnNextStart, isSensorTrackingEnabled.value)
+        keepViewOnNextStart = false
+        if (start.dropPan) {
+            orientationTracker.resumeSensorTracking()
+            // Drop the pan, keep the calibration: returning to the screen must not silently undo the
+            // alignment the user did last time.
+            panAzimuthOffset.value = orientationTracker.calibrationAzimuthOffsetDeg
+            panPitchOffset.value = orientationTracker.calibrationPitchOffsetDeg
         }
+        if (start.enableSensors) setSensorTrackingEnabled(true)
+        if (start.startTracker) orientationTracker.start()
         locationProvider.startUpdates()
         // The terrain profile is one slot for the whole app and Sun AR may have filled it with another
         // place: the screen in front asks for its own again (stored, so instant on return).
@@ -2253,7 +2257,13 @@ class NightSkyArViewModel(application: Application) : AndroidViewModel(applicati
         viewModelScope.launch { placeRepository.setSync(sync, PlaceScreen.NIGHT_SKY) }
     }
 
-    fun stopSensors() {
+    /**
+     * [keepView]: the screen is only being rebuilt for a configuration change (an app language
+     * switched for store screenshots dropped the pan every time), so the next [startSensors] keeps a
+     * pan or manual mode instead of returning to the phone's direction.
+     */
+    fun stopSensors(keepView: Boolean = false) {
+        keepViewOnNextStart = keepView
         routingAnimationJob?.cancel()
         routingAnimationJob = null
         orientationTracker.stop()

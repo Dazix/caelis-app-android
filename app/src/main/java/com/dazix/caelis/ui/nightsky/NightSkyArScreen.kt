@@ -89,6 +89,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import com.dazix.caelis.ui.findActivity
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -330,10 +331,13 @@ fun NightSkyArScreen(
         }
     }
 
+    val activity = LocalContext.current.findActivity()
     DisposableEffect(lifecycleOwner) {
         viewModel.startSensors()
         onDispose {
-            viewModel.stopSensors()
+            // A configuration change (the app's language, dark theme, rotation) rebuilds the screen
+            // under the same view model; the sky the user panned to stays where it was.
+            viewModel.stopSensors(keepView = activity?.isChangingConfigurations == true)
         }
     }
 

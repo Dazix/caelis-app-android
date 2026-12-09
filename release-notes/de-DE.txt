@@ -6,3 +6,4 @@ Studio: Serie entfernen; leere Serien am Ende
 Sonne AR: größere Schrift, flüssiger; goldene und blaue Stunde; Bahnen ausblendbar
 Gelände sofort nach Verlassen eines Orts; Gipfelnamen in Ihrer Sprache
 Neuer Tab Vorhersage: Sonne, Nebel, Nachthimmel, Polarlicht für 7 Tage (online mit Zustimmung)
+Nachthimmel: verschobene Ansicht bleibt nach Drehen oder Sprachwechsel
