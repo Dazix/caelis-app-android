@@ -528,7 +528,9 @@ fun SunArScreen(
                 onClick = openInfoSheet,
             )
             if (isSearchingForSkyline) SkylineSearchChip()
-            com.dazix.caelis.ui.HeadingStatusChip(state = headingState)
+            if (!uiState.debugPreferences.hidesHeadingChip(com.dazix.caelis.BuildConfig.DEBUG)) {
+                com.dazix.caelis.ui.HeadingStatusChip(state = headingState)
+            }
             com.dazix.caelis.ui.PoseSourceChip(indicator = poseIndicator, arCoreConsented = arCoreConsented)
         }
 
