@@ -72,28 +72,29 @@
   </div>
 </div>
 <script>
-// Each shot: source screenshot (1080 x ~2340), shown whole. The AR captures come edited by
-// render.py from build/store/edited/ (run it first): their top bar's coordinates are erased and
-// rewritten here as `coord` (x of the first glyph and baseline in the capture's pixels, text), a
-// public place near where they were taken, and the compass banner is cut out. Never point an AR
-// shot at raw/: the top bar there says where the user stood.
-// {lang} is the listing's language: every listing shows the app in its own language. raw/<lang>/
-// holds the night-sky captures from the phone (manual mode, 278°/+26° at 1x and 246°/+29° at 0.6x,
-// virtual time 22:00 on 2026-11-05) and the app screens rendered by StoreListingScreenshotsTest.
-// The Sun AR shot needs daylight and is still one Czech capture for every language.
-// forecast.png: the Forecast screen on the phone for Ještěd (1012 m) on 2026-12-05, one capture per
-// app language (`cmd locale set-app-locales`), the status bar cut off (rows 0-119).
+// Each shot: source screenshot (1080 x ~2340), shown whole. {lang} is the listing's language: every
+// listing shows the app in its own language. raw/<lang>/ holds the app screens rendered by
+// StoreListingScreenshotsTest and captures from the phone, one per app language
+// (`cmd locale set-app-locales`), taken in a debug build with Settings > Debug > Screenshot mode on:
+// - night-sky-*.png: Night Sky under the saved place "Rozhledna Císařský kámen" (the top bar shows
+//   its name, never the phone's position), panned by hand (a language switch keeps the pan), virtual
+//   time; 2026-12-09.
+// - forecast.png: the Forecast screen for the same place on 2026-12-09; render.py cuts the status
+//   bar off into build/store/edited/.
+// The Sun AR shot needs daylight and is still the old Czech capture for every language, edited by
+// render.py: its top bar's coordinates are erased and rewritten here as `coord` (x of the first
+// glyph and baseline in the capture's pixels, text), a public place, and its compass banner is cut
+// out. Never point such a capture at raw/ or docs/ directly: its top bar says where the user stood.
 const EDITED = '../../build/store/edited/';
-const NIGHT_PLACE = '50.73° N, 14.98° E';  // Ještěd, as in the forecast shot
 const SUN_PLACE = '50.09° N, 14.42° E';    // Old Town Square, Prague
 const SHOTS = [
-  { src: EDITED + '{lang}/night-sky-cygnus.png', coord: [417, 145, NIGHT_PLACE],
+  { src: 'raw/{lang}/night-sky-cygnus.png',
     cs: ['Hvězdy přesně tam,<br>kde <em>svítí</em>', '88 souhvězdí, planety a Messierovy objekty v rozšířené realitě'],
     en: ['Stars right where<br>they <em>shine</em>', '88 constellations, planets and Messier objects in AR'],
     sk: ['Hviezdy presne tam,<br>kde <em>svietia</em>', '88 súhvezdí, planéty a Messierove objekty v rozšírenej realite'],
     pl: ['Gwiazdy dokładnie tam,<br>gdzie <em>świecą</em>', '88 gwiazdozbiorów, planety i obiekty Messiera w AR'],
     de: ['Sterne genau dort,<br>wo sie <em>leuchten</em>', '88 Sternbilder, Planeten und Messier-Objekte in AR'] },
-  { src: EDITED + '{lang}/night-sky-pegasus.png', coord: [417, 145, NIGHT_PLACE],
+  { src: 'raw/{lang}/night-sky-pegasus.png',
     cs: ['<em>Skutečný</em> horizont<br>s názvy vrcholů', 'Terén z výškového modelu, funguje i bez signálu'],
     en: ['The <em>real</em> horizon,<br>with peak names', 'Terrain from an elevation model, works with no signal'],
     sk: ['<em>Skutočný</em> horizont<br>s názvami vrcholov', 'Terén z výškového modelu, funguje aj bez signálu'],
@@ -123,7 +124,7 @@ const SHOTS = [
     sk: ['Časozber aj <em>klepanie</em><br>v akejkoľvek aplikácii', 'Presný rozvrh bez driftu, automatické zastavenie'],
     pl: ['Timelapse i <em>stukanie</em><br>w dowolnej aplikacji', 'Dokładny harmonogram bez dryfu, automatyczne zatrzymanie'],
     de: ['Zeitraffer oder <em>Tippen</em><br>in jeder App', 'Driftfreier Zeitplan, automatischer Stopp'] },
-  { src: 'raw/{lang}/forecast.png',
+  { src: EDITED + '{lang}/forecast.png',
     cs: ['Kdy se vyplatí<br>vyrazit <em>fotit</em>', 'Západ slunce, mlha, hvězdy a polární záře na 7 dní'],
     en: ['When it is worth<br>going out to <em>shoot</em>', 'Sunsets, fog, stars and aurora for 7 days ahead'],
     sk: ['Kedy sa oplatí<br>vyraziť <em>fotiť</em>', 'Západ slnka, hmla, hviezdy a polárna žiara na 7 dní'],

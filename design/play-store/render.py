@@ -4,10 +4,12 @@
     python3 design/play-store/render.py            # everything
     python3 design/play-store/render.py --lang cs  # one language
 
-1. The AR captures are edited into build/store/edited/ (git-ignored): the coordinates in the top
-   bar are erased (phone-screenshot.html writes a public place in their stead) and the compass
-   banner under it is cut out. The captures are shown whole now, in a phone frame, and the top bar
-   carried the position where they were taken.
+1. Captures that need it are edited into build/store/edited/ (git-ignored). The night-sky ones need
+   nothing: they are taken under a saved place, whose name the top bar shows, with the debug
+   build's screenshot mode on (no compass chip). The old Sun AR capture still carries the position
+   where it was taken and a compass banner: the coordinates are erased (phone-screenshot.html
+   writes a public place in their stead) and the banner is cut out, until it is taken again the
+   same way. The forecast captures lose the status bar.
 2. Headless Chrome renders phone-screenshot.html: ?i=&lang= for the store listing (1080 x 1920,
    into metadata/android/<locale>/images/phoneScreenshots/), ?screen=1 for the bare edited screen
    (1080 x 2340), saved as site/assets/img/<name>-<lang>-{1080,540}.webp; the website draws its own
@@ -40,12 +42,7 @@ OUTPUTS = [
     (5, '07-setup', 'setup'),
 ]
 
-# The AR captures and where their compass banner lies (rows cut out, the same in every language:
-# the banner's two lines fit in each).
-AR = {
-    'night-sky-cygnus': (256, 388),
-    'night-sky-pegasus': (256, 388),
-}
+STATUS_BAR = 120  # rows of the status bar at the top of a forecast capture
 SUN_AR = REPO / 'docs' / 'screenshots' / '09_sun_ar_trajectory.png'
 SUN_AR_CUT = (258, 342)
 TAIL = 70  # rows at the bottom, under the last control, stretched to keep the capture's height
@@ -131,8 +128,9 @@ def main():
 
     edit(SUN_AR, EDITED / 'sun-ar.png', SUN_AR_CUT)
     for lang in langs:
-        for name, banner in AR.items():
-            edit(HERE / 'raw' / lang / f'{name}.png', EDITED / lang / f'{name}.png', banner)
+        im = Image.open(HERE / 'raw' / lang / 'forecast.png').convert('RGB')
+        (EDITED / lang).mkdir(parents=True, exist_ok=True)
+        im.crop((0, STATUS_BAR, im.width, im.height)).save(EDITED / lang / 'forecast.png')
 
     browser = chrome()
     with tempfile.TemporaryDirectory() as tmp:
