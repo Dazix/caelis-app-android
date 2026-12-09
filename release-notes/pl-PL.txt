@@ -6,3 +6,4 @@ Studio: serię można usunąć; puste są na końcu
 Słońce AR: większe napisy, płynniej; złota i niebieska godzina z czasami; drogi do ukrycia
 Teren zaraz po opuszczeniu miejsca; nazwy szczytów w Twoim języku
 Nowa karta Prognoza: wschód, zachód, mgła, nocne niebo i zorza na 7 dni (online za zgodą)
+Nocne niebo: przesunięty widok zostaje po obrocie lub zmianie języka

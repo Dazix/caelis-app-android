@@ -74,7 +74,7 @@
     <string name="forecast_fog_wind">Vítr až %1$.1f m/s</string>
     <string name="forecast_fog_visibility">Viditelnost v modelu od %1$.1f km</string>
     <string name="forecast_fog_peak">Nejspíš kolem %1$s</string>
-    <string name="forecast_fog_sea">Moře mlhy</string>
+    <string name="forecast_fog_sea">Inverze</string>
     <string name="forecast_fog_layer_top">Horní hranice vrstvy kolem %1$d m</string>
     <string name="forecast_fog_inversion_yes">Teplotní inverze: ano</string>
     <string name="forecast_fog_inversion_no">Teplotní inverze: ne</string>
@@ -83,7 +83,7 @@
     <string name="forecast_fog_sea_no_elevation">Nehodnoceno: výška tohoto místa není známá. Otevřete ho ve Slunci AR se zapnutým terénem.</string>
     <string name="forecast_fog_sea_too_low">Nehodnoceno: místo není dost vysoko nad okolím, aby se dalo dívat na mlhu shora.</string>
     <string name="forecast_fog_sea_no_profile">Nehodnoceno: model tu nemá výškový profil.</string>
-    <string name="forecast_info_fog">Ranní mlha vzniká, když se vzduch u země ochladí na rosný bod: jasná, bezvětrná noc a malý rozdíl teploty a rosného bodu (pod 1,5 °C je velmi pravděpodobná). Viditelnost v modelu pod 1 km už znamená mlhu, modely ale tenkou přízemní mlhu často přehlédnou. Moře mlhy je vrstva mlhy nebo nízké oblačnosti viděná shora: vlhký vzduch v údolí, nad ním suchý a teplotní inverze, která ho drží, a vaše stanoviště nad její horní hranicí. Moře mlhy se hledá v údolích do 7 km kolem místa.</string>
+    <string name="forecast_info_fog">Ranní mlha vzniká, když se vzduch u země ochladí na rosný bod: jasná, bezvětrná noc a malý rozdíl teploty a rosného bodu (pod 1,5 °C je velmi pravděpodobná). Viditelnost v modelu pod 1 km už znamená mlhu, modely ale tenkou přízemní mlhu často přehlédnou. Inverze (moře mlhy) je vrstva mlhy nebo nízké oblačnosti viděná shora: vlhký vzduch v údolí, nad ním suchý a teplotní inverze, která ho drží, a vaše stanoviště nad její horní hranicí. Inverze se hledá v údolích do 7 km kolem místa.</string>
 
     <string name="forecast_night_title">Noční obloha</string>
     <string name="forecast_night_dark">Astronomická tma %1$s – %2$s</string>

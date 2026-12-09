@@ -6,3 +6,4 @@ Studio: sérii lze odebrat; prázdné jsou na konci
 Slunce AR: větší popisky, plynulejší pohyb; zlatá a modrá hodinka s časy; skrytí drah
 Terén hned po opuštění místa; názvy vrcholů ve vašem jazyce
 Nová záložka Předpověď: východ, západ, mlha, noční obloha, polární záře na 7 dní (online se souhlasem)
+Noční obloha: posunutý pohled zůstane i po otočení nebo změně jazyka; „Moře mlhy“ je nově „Inverze“
