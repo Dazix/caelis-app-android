@@ -545,7 +545,7 @@
     <string name="horizon_notif_failed">Horyzont terenu niedostępny</string>
 
     <string name="horizon_attribution_title">Źródła danych o terenie i szczytach</string>
-    <string name="horizon_attribution_body">Wysokości terenu pochodzą z Tilezen Terrain Tiles w programie AWS Open Data, które łączą:\n\n• dane 3DEP, SRTM i GMTED2010 dzięki uprzejmości U.S. Geological Survey\n• DOC/NOAA/NESDIS/NCEI — National Centers for Environmental Information\n• © Kartverket (CC BY 4.0)\n• Produced using Copernicus data and information funded by the European Union — warstwy EU-DEM\n• © Commonwealth of Australia (Geoscience Australia) 2017 (CC BY 4.0)\n• Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government\n• Contains information licensed under the Open Government Licence – Canada\n• © Environment Agency copyright and/or database right 2015\n• © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich\n• Źródło: INEGI, Continental relief, 2016\n\nModel opisuje nagą ziemię: zna wzgórza, ale nie drzewa ani budynki na nich.\n\nNazwy i wysokości szczytów: © współtwórcy OpenStreetMap, dostępne na licencji Open Database Licence (ODbL, openstreetmap.org/copyright), rozpowszechniane jako wycinki map przez mapsforge.</string>
+    <string name="horizon_attribution_body">Wysokości terenu pochodzą z Tilezen Terrain Tiles w programie AWS Open Data, które łączą:\n\n• dane 3DEP, SRTM i GMTED2010 dzięki uprzejmości U.S. Geological Survey\n• DOC/NOAA/NESDIS/NCEI — National Centers for Environmental Information\n• © Kartverket (CC BY 4.0)\n• Produced using Copernicus data and information funded by the European Union — warstwy EU-DEM\n• © Commonwealth of Australia (Geoscience Australia) 2017 (CC BY 4.0)\n• Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government\n• Contains information licensed under the Open Government Licence – Canada\n• © Environment Agency copyright and/or database right 2015\n• © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich\n• Źródło: INEGI, Continental relief, 2016\n\nModel opisuje nagą ziemię: zna wzgórza, ale nie drzewa ani budynki na nich.\n\nNazwy i wysokości szczytów: © współtwórcy OpenStreetMap, dostępne na licencji Open Database Licence (ODbL, openstreetmap.org/copyright), rozpowszechniane jako wycinki map przez mapsforge.\n\nMapa podkładowa wyboru terenu offline: Natural Earth (domena publiczna, naturalearthdata.com).</string>
     <string name="sun_ar_max_elevation">Maksymalna wysokość</string>
     <string name="sun_ar_current_elevation">Wysokość</string>
     <string name="sun_ar_current_azimuth">Azymut</string>
@@ -873,10 +873,9 @@
     <string name="offline_terrain_coords_example_ddm">50° 04.530\' N, 14° 26.268\' E</string>
     <string name="offline_terrain_coords_parsed_preview">Szer.: %1$.4f° · Dł.: %2$.4f°</string>
     <string name="offline_terrain_use_current_location">Użyj bieżącego GPS</string>
-    <string name="offline_terrain_radius_label">Promień</string>
     <string name="offline_terrain_radius_km">%1$d km</string>
-    <string name="offline_terrain_estimate_summary">Kafelki: %1$d · łącznie %2$s (do pobrania %3$s)</string>
-    <string name="offline_terrain_estimate_all_cached">Kafelki: %1$d · %2$s (wszystkie już na urządzeniu)</string>
+    <string name="offline_terrain_estimate_summary">%1$s · łącznie %2$s (do pobrania ≈ %3$s)</string>
+    <string name="offline_terrain_estimate_all_cached">%1$s · %2$s (wszystkie już na urządzeniu)</string>
     <string name="offline_terrain_download_btn">Pobierz region offline</string>
     <string name="offline_terrain_downloading">Pobieranie %1$s: kafelek %2$d z %3$d (%4$d%%)…</string>
     <string name="offline_terrain_download_complete">Region „%1$s” zapisano pomyślnie</string>
@@ -885,7 +884,7 @@
     <string name="offline_terrain_saved_regions_title">Zapisane regiony offline</string>
     <string name="offline_terrain_saved_empty">Nie zapisano jeszcze żadnych regionów offline. Pobierz teren z wyprzedzeniem powyżej na wyjazdy bez zasięgu.</string>
     <string name="offline_terrain_region_details">%1$.2f°, %2$.2f° · promień %3$d km</string>
-    <string name="offline_terrain_region_tiles_info">Kafelki: %1$d · %2$s</string>
+    <string name="offline_terrain_region_tiles_info">%1$s · %2$s</string>
     <string name="offline_terrain_delete_title">Usunąć region offline?</string>
     <string name="offline_terrain_delete_message">Usunąć region „%1$s”? Kafelki wysokości niewspółdzielone z innymi regionami zostaną usunięte.</string>
     <string name="offline_terrain_delete_confirm">Usuń</string>
@@ -952,12 +951,53 @@
     <string name="ar_align_disabled_virtual">Wyrównanie jest wyłączone dla miejsca wirtualnego: nie ma prawdziwego horyzontu ani nieba, do którego można wyrównać.</string>
     <string name="incoming_place_share_label">Miejsce w Caelis</string>
     <string name="incoming_place_title">Miejsce z innej aplikacji</string>
-    <string name="incoming_place_subtitle">Zapisz je jako miejsce wirtualne albo pobierz jego teren do użytku offline.</string>
+    <string name="incoming_place_subtitle">Wybierz, co z nim zrobić: zapisać jako miejsce wirtualne, pobrać jego teren do użytku offline albo jedno i drugie.</string>
+    <string name="incoming_place_name_needed">Do zapisania miejsca potrzebna jest nazwa.</string>
     <string name="incoming_place_short_link">To skrócony link. Współrzędne są tylko na serwerze mapy, a Caelis go nie otwiera. Udostępnij raczej współrzędne miejsca lub pełny link albo wpisz je poniżej.</string>
     <string name="incoming_place_not_found">W udostępnionym tekście nie ma współrzędnych. Wpisz lub wklej je poniżej.</string>
     <string name="incoming_place_save">Zapisz jako miejsce wirtualne</string>
-    <string name="incoming_place_save_hint">Wybierzesz je przyciskiem mapy w Śledzeniu Słońca lub w Nocnym niebie.</string>
     <string name="incoming_place_prefetch">Pobierz teren offline</string>
-    <string name="incoming_place_prefetch_hint">Otwiera Teren offline z wypełnionym miejscem; promień wybierzesz tam.</string>
     <string name="incoming_place_saved">Zapisano miejsce %1$s</string>
+    <string name="incoming_place_continue">Dalej</string>
+    <string name="places_download_terrain_named">Pobierz teren dla %1$s</string>
+    <string name="offline_map_title">Wybierz region</string>
+    <!-- Row label of a user map file whose provider gave no name. -->
+    <string name="offline_map_style_circle">Koło</string>
+    <string name="offline_map_style_tiles">Kafelki</string>
+    <string name="offline_map_style_group">Sposób wyboru</string>
+    <plurals name="offline_tile_count">
+        <item quantity="one">%1$d kafelek</item>
+        <item quantity="few">%1$d kafelki</item>
+        <item quantity="many">%1$d kafelków</item>
+        <item quantity="other">%1$d kafelka</item>
+    </plurals>
+    <string name="offline_map_summary">%1$s · ≈ %2$s do pobrania</string>
+    <string name="offline_map_summary_on_device">%1$s · wszystko już na urządzeniu</string>
+    <string name="offline_map_summary_none">Nic jeszcze nie wybrano</string>
+    <string name="offline_map_done">Gotowe</string>
+    <string name="offline_map_zoom_hint">Przybliż mapę, aby wybierać kafelki</string>
+    <string name="offline_map_circle_hint">Dotknij mapy, aby ustawić środek. Przeciągnij uchwyt, aby zmienić promień.</string>
+    <string name="offline_map_tiles_hint">Dotknij kafelka, aby go wybrać. Przytrzymaj i przeciągnij, aby zaznaczyć kilka.</string>
+    <string name="offline_map_handle_desc">Uchwyt promienia, %1$d km</string>
+    <string name="offline_map_radius_more">Zwiększ promień</string>
+    <string name="offline_map_radius_less">Zmniejsz promień</string>
+    <string name="offline_map_canvas_desc">Mapa do wyboru regionu. Współrzędne można też wpisać na poprzednim ekranie.</string>
+    <string name="offline_map_loading">Wczytuję mapę…</string>
+    <string name="offline_map_load_failed">Nie udało się wczytać mapy. Wpisz współrzędne na poprzednim ekranie.</string>
+    <string name="offline_map_legend">Wypełnione: wybrane · kreskowane: już na urządzeniu</string>
+    <string name="offline_terrain_selection_label">Obszar</string>
+    <string name="offline_terrain_selection_circle">Koło %1$d km wokół %2$.2f°, %3$.2f°</string>
+    <string name="offline_terrain_selection_none">Nie wybrano jeszcze obszaru</string>
+    <string name="offline_terrain_choose_on_map">Wybierz na mapie</string>
+    <string name="offline_terrain_download_hint">Wpisz nazwę i wybierz obszar do pobrania.</string>
+    <string name="offline_terrain_confirm_title">Pobrać teren?</string>
+    <string name="offline_terrain_confirm_checking">Sprawdzam rozmiar pobierania…</string>
+    <string name="offline_terrain_confirm_download_exact">Do pobrania: %1$s</string>
+    <string name="offline_terrain_confirm_download_approx">Do pobrania: ≈ %1$s (szacunek)</string>
+    <string name="offline_terrain_confirm_disk">Zajmie %1$s na urządzeniu, wolne: %2$s</string>
+    <string name="offline_terrain_confirm_strong">Bardzo duże pobieranie (ponad 1 GB). Użyj Wi-Fi i sprawdź wolne miejsce.</string>
+    <string name="offline_terrain_confirm_no_space">Za mało miejsca: potrzeba %1$s, wolne %2$s. Wybierz mniej kafelków lub zwolnij miejsce.</string>
+    <string name="offline_terrain_confirm_nothing">Nie ma czego pobierać: wszystkie kafelki są już na urządzeniu lub w pamięci podręcznej.</string>
+    <string name="offline_terrain_confirm_check_failed">Nie udało się sprawdzić rozmiaru, to jest szacunek.</string>
+    <string name="offline_terrain_confirm_start">Pobierz</string>
 </resources>

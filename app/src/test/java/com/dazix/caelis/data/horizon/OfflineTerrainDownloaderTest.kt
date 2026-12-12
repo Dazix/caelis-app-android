@@ -6,6 +6,7 @@ import com.dazix.caelis.domain.horizon.DemTileKey
 import com.dazix.caelis.domain.horizon.LandmarkPeak
 import com.dazix.caelis.domain.horizon.LandmarkTileCodec
 import com.dazix.caelis.domain.horizon.OfflineRegion
+import com.dazix.caelis.domain.map.TileSelection
 import java.io.File
 import java.io.OutputStream
 import kotlinx.coroutines.runBlocking
@@ -35,6 +36,8 @@ class OfflineTerrainDownloaderTest {
     // LandmarkSource fetches a few tiles at once on Dispatchers.IO, so the stub is called concurrently.
     private val landmarkKeys: MutableList<DemTileKey> = java.util.Collections.synchronizedList(mutableListOf())
     private var landmarkServerDown = false
+    private val announcedLengths = mutableMapOf<DemTileKey, Long>()
+    private val lengthAsked = mutableListOf<DemTileKey>()
     private lateinit var landmarkDir: File
 
     @Before
@@ -50,6 +53,8 @@ class OfflineTerrainDownloaderTest {
         }
         downloadedKeys.clear()
         landmarkKeys.clear()
+        announcedLengths.clear()
+        lengthAsked.clear()
         landmarkServerDown = false
         landmarkDir = File(context.cacheDir, "landmarks").apply { deleteRecursively() }
 
@@ -67,6 +72,11 @@ class OfflineTerrainDownloaderTest {
                 val validTileBytes = ByteArray(1201 * 1201 * 2)
                 out.write(validTileBytes)
                 onProgress?.invoke(validTileBytes.size.toLong(), validTileBytes.size.toLong())
+            }
+
+            override suspend fun contentLength(key: DemTileKey): Long {
+                lengthAsked.add(key)
+                return announcedLengths[key] ?: UNKNOWN_LENGTH
             }
 
             override suspend fun downloadLandmarks(key: DemTileKey, out: OutputStream): Boolean {
@@ -102,7 +112,7 @@ class OfflineTerrainDownloaderTest {
         // tile2 is in volatile cache
         File(cacheDir, tile2.fileName).writeBytes(ByteArray(1201 * 1201 * 2))
 
-        val estimate = offlineDownloader.estimate(50.5, 14.5, 50)
+        val estimate = offlineDownloader.estimate(TileSelection.Circle(50.5, 14.5, 50).tiles())
         assertTrue(estimate.requiredTiles.contains(tile1))
         assertTrue(estimate.promoteFromCache.contains(tile2) || !estimate.needNetworkDownload.contains(tile1))
     }
@@ -111,7 +121,7 @@ class OfflineTerrainDownloaderTest {
     fun `downloadRegion promotes cached tile to offline storage without network download`() = runBlocking {
         val targetLat = 50.5
         val targetLon = 14.5
-        val required = OfflineRegion.tilesFor(targetLat, targetLon, 20)
+        val required = TileSelection.Circle(targetLat, targetLon, 20).tiles().toList()
         assertEquals(1, required.size)
         val key = required.first()
 
@@ -121,7 +131,7 @@ class OfflineTerrainDownloaderTest {
         }
         assertTrue(cacheFile.exists())
 
-        val result = offlineDownloader.downloadRegion("Prague Area", targetLat, targetLon, 20)
+        val result = offlineDownloader.downloadRegion("Prague Area", OfflineRegion.Shape.Circle(targetLat, targetLon, 20), TileSelection.Circle(targetLat, targetLon, 20).tiles().toList())
         assertTrue(result.isSuccess)
 
         // Network should NOT have been hit for key
@@ -141,10 +151,10 @@ class OfflineTerrainDownloaderTest {
     fun `downloadRegion downloads missing tile via downloader when not in cache or offline`() = runBlocking {
         val targetLat = 69.3
         val targetLon = 17.5
-        val required = OfflineRegion.tilesFor(targetLat, targetLon, 20)
+        val required = TileSelection.Circle(targetLat, targetLon, 20).tiles().toList()
         val key = required.first()
 
-        val result = offlineDownloader.downloadRegion("Senja", targetLat, targetLon, 20)
+        val result = offlineDownloader.downloadRegion("Senja", OfflineRegion.Shape.Circle(targetLat, targetLon, 20), TileSelection.Circle(targetLat, targetLon, 20).tiles().toList())
         assertTrue(result.isSuccess)
 
         // Downloader should have been called
@@ -164,9 +174,9 @@ class OfflineTerrainDownloaderTest {
             setLastModified(System.currentTimeMillis() - 60 * 60 * 1000L)
         }
         val live = File(offlineDir, "N11E011-inflight.part").apply { writeBytes(ByteArray(5)) }
-        val key = OfflineRegion.tilesFor(69.3, 17.5, 20).first()
+        val key = TileSelection.Circle(69.3, 17.5, 20).tiles().toList().first()
 
-        assertTrue(offlineDownloader.downloadRegion("Senja", 69.3, 17.5, 20).isSuccess)
+        assertTrue(offlineDownloader.downloadRegion("Senja", OfflineRegion.Shape.Circle(69.3, 17.5, 20), TileSelection.Circle(69.3, 17.5, 20).tiles().toList()).isSuccess)
 
         assertFalse(stale.exists())
         assertTrue("another download may still be writing it", live.exists())
@@ -177,9 +187,9 @@ class OfflineTerrainDownloaderTest {
 
     @Test
     fun `downloadRegion also fetches the peak tiles of the region`() = runBlocking {
-        val keys = OfflineRegion.tilesFor(69.3, 17.5, 20)
+        val keys = TileSelection.Circle(69.3, 17.5, 20).tiles().toList()
 
-        assertTrue(offlineDownloader.downloadRegion("Senja", 69.3, 17.5, 20).isSuccess)
+        assertTrue(offlineDownloader.downloadRegion("Senja", OfflineRegion.Shape.Circle(69.3, 17.5, 20), TileSelection.Circle(69.3, 17.5, 20).tiles().toList()).isSuccess)
 
         assertEquals(keys.toSet(), landmarkKeys.toSet())
         keys.forEach { assertTrue("peak tile ${it.name} is cached", File(landmarkDir, "${it.name}.peaks").isFile) }
@@ -188,13 +198,80 @@ class OfflineTerrainDownloaderTest {
     @Test
     fun `a failing peak server never fails the region download`() = runBlocking {
         landmarkServerDown = true
-        val keys = OfflineRegion.tilesFor(69.3, 17.5, 20)
+        val keys = TileSelection.Circle(69.3, 17.5, 20).tiles().toList()
 
-        val result = offlineDownloader.downloadRegion("Senja", 69.3, 17.5, 20)
+        val result = offlineDownloader.downloadRegion("Senja", OfflineRegion.Shape.Circle(69.3, 17.5, 20), TileSelection.Circle(69.3, 17.5, 20).tiles().toList())
 
         assertTrue("terrain must still arrive", result.isSuccess)
         keys.forEach { assertTrue(File(offlineDir, it.fileName).exists()) }
         assertEquals("every peak tile was tried", keys.size, landmarkKeys.size)
         assertEquals(emptyList<String>(), landmarkDir.listFiles().orEmpty().map { it.name })
+    }
+
+    @Test
+    fun `a hand-picked tile set is downloaded as chosen and saved as a tile set`() = runBlocking {
+        val tiles = listOf(DemTileKey(46, 11), DemTileKey(48, 11))
+
+        val region = offlineDownloader.downloadRegion("Alpy", OfflineRegion.Shape.TileSet, tiles).getOrThrow()
+
+        assertEquals(OfflineRegion.Shape.TileSet, region.shape)
+        assertEquals("the gap tile is not invented", tiles, region.requiredTiles)
+        assertEquals(tiles.toSet(), downloadedKeys.toSet())
+        assertEquals(repository.offlineRegions.value.single().requiredTiles, tiles)
+    }
+
+    @Test
+    fun `estimate sizes the network share by the compressed average and the disk by the unpacked grid`() {
+        val offline = DemTileKey(50, 14)
+        val cached = DemTileKey(50, 15)
+        val missing = DemTileKey(50, 16)
+        File(offlineDir, offline.fileName).writeBytes(ByteArray(1201 * 1201 * 2))
+        File(cacheDir, cached.fileName).writeBytes(ByteArray(10))
+
+        val estimate = offlineDownloader.estimate(listOf(offline, cached, missing))
+
+        assertEquals(listOf(cached), estimate.promoteFromCache)
+        assertEquals(listOf(missing), estimate.needNetworkDownload)
+        assertEquals(OfflineTerrainDownloader.AVERAGE_COMPRESSED_TILE_BYTES, estimate.estimatedNetworkBytes)
+        assertEquals(
+            1201L * 1201 * 2 + 2 * OfflineTerrainDownloader.DISK_TILE_BYTES,
+            estimate.estimatedTotalBytes,
+        )
+    }
+
+    @Test
+    fun `the average compressed size is below the unpacked size it used to be confused with`() {
+        assertTrue(OfflineTerrainDownloader.AVERAGE_COMPRESSED_TILE_BYTES in 1_000_000L..20_000_000L)
+        assertTrue(OfflineTerrainDownloader.DISK_TILE_BYTES > 25_000_000L)
+    }
+
+    @Test
+    fun `exactLength sums the announced lengths of tiles that need the network only`() = runBlocking {
+        val offline = DemTileKey(50, 14)
+        val cached = DemTileKey(50, 15)
+        val a = DemTileKey(50, 16)
+        val b = DemTileKey(50, 17)
+        File(offlineDir, offline.fileName).writeBytes(ByteArray(1201 * 1201 * 2))
+        File(cacheDir, cached.fileName).writeBytes(ByteArray(10))
+        announcedLengths[a] = 7_000_000L
+        announcedLengths[b] = 3_000_000L
+
+        assertEquals(10_000_000L, offlineDownloader.exactLength(listOf(offline, cached, a, b)))
+        assertEquals("already stored tiles cost no request", listOf(a, b), lengthAsked)
+    }
+
+    @Test
+    fun `exactLength is null when one tile announces no length`() = runBlocking {
+        val a = DemTileKey(50, 16)
+        val b = DemTileKey(50, 17)
+        announcedLengths[a] = 7_000_000L
+
+        assertEquals(null, offlineDownloader.exactLength(listOf(a, b)))
+    }
+
+    @Test
+    fun `exactLength of nothing to fetch is zero and asks nobody`() = runBlocking {
+        assertEquals(0L, offlineDownloader.exactLength(emptyList()))
+        assertTrue(lengthAsked.isEmpty())
     }
 }

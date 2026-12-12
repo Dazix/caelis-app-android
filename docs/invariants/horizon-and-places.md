@@ -149,3 +149,47 @@ Invariants that were bugs once in `domain/horizon/`, `data/horizon/`, `domain/lo
   SystemUI suppresses the status bar icon by default. `IMPORTANCE_DEFAULT` with `setSound(null, null)`
   and `enableVibration(false)` guarantees visibility in the status bar next to the clock while keeping
   the download and compute operations completely silent.
+- **An offline circle is the tiles it intersects, not its bounding box.** `TileSelection.Circle` keeps a
+  1-degree tile only when the tile's nearest point to the centre lies within the radius (great-circle); the
+  old `tilesFor` took the box around the circle and downloaded the corners the circle never touches,
+  26 MB each on disk. Longitude wraps in `DemTileKey`, so a circle or a painted selection across 180
+  degrees works. A region already stored is never recomputed: `requiredTiles` is authoritative, its tiles
+  are on disk and deleting a region counts what other regions still share.
+- **The size estimate is three numbers, each from its own source.** The network figure is shown as
+  approximate ("≈"): tiles missing from `dem_offline/` and the cache times the average compressed size
+  (`AVERAGE_COMPRESSED_TILE_BYTES`, measured from `Content-Length` over varied terrain: 2.8 to 17.4 MB;
+  one flat 1201-sample size under-stated mountains up to six times). The exact figure comes only in the
+  confirm dialog, from `DemTileDownloader.contentLength` (HEAD, same file, consent per call); when HEAD
+  gives no length the dialog keeps the "≈" estimate and asks for nothing more. Disk is tiles x the 1
+  arc-second grid (3601 x 3601 x 2 bytes), shown only in that dialog and checked against free space; a
+  selection that does not fit is refused with the reason. The dialog always appears, and `DownloadGate`
+  and `confirmAboveMb` do not apply to it: starting the download is the user's explicit act.
+- **Sea tiles are not removed from a selection.** They download (HTTP 200, a full grid of zeros, 0.16 MB
+  compressed) and take 26 MB on disk, but a coastal profile needs them: a ray with no data ends and a
+  profile under `MIN_USABLE_SAMPLES` is refused. Do not "optimise" them away.
+- **The built-in map never touches the network.** `basemap.bin` (Natural Earth, public domain) is an app
+  resource drawn with Compose Canvas in Web Mercator (`domain/map/WebMercator`); there is no tile source
+  of any kind and `NetworkIsolationTest` still lists exactly two network files. A map feature that needs a download is a third network caller and needs the decision
+  that rule asks for. Place names on it are data from the file (per app language from Wikidata labels,
+  pinned in `data_pipeline/basemap_place_names.tsv`, chosen by `LandmarkNames.pick`), never a language
+  check in code. The map stops at +-85 degrees, where Web Mercator ends.
+- **"Already on the device" is `dem_offline/` plus `cacheDir/dem/`, and both views count it alike.** The
+  hatching on the map and the bottom bar's "nothing to download" cover both: neither is downloaded again.
+  The estimate keeps them apart where it matters: a tile only in the cache costs no network but new disk
+  (it is promoted into `dem_offline/`), because Android may reclaim the cache. Hatching `dem_offline/`
+  alone left cached tiles looking like new ones while the bar said everything was on the device.
+- **The map reacts to a tap in the same frame.** There is no double tap (zoom is a pinch): telling one
+  from a tap held every tap back ~300 ms, and undoing the first tap of a double tap flashed the tile. A tap
+  is drawn from the picker's local draft and reaches the ViewModel a frame later (its update recomposes
+  the app, 22 ms on a Pixel 7 Pro). The built-in map is drawn into an offscreen layer and only moved while
+  panning (`BasemapLayerPolicy`): filling the land path every frame cost 27 ms a pan frame and 46 ms a tap.
+- **A press that starts in the back-gesture zone never selects.** When the system takes the back swipe,
+  the app sees the press end without movement, like a tap, and the swipe toggled the tile under the
+  finger. A press within 28 dp of a side edge (`SystemGestureZone`, as on the AR screens) does not tap,
+  paint or grab the radius handle; a pan or a pinch from there still works.
+- **The picker has no background of the user's own map files.** mapsforge `.map` files (e.g. from c:geo)
+  were built and taken out again by the owner's decision (2026-12-12) after trying them on the phone: the
+  library's light theme does not sit on the dark built-in map (a bright rectangle, or with the
+  background removed, pale fragments with holes; a colour inversion helped but still did not fit), and
+  switching the app's theme left the map blank. Bringing it back needs a dark render theme made for
+  this screen, not a filter over the light one.
