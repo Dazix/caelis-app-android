@@ -67,6 +67,7 @@ case "$TARGET" in
         (cd "$PROJECT_DIR" && JAVA_HOME="$JAVA_HOME" ./gradlew :app:testDebugUnitTest \
             --tests "com.dazix.caelis.domain.solar.*" \
             --tests "com.dazix.caelis.domain.horizon.*" \
+            --tests "com.dazix.caelis.domain.map.*" \
             --tests "com.dazix.caelis.data.horizon.*" \
             --tests "com.dazix.caelis.ar.*" \
             --tests "com.dazix.caelis.domain.arframe.*" \

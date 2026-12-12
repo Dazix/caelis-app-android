@@ -53,6 +53,7 @@ import com.dazix.caelis.service.CustomReplayResult
 import com.dazix.caelis.service.CameraProfile
 import com.dazix.caelis.service.CameraProfiles
 import com.dazix.caelis.ui.location.IncomingPlaceSheet
+import com.dazix.caelis.ui.location.LocalDownloadTerrainForPlace
 
 /**
  * The whole UI: one activity, one view model, plain state hoisting instead of a navigation library.
@@ -237,7 +238,10 @@ private fun CaelisApp(viewModel: MainViewModel = viewModel()) {
     val homeScrollState = rememberSaveable(saver = ScrollState.Saver) { ScrollState(0) }
     val saveableStateHolder = rememberSaveableStateHolder()
 
-    androidx.compose.runtime.CompositionLocalProvider(LocalToastHostState provides toastHostState) {
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalToastHostState provides toastHostState,
+        LocalDownloadTerrainForPlace provides viewModel::downloadTerrainForPlace,
+    ) {
         androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize()) {
             AppNavigationShell(
                 current = screen,
@@ -312,11 +316,12 @@ private fun CaelisApp(viewModel: MainViewModel = viewModel()) {
                 IncomingPlaceSheet(
                     incoming = incoming,
                     gpsLocation = horizonLocation.takeIf { hasFix },
-                    onSavePlace = { place ->
-                        viewModel.saveIncomingPlace(place)
-                        toastHostState.showToast(resources.getString(R.string.incoming_place_saved, place.name))
+                    onContinue = { place, prefill ->
+                        viewModel.continueIncomingPlace(place, prefill)
+                        place?.let {
+                            toastHostState.showToast(resources.getString(R.string.incoming_place_saved, it.name))
+                        }
                     },
-                    onPrefetch = viewModel::prefetchIncomingPlace,
                     onDismiss = viewModel::dismissIncomingPlace,
                 )
             }
@@ -377,7 +382,12 @@ private fun CaelisScreen(
     val storageMetrics by viewModel.storageMetrics.collectAsStateWithLifecycle()
     val offlineRegions by viewModel.offlineRegions.collectAsStateWithLifecycle()
     val offlineDownloadState by viewModel.offlineDownloadState.collectAsStateWithLifecycle()
-    val offlineTerrainPrefill by viewModel.offlineTerrainPrefill.collectAsStateWithLifecycle()
+    val offlineDraft by viewModel.offlineDraft.collectAsStateWithLifecycle()
+    val userMaps by viewModel.userMaps.collectAsStateWithLifecycle()
+    val userMapFailure by viewModel.userMapFailure.collectAsStateWithLifecycle()
+    val offlineMapSource by viewModel.offlineMapSource.collectAsStateWithLifecycle()
+    val offlineTilesOnDevice by viewModel.offlineTilesOnDevice.collectAsStateWithLifecycle()
+    val offlineCachedTiles by viewModel.offlineCachedTiles.collectAsStateWithLifecycle()
 
     // LocalResources, not LocalContext: a Configuration change does not invalidate LocalContext
     // reads, so a string fetched through the context can be stale after a locale switch.
@@ -568,17 +578,42 @@ private fun CaelisScreen(
         )
 
         Screen.OFFLINE_TERRAIN -> com.dazix.caelis.ui.horizon.OfflineTerrainScreen(
+            draft = offlineDraft,
+            onDraftChange = viewModel::updateOfflineDraft,
             savedRegions = offlineRegions,
             downloadState = offlineDownloadState,
             currentLocation = horizonLocation,
-            prefill = offlineTerrainPrefill,
-            onPrefillConsumed = viewModel::offlineTerrainPrefillConsumed,
-            onEstimate = viewModel::estimateOfflineRegion,
+            onEstimate = viewModel::estimateOfflineTiles,
+            onExactLength = viewModel::exactOfflineLength,
+            freeDiskBytes = viewModel::freeDiskBytes,
             onDownloadRegion = viewModel::downloadOfflineRegion,
+            onChooseOnMap = {
+                viewModel.refreshOfflineTilesOnDevice()
+                viewModel.navigate(Screen.OFFLINE_TERRAIN_MAP)
+            },
             onCancelDownload = viewModel::cancelOfflineDownload,
             onResetDownloadState = viewModel::resetOfflineDownloadState,
             onDeleteRegion = viewModel::deleteOfflineRegion,
+            mapFiles = userMaps,
+            mapFailure = userMapFailure,
+            onAddMapFile = viewModel::addUserMap,
+            onRemoveMapFile = viewModel::removeUserMap,
+            onRefreshMapFiles = viewModel::refreshUserMaps,
             onBack = viewModel::back,
+        )
+
+        Screen.OFFLINE_TERRAIN_MAP -> com.dazix.caelis.ui.horizon.OfflineTerrainMapScreen(
+            draft = offlineDraft,
+            onDraftChange = viewModel::updateOfflineDraft,
+            tilesOnDevice = offlineTilesOnDevice,
+            cachedTiles = offlineCachedTiles,
+            phoneLocation = horizonLocation,
+            userMaps = userMaps,
+            mapSource = offlineMapSource,
+            onMapSourceChange = viewModel::setOfflineMapSource,
+            onRefreshUserMaps = viewModel::refreshUserMaps,
+            openUserMaps = viewModel::openUserMaps,
+            onDone = viewModel::back,
         )
 
         Screen.STUDIO -> com.dazix.caelis.ui.studio.StudioScreen(onBack = viewModel::back)

@@ -72,13 +72,13 @@ scripts/e2e_pixel_camera.sh    # end-to-end proof: real Pixel camera, real photo
 ```
 
 Read totals (`tests` / `failures` / `errors` / `skipped`) from
-`app/build/test-results/testDebugUnitTest/*.xml`, not the console. Baseline: **1657 JVM tests (535
-intervalometer, 850 solar/horizon/pose, 497 night sky, 109 forecast, plus 31 in `docs`), 53 instrumented, 0 failures,
-0 skips, lint 0 errors.** Less is a regression. The suites sum to 365 more than the total: the shared
+`app/build/test-results/testDebugUnitTest/*.xml`, not the console. Baseline: **1825 JVM tests (547
+intervalometer, 1006 solar/horizon/pose, 511 night sky, 116 forecast, plus 31 in `docs`), 53 instrumented, 0 failures,
+0 skips, lint 0 errors.** Less is a regression. The suites sum to 386 more than the total: the shared
 packages below run in more than one suite, so not adding up is not a regression.
 
 `run_tests.sh` filters by package; a new `domain/` package is in **no** suite until added.
-- `solar`: `domain.solar`, `domain.horizon`, `data.horizon`, `ar.*`.
+- `solar`: `domain.solar`, `domain.horizon`, `domain.map`, `data.horizon`, `ar.*`.
 - `nightsky`: `domain.nightsky`, `ui.nightsky`.
 - `forecast`: `domain.forecast`, `data.forecast`, `ui.forecast`, `domain.solar.TwilightCalculatorTest`, `domain.location`, `data.location`.
 - both: `domain.arframe`, `ar.scene`, `domain.location`, `data.location`.
@@ -102,6 +102,7 @@ forces the coordinate path), the broadcasts that start a session from the shell.
 | `domain/horizon/` | Terrain horizon, no network: `.hgt` decoder, peaks (`HorizonLandmark`, `.peaks` codec, `LandmarkVisibility`), ray-marched 1440-sample `HorizonProfile`, `HorizonRangeEstimator`, auto-alignment fit (`SkylineExtractor`, `SkylineMatcher`). |
 | `domain/arframe/` | Filament-sky geometry and pose hand-over decisions, no ARCore types: projection (`SkyProjector`, `HorizonMeshBuilder`, …), camera crop (`CameraBackgroundUv`), `PoseTimestampPolicy`, heading (`HeadingLock`, `HeadingFusion`), `PoseArbiter` (which tracker draws), `CameraOwnerPolicy` (who owns the camera). |
 | `domain/nightsky/` | Meeus GMST/LST, RA/Dec to Az/Alt, culling, star optics, planets, constellations, DSOs, meteor showers, `CelestialVisibilityCalculator`, search, `SkyNames`. |
+| `domain/map/` | Offline-terrain picker, pure Kotlin: `WebMercator` (also meant for a later mapsforge layer), `BasemapCodec` (reads `res/raw/basemap.bin`, made by `data_pipeline/generate_basemap.py`), `TileSelection` (`Circle` = only the intersected tiles, `Tiles`), `OfflineDraft`, `DownloadConfirmPolicy`, `MapGesturePolicy`, `PlaceLabelDeclutter`. Never a network call. |
 | `domain/location/` | Virtual places: `SavedPlace` + codec, `IncomingPlaceParser` (text only, short links never followed), `PlaceSelectionPolicy`, `ObserverPolicy` (where the sky is computed from and what that allows). |
 | `domain/stability/` | "Phone in hand, not on a tripod": `HandheldDetector` (gyroscope, 3 s window), `HandheldPolicy`. |
 | `domain/cameramode/` | Custom camera modes recorded over the camera app (`CustomCameraMode`, `RecordingPolicy`); finding a recorded step on the live screen (`StepMatchPolicy`). |
@@ -115,6 +116,7 @@ forces the coordinate path), the broadcasts that start a session from the shell.
 | `data/forecast/` | **Second network file:** `ForecastClient` (Open-Meteo, NOAA SWPC; own consent per call). `ForecastCodec` (org.json), `ForecastRepository` (process singleton, cache in `cacheDir/forecast/`). |
 | `data/nightsky/` | FlatBuffers catalog accessors, hand-kept in step with `night_sky.fbs` and `data_pipeline/generate_catalog.py` (no `flatc` in the build); `SkyNamesResource` loads `res/raw*/sky_names.tsv` for the locale. |
 | `data/location/` | `SavedPlaceRepository` (process singleton): places and selection in `filesDir/locations/` (out of cloud backup), atomic writes. |
+| `data/map/` | `BasemapHolder` (built-in world map, decoded once); `UserMapStore` (the user's mapsforge `.map` files: SAF URIs + names in `SettingsStore`, read grant kept per file, opened through `openFileDescriptor` into one `MultiMapDataStore`; a file with no grant, gone or invalid is *unavailable*, never a crash); `MapGraphics` (mapsforge's `AndroidGraphicFactory`, created on first use, not at app start). No mapsforge tile download or online tile source class may be referenced (`TileDownloadLayer`, `OnlineTileSource`); `NetworkIsolationTest` stays at two files. |
 | `data/studio/`, `media/` | Studio input (`MediaStoreFrames`, `FrameSource`, settings) and work (`VideoEncoder`, `StackRunner`, `OutputWriter`, `PhotoInfoReader`). |
 | `service/` | The accessibility service owns the session: `SessionEngine` state machine, `ShutterDispatcher` the only thing that taps, `CameraProfiles` data, `RunStateStore` the durable run. |
 | `overlay/` | Floating panel and calibration overlay. Timing/placement decisions go in framework-free, unit-tested `OverlayPolicy` and `PanelPlacement`, not in view code. |
@@ -122,7 +124,7 @@ forces the coordinate path), the broadcasts that start a session from the shell.
 | `verify/` | Optional MediaStore check; owns the question of *whose* row counts. |
 | `monitor/` | `BatteryMonitor`, `StorageMonitor`, `MotionMonitor` (gyroscope for the "phone in hand" warning, `MotionSource` seam). |
 | `ui/` | `MainActivity`, Compose screens, Material 3 Expressive theme (`CaelisTheme`). Settings: ARCore/Geospatial switches and disclosures. `rememberSkyPoseRig` ties a `SkyPoseRig` to an AR screen's lifecycle and consent; `PoseSourceChip` shows only after ARCore consent. Custom modes: `CustomModesScreen`, `CustomModeEditScreen`. |
-| `ui/solar/`, `ui/nightsky/`, `ui/horizon/`, `ui/studio/` | Sun AR; Night Sky AR (`NightSkyGpuSky` GPU sky, `NightSkyRenderer` CPU overlay and tap hit test); Offline terrain + `TerrainDebugOverlay` (no standalone Terrain AR screen); Studio. |
+| `ui/solar/`, `ui/nightsky/`, `ui/horizon/`, `ui/studio/` | Sun AR; Night Sky AR (`NightSkyGpuSky` GPU sky, `NightSkyRenderer` CPU overlay and tap hit test); Offline terrain + `TerrainDebugOverlay` (no standalone Terrain AR screen) and its full-screen area picker (`OfflineTerrainMapScreen`, `BasemapCanvas` draws the built-in map, `MapGestures`; `data/map/BasemapHolder` loads it); Studio. |
 | `ui/forecast/` | Forecast screen (fifth bottom-bar place; the bar scrolls, labels never ellipsized): `ForecastScreen`, `ForecastCharts`, `ForecastViewModel`. |
 | `ui/location/` | Places UI of both AR screens: `PlacesSheet`, `PlacesButton`, `IncomingPlaceSheet`; coordinate field `ui/CoordinateInputField`, shared with Offline terrain. |
 | `site/` (repo root) | https://caelis-app.com: `template.html`, `strings.json`, `assets/`; `scripts/build_site.py` builds untracked `site/dist/`, `pages.yml` deploys from `main`. Screenshots cropped so the top bar (may show coordinates) stays out. |

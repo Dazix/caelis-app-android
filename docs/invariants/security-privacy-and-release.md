@@ -69,6 +69,14 @@ Invariants that were bugs once covering network isolation, manifest queries, clo
   `ReleaseBuildTest` pins both. A JVM test cannot run R8: a change in this area is checked by installing
   a minified build on the device, beside the debug one under an `applicationIdSuffix`, and going
   through every screen, the Filament and FlatBuffers ones above all.
+- **The mapsforge renderer (user `.map` files) is checked against R8 by build, not yet by device.**
+  `assembleRelease` with the new code (mapsforge 0.25.0, androidsvg) ran R8 with no missing-class
+  warning and no rule was needed, so `proguard-rules.pro` and `keep.xml` stay unchanged. The mapping
+  holds the `org.mapsforge`, `UserMapLayer` and `UserMapStore` entries, and the APK carries the default
+  theme (`assets/mapsforge/default.xml`) and the SVG symbols and patterns the theme names, which
+  androidsvg reads as assets. Still owed before a release: install the minified build beside the debug
+  one, add a `.map` file and see the map drawn; a JVM test cannot run R8. If that shows an empty map,
+  the fix is a keep with the reason, here and in `proguard-rules.pro`.
 - **A release log does not say where the user is.** A tile name is a 1° square around them, a profile
   file is named after the spot, and an exception's message carries either. `data/horizon/TileLog.kt`
   (`logName()`, `regionLogName()`, `inDebug()`, `logClass`) names them in debug builds only.

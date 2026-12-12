@@ -6,3 +6,5 @@ Vlastné režimy: nahrajte ťuknutia a ťahania v ľubovoľnom fotoaparáte
 Slnko AR: väčšie popisky, plynulejší pohyb; zlatá a modrá hodinka s časmi; skrytie dráh
 Terén hneď po opustení miesta; vrcholy vo vašom jazyku
 Nová karta Predpoveď: východ, západ, hmla, nočná obloha, polárna žiara na 7 dní (online so súhlasom)
+Offline terén: oblasť vyberiete na mape, kruhom alebo po dlaždiciach; zdieľané miesto uložíte aj stiahnete naraz
+Offline terén: vlastné súbory .map (c:geo) ako podklad mapy

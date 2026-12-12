@@ -178,6 +178,13 @@ dependencies {
     implementation(libs.filament.android)
     // Consent-gated at runtime (ArCoreSessionController); `optional` in the manifest.
     implementation(libs.arcore)
+    // Renders the user's own mapsforge .map files (Offline terrain, phase 2). Reading only: no tile download
+    // layer or online tile source is referenced anywhere (NetworkIsolationTest).
+    implementation(libs.mapsforge.core)
+    implementation(libs.mapsforge.map)
+    implementation(libs.mapsforge.map.reader)
+    implementation(libs.mapsforge.map.android)
+    implementation(libs.mapsforge.themes)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)

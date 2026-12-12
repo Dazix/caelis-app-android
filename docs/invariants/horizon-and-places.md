@@ -149,3 +149,66 @@ Invariants that were bugs once in `domain/horizon/`, `data/horizon/`, `domain/lo
   SystemUI suppresses the status bar icon by default. `IMPORTANCE_DEFAULT` with `setSound(null, null)`
   and `enableVibration(false)` guarantees visibility in the status bar next to the clock while keeping
   the download and compute operations completely silent.
+- **An offline circle is the tiles it intersects, not its bounding box.** `TileSelection.Circle` keeps a
+  1-degree tile only when the tile's nearest point to the centre lies within the radius (great-circle); the
+  old `tilesFor` took the box around the circle and downloaded the corners the circle never touches,
+  26 MB each on disk. Longitude wraps in `DemTileKey`, so a circle or a painted selection across 180
+  degrees works. A region already stored is never recomputed: `requiredTiles` is authoritative, its tiles
+  are on disk and deleting a region counts what other regions still share.
+- **The size estimate is three numbers, each from its own source.** The network figure is shown as
+  approximate ("≈"): tiles missing from `dem_offline/` and the cache times the average compressed size
+  (`AVERAGE_COMPRESSED_TILE_BYTES`, measured from `Content-Length` over varied terrain: 2.8 to 17.4 MB;
+  one flat 1201-sample size under-stated mountains up to six times). The exact figure comes only in the
+  confirm dialog, from `DemTileDownloader.contentLength` (HEAD, same file, consent per call); when HEAD
+  gives no length the dialog keeps the "≈" estimate and asks for nothing more. Disk is tiles x the 1
+  arc-second grid (3601 x 3601 x 2 bytes), shown only in that dialog and checked against free space; a
+  selection that does not fit is refused with the reason. The dialog always appears, and `DownloadGate`
+  and `confirmAboveMb` do not apply to it: starting the download is the user's explicit act.
+- **Sea tiles are not removed from a selection.** They download (HTTP 200, a full grid of zeros, 0.16 MB
+  compressed) and take 26 MB on disk, but a coastal profile needs them: a ray with no data ends and a
+  profile under `MIN_USABLE_SAMPLES` is refused. Do not "optimise" them away.
+- **The built-in map never touches the network.** `basemap.bin` (Natural Earth, public domain) is an app
+  resource drawn with Compose Canvas in Web Mercator (`domain/map/WebMercator`, reusable by a later
+  mapsforge layer); there is no tile source of any kind and `NetworkIsolationTest` still lists exactly two
+  network files. A map feature that needs a download is a third network caller and needs the decision
+  that rule asks for. Place names on it are data from the file (per app language from Wikidata labels,
+  pinned in `data_pipeline/basemap_place_names.tsv`, chosen by `LandmarkNames.pick`), never a language
+  check in code. The map stops at +-85 degrees, where Web Mercator ends.
+- **"Already on the device" is `dem_offline/` plus `cacheDir/dem/`, and both views count it alike.** The
+  hatching on the map and the bottom bar's "nothing to download" cover both: neither is downloaded again.
+  The estimate keeps them apart where it matters: a tile only in the cache costs no network but new disk
+  (it is promoted into `dem_offline/`), because Android may reclaim the cache. Hatching `dem_offline/`
+  alone left cached tiles looking like new ones while the bar said everything was on the device.
+- **The map reacts to a tap in the same frame.** There is no double tap (zoom is a pinch): telling one
+  from a tap held every tap back ~300 ms, and undoing the first tap of a double tap flashed the tile. A tap
+  is drawn from the picker's local draft and reaches the ViewModel a frame later (its update recomposes
+  the app, 22 ms on a Pixel 7 Pro). The built-in map is drawn into an offscreen layer and only moved while
+  panning (`BasemapLayerPolicy`): filling the land path every frame cost 27 ms a pan frame and 46 ms a tap.
+- **A press that starts in the back-gesture zone never selects.** When the system takes the back swipe,
+  the app sees the press end without movement, like a tap, and the swipe toggled the tile under the
+  finger. A press within 28 dp of a side edge (`SystemGestureZone`, as on the AR screens) does not tap,
+  paint or grab the radius handle; a pan or a pinch from there still works.
+- **The user's map files are drawn by a view that only follows the picker's viewport.** `UserMapLayer`
+  puts a mapsforge `MapView` (local `.map` files from `UserMapStore`, `MapsforgeThemes.DEFAULT`, memory
+  tile cache, no tile source of any kind) between the built-in map and the selection layer. The picker's
+  `MapViewport` is the one truth and the view is set from it (`MapsforgeSync`: same Web Mercator centre, scale
+  = 256 * 2^zoom / `DisplayModel.tileSize`, the tile size read live because it is the device density, not
+  256); the view takes no touch (the gesture canvas lies above it and the view's touch listener consumes
+  anything), because two gesture systems on one finger drift the selection off the roads it was drawn on.
+  Out of the range the library can follow (`MapsforgeSync.canShow`) the view is hidden, never clamped. The
+  view's background is transparent and tiles are `hasAlpha`, so the built-in map shows outside the files'
+  coverage; the dashed coverage outline and the "outside your map files" note say so even where the
+  transparency does not hold. The view, its layer and tile cache are destroyed before the descriptors
+  close (`SessionHolder`), and a file open that finishes as the screen leaves is closed, never dropped.
+- **The user's map files come in through the system file picker alone, and a file that cannot be read is
+  "unavailable", never a crash.** `UserMapStore` takes a `.map` only from `ACTION_OPEN_DOCUMENT` (SAF) and
+  keeps the read grant per file (`takePersistableUriPermission`); the app has no storage permission and
+  none may be added for this (`NetworkIsolationTest` pins the set). It reads through
+  `openFileDescriptor`, never a path. There is no online tile source of any kind: no `TileDownloadLayer`,
+  no online `TileSource`, no URL; the files and their URIs stay on the phone (SAF URIs hold no position).
+  A file whose grant is gone, that was moved or deleted (c:geo reorganises its folder), or that is not a
+  valid mapsforge file, is listed as unavailable with its reason and skipped when the map opens. A list
+  of only unavailable files does not offer "My maps" (`UserMapView`). The selection layer (circle, grid,
+  hatching) is the one the built-in map uses, drawn above either background, so a selection looks and
+  behaves the same on both. mapsforge is LGPL-3.0, used as an ordinary Maven Central library next to the
+  GPL-3.0 app; its jars are in `verification-metadata.xml` like any other.

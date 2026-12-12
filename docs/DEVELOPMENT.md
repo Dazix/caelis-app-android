@@ -179,6 +179,11 @@ only after you say yes. There is no analytics of any kind and no request body.
 Data sources and attribution (shown on the screen and in Settings): "Weather data by Open-Meteo.com
 (CC BY 4.0). Kp forecast by NOAA Space Weather Prediction Center."
 
+The offline-terrain map adds no network use: the built-in map is a resource, and the optional user `.map`
+files (mapsforge 0.25, LGPL-3.0, read-only) are opened through the system file picker with a persisted read
+grant, so there is no new permission and no tile source. `site/privacy.json` needs no change: no new data is
+collected, sent or stored beyond file URIs kept on the device.
+
 (The one optional exception to all of this is Google's ARCore, which is off by default and is not this
 app's traffic; see the paragraph on it below.)
 
@@ -388,6 +393,7 @@ com.dazix.caelis
 ├── domain/          pure Kotlin, no Android imports — schedule, ramp maths, stop conditions, session state
 │   ├── horizon/     pure Kotlin terrain horizon — .hgt decoder, ray-marched skyline with curvature & refraction,
 │   │                which named peaks stand on it (`LandmarkVisibility`) and the `.peaks` tile codec
+│   ├── map/         pure Kotlin offline-terrain picker: Web Mercator, `basemap.bin` reader, tile selection (circle / tiles)
 │   ├── solar/       pure Kotlin solar & lunar ephemeris, day times, twilight, trajectory planner, PSA/Meeus algorithms
 │   ├── forecast/    pure Kotlin photographer's forecast — request points, golden-hour score, fog outlook, night-sky score,
 │   │                aurora outlook (Kp vs geomagnetic latitude), per-day planner
@@ -438,6 +444,24 @@ morphs between Start and Stop, and the expressive loading indicator for the wait
 BOM's 1.4.0 ships the expressive *tokens* but keeps the components out of its public API.
 
 ---
+
+## Regenerating the built-in map
+
+The offline-terrain area picker draws `app/src/main/res/raw/basemap.bin`, a simplified Natural Earth
+(public domain) world: coastline, lakes, borders, big rivers, cities. It is committed; nothing in the
+Gradle build regenerates it. The format and every size knob are documented at the top of
+`data_pipeline/generate_basemap.py`; the Kotlin reader is `domain/map/BasemapCodec.kt`.
+
+```bash
+python3 -m venv /tmp/basemap-venv && /tmp/basemap-venv/bin/pip install --require-hashes -r data_pipeline/requirements-basemap.txt
+/tmp/basemap-venv/bin/python -I data_pipeline/generate_basemap.py <empty_download_dir>   # writes res/raw/basemap.bin
+python3 data_pipeline/test_generate_basemap.py                                           # encoder tests
+/tmp/basemap-venv/bin/python -I data_pipeline/generate_basemap.py --fixture app/src/test/resources/basemap/basemap_fixture.bin   # tiny file for BasemapCodecTest
+```
+
+The script pins the Natural Earth zips by SHA-256 and refuses a changed download. The owner capped the map
+at 10 MB of release APK (target about 6 MB): after regenerating, measure the release APK, not the file,
+and when over the cap raise `--tol10` / `--min-pop10` first (see the script's header for the order).
 
 ## Testing
 

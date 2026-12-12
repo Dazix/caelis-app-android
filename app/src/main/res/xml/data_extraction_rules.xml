@@ -17,6 +17,12 @@
   session_runtime is the live run (RunStateStore): elapsed-realtime anchors of one boot of one phone,
   which mean nothing anywhere else.
 
+  The settings DataStore also holds the list of the user's mapsforge files (content URIs and names, no
+  position). A backup restores that list without the read grants Android keeps per install, so on the new
+  phone every entry is "unavailable" (UserMapStore checks persistedUriPermissions before it opens
+  anything) until the user removes it or picks the file again. A restored URI opens nothing by itself,
+  so it needs no exclusion; a file name is at worst a region name.
+
   The settings DataStore stays in: it holds the intervalometer configuration, the calibrations and the
   consents, and no position.
 -->

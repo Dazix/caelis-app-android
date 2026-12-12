@@ -9,3 +9,5 @@ Studio: remove a session; empty ones go last
 Sun AR: larger labels, smoother; golden and blue hour (tap for times); hide sun and moon paths
 Terrain right after leaving a saved place; peak names in your language
 New Forecast tab: sunrise, sunset, fog, night sky, aurora for 7 days (online with consent)
+Offline terrain: pick the area on a map, as a circle or single tiles; shared places can be saved and downloaded at once
+Offline terrain: your own .map files (c:geo) as map backgrounds
