@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -164,9 +167,13 @@ private fun SelectionBar(
             offlineSize = { OfflineTerrainDownloader.DISK_TILE_BYTES },
         )
     }
+    // The bar is drawn behind the navigation bar to the screen edge, and without a gap the gesture handle
+    // lay across the legend line on the phone. Half the bar's height clears the handle; the whole of it
+    // left an empty strip the owner found too tall.
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     Surface(tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier.padding(bottom = navBottom / 2).padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
