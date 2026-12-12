@@ -7,4 +7,3 @@ Słońce AR: większe napisy, płynniej; złota i niebieska godzina z czasami; d
 Teren zaraz po opuszczeniu miejsca; nazwy szczytów w Twoim języku
 Nowa karta Prognoza: wschód, zachód, mgła, nocne niebo i zorza na 7 dni (online za zgodą)
 Teren offline: obszar wybierzesz na mapie, kołem lub kafelkami; udostępnione miejsce zapiszesz i pobierzesz naraz
-Teren offline: własne pliki .map (c:geo) jako podkład mapy

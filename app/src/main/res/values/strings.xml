@@ -927,7 +927,6 @@
     <string name="places_download_terrain_named">Download terrain for %1$s</string>
     <string name="offline_map_title">Choose region</string>
     <!-- Row label of a user map file whose provider gave no name. -->
-    <string name="map_file_default_name">Map file</string>
     <string name="offline_map_style_circle">Circle</string>
     <string name="offline_map_style_tiles">Tiles</string>
     <string name="offline_map_style_group">Selection style</string>
@@ -964,21 +963,4 @@
     <string name="offline_terrain_confirm_nothing">Nothing to download: every tile is already on the device or cached.</string>
     <string name="offline_terrain_confirm_check_failed">The size could not be checked, so this is an estimate.</string>
     <string name="offline_terrain_confirm_start">Download</string>
-    <string name="offline_maps_title">Map backgrounds</string>
-    <string name="offline_maps_help">Add map files (.map) from c:geo or other mapsforge apps. They stay on your phone and work offline.</string>
-    <string name="offline_maps_empty">No map files added yet.</string>
-    <string name="offline_maps_add">Add map file</string>
-    <string name="offline_maps_remove">Remove map file %1$s</string>
-    <string name="offline_maps_coverage">Covers lat %1$.2f to %2$.2f, lon %3$.2f to %4$.2f</string>
-    <string name="offline_maps_permission_lost">Access lost. Remove it and add the file again.</string>
-    <string name="offline_maps_missing">File not found. It may have been moved or deleted.</string>
-    <string name="offline_maps_invalid">Not a readable map file.</string>
-    <string name="offline_maps_add_not_a_map">That file is not a mapsforge map (.map).</string>
-    <string name="offline_maps_add_grant_refused">Android would not let the app keep access to that file.</string>
-    <string name="offline_maps_add_unreadable">The file could not be opened.</string>
-    <string name="offline_map_source_group">Map source</string>
-    <string name="offline_map_source_builtin">Built-in</string>
-    <string name="offline_map_source_user">My maps</string>
-    <string name="offline_map_outside_maps">Outside your map files: the built-in map shows here.</string>
-    <string name="offline_map_user_failed">My maps could not be opened. Showing the built-in map.</string>
 </resources>

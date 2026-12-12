@@ -26,9 +26,6 @@ import com.dazix.caelis.domain.nightsky.NightVisionActivationMode
 import com.dazix.caelis.domain.nightsky.NightVisionTheme
 import com.dazix.caelis.domain.nightsky.SearchHistoryCodec
 import com.dazix.caelis.domain.nightsky.SearchResultItem
-import com.dazix.caelis.domain.map.MapSource
-import com.dazix.caelis.domain.map.UserMapFile
-import com.dazix.caelis.domain.map.UserMapListCodec
 import java.time.LocalTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -64,21 +61,6 @@ class SettingsStore(context: Context) {
 
     /** The camera modes the user recorded, for every app. */
     val customModes: Flow<List<CustomCameraMode>> = preferences.map { SettingsMapping.readCustomModes(it) }
-
-    /** The mapsforge files the user added to the offline terrain picker: content URIs and names only, no position. */
-    val userMapFiles: Flow<List<UserMapFile>> = preferences.map { SettingsMapping.readUserMapFiles(it) }
-
-    /** Read-modify-write inside one DataStore transaction, so two quick adds cannot lose one. */
-    suspend fun updateUserMapFiles(change: (List<UserMapFile>) -> List<UserMapFile>) {
-        dataStore.edit { prefs -> SettingsMapping.writeUserMapFiles(prefs, change(SettingsMapping.readUserMapFiles(prefs))) }
-    }
-
-    /** Which map the offline terrain picker draws; remembered, not part of the draft. */
-    val offlineMapSource: Flow<MapSource> = preferences.map { SettingsMapping.readOfflineMapSource(it) }
-
-    suspend fun saveOfflineMapSource(source: MapSource) {
-        dataStore.edit { SettingsMapping.writeOfflineMapSource(it, source) }
-    }
 
     val sunArKeepScreenOn: Flow<Boolean> = preferences.map { SettingsMapping.readSunArKeepScreenOn(it) }
 
@@ -495,8 +477,6 @@ internal object SettingsMapping {
     private val NIGHT_SKY_SENSOR_TRACKING = booleanPreferencesKey("night_sky_sensor_tracking")
     private val NIGHT_SKY_SEARCH_HISTORY = stringPreferencesKey("night_sky_search_history")
     private val CUSTOM_CAMERA_MODES = stringPreferencesKey("custom_camera_modes")
-    private val USER_MAP_FILES = stringPreferencesKey("user_map_files")
-    private val OFFLINE_MAP_SOURCE = stringPreferencesKey("offline_map_source")
     private val NIGHT_VISION_THEME_KEY = stringPreferencesKey("night_vision_theme")
     private val NIGHT_VISION_MODE_KEY = stringPreferencesKey("night_vision_mode")
     private val CUSTOM_START_MINUTES_KEY = intPreferencesKey("custom_start_minutes")
@@ -671,19 +651,6 @@ internal object SettingsMapping {
             handheldWarning = prefs[ADV_HANDHELD_WARNING] ?: AdvancedSettings().handheldWarning,
         )
     }.getOrElse { AdvancedSettings() }
-
-    fun readUserMapFiles(prefs: Preferences): List<UserMapFile> =
-        runCatching { UserMapListCodec.decode(prefs[USER_MAP_FILES]) }.getOrElse { emptyList() }
-
-    fun readOfflineMapSource(prefs: Preferences): MapSource = MapSource.fromKey(prefs[OFFLINE_MAP_SOURCE])
-
-    fun writeOfflineMapSource(prefs: MutablePreferences, source: MapSource) {
-        prefs[OFFLINE_MAP_SOURCE] = source.key
-    }
-
-    fun writeUserMapFiles(prefs: MutablePreferences, files: List<UserMapFile>) {
-        if (files.isEmpty()) prefs.remove(USER_MAP_FILES) else prefs[USER_MAP_FILES] = UserMapListCodec.encode(files)
-    }
 
     fun readCustomModes(prefs: Preferences): List<CustomCameraMode> =
         runCatching { CustomModeCodec.decode(prefs[CUSTOM_CAMERA_MODES]) }.getOrElse { emptyList() }

@@ -179,10 +179,9 @@ only after you say yes. There is no analytics of any kind and no request body.
 Data sources and attribution (shown on the screen and in Settings): "Weather data by Open-Meteo.com
 (CC BY 4.0). Kp forecast by NOAA Space Weather Prediction Center."
 
-The offline-terrain map adds no network use: the built-in map is a resource, and the optional user `.map`
-files (mapsforge 0.25, LGPL-3.0, read-only) are opened through the system file picker with a persisted read
-grant, so there is no new permission and no tile source. `site/privacy.json` needs no change: no new data is
-collected, sent or stored beyond file URIs kept on the device.
+The offline-terrain map adds no network use: the built-in map is a resource, so there is no new
+permission and no tile source. `site/privacy.json` needs no change: no new data is collected, sent or
+stored.
 
 (The one optional exception to all of this is Google's ARCore, which is off by default and is not this
 app's traffic; see the paragraph on it below.)

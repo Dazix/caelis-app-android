@@ -168,9 +168,8 @@ Invariants that were bugs once in `domain/horizon/`, `data/horizon/`, `domain/lo
   compressed) and take 26 MB on disk, but a coastal profile needs them: a ray with no data ends and a
   profile under `MIN_USABLE_SAMPLES` is refused. Do not "optimise" them away.
 - **The built-in map never touches the network.** `basemap.bin` (Natural Earth, public domain) is an app
-  resource drawn with Compose Canvas in Web Mercator (`domain/map/WebMercator`, reusable by a later
-  mapsforge layer); there is no tile source of any kind and `NetworkIsolationTest` still lists exactly two
-  network files. A map feature that needs a download is a third network caller and needs the decision
+  resource drawn with Compose Canvas in Web Mercator (`domain/map/WebMercator`); there is no tile source
+  of any kind and `NetworkIsolationTest` still lists exactly two network files. A map feature that needs a download is a third network caller and needs the decision
   that rule asks for. Place names on it are data from the file (per app language from Wikidata labels,
   pinned in `data_pipeline/basemap_place_names.tsv`, chosen by `LandmarkNames.pick`), never a language
   check in code. The map stops at +-85 degrees, where Web Mercator ends.
@@ -188,27 +187,9 @@ Invariants that were bugs once in `domain/horizon/`, `data/horizon/`, `domain/lo
   the app sees the press end without movement, like a tap, and the swipe toggled the tile under the
   finger. A press within 28 dp of a side edge (`SystemGestureZone`, as on the AR screens) does not tap,
   paint or grab the radius handle; a pan or a pinch from there still works.
-- **The user's map files are drawn by a view that only follows the picker's viewport.** `UserMapLayer`
-  puts a mapsforge `MapView` (local `.map` files from `UserMapStore`, `MapsforgeThemes.DEFAULT`, memory
-  tile cache, no tile source of any kind) between the built-in map and the selection layer. The picker's
-  `MapViewport` is the one truth and the view is set from it (`MapsforgeSync`: same Web Mercator centre, scale
-  = 256 * 2^zoom / `DisplayModel.tileSize`, the tile size read live because it is the device density, not
-  256); the view takes no touch (the gesture canvas lies above it and the view's touch listener consumes
-  anything), because two gesture systems on one finger drift the selection off the roads it was drawn on.
-  Out of the range the library can follow (`MapsforgeSync.canShow`) the view is hidden, never clamped. The
-  view's background is transparent and tiles are `hasAlpha`, so the built-in map shows outside the files'
-  coverage; the dashed coverage outline and the "outside your map files" note say so even where the
-  transparency does not hold. The view, its layer and tile cache are destroyed before the descriptors
-  close (`SessionHolder`), and a file open that finishes as the screen leaves is closed, never dropped.
-- **The user's map files come in through the system file picker alone, and a file that cannot be read is
-  "unavailable", never a crash.** `UserMapStore` takes a `.map` only from `ACTION_OPEN_DOCUMENT` (SAF) and
-  keeps the read grant per file (`takePersistableUriPermission`); the app has no storage permission and
-  none may be added for this (`NetworkIsolationTest` pins the set). It reads through
-  `openFileDescriptor`, never a path. There is no online tile source of any kind: no `TileDownloadLayer`,
-  no online `TileSource`, no URL; the files and their URIs stay on the phone (SAF URIs hold no position).
-  A file whose grant is gone, that was moved or deleted (c:geo reorganises its folder), or that is not a
-  valid mapsforge file, is listed as unavailable with its reason and skipped when the map opens. A list
-  of only unavailable files does not offer "My maps" (`UserMapView`). The selection layer (circle, grid,
-  hatching) is the one the built-in map uses, drawn above either background, so a selection looks and
-  behaves the same on both. mapsforge is LGPL-3.0, used as an ordinary Maven Central library next to the
-  GPL-3.0 app; its jars are in `verification-metadata.xml` like any other.
+- **The picker has no background of the user's own map files.** mapsforge `.map` files (e.g. from c:geo)
+  were built and taken out again by the owner's decision (2026-12-12) after trying them on the phone: the
+  library's light theme does not sit on the dark built-in map (a bright rectangle, or with the
+  background removed, pale fragments with holes; a colour inversion helped but still did not fit), and
+  switching the app's theme left the map blank. Bringing it back needs a dark render theme made for
+  this screen, not a filter over the light one.

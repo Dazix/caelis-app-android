@@ -962,7 +962,6 @@
     <string name="places_download_terrain_named">Pobierz teren dla %1$s</string>
     <string name="offline_map_title">Wybierz region</string>
     <!-- Row label of a user map file whose provider gave no name. -->
-    <string name="map_file_default_name">Plik mapy</string>
     <string name="offline_map_style_circle">Koło</string>
     <string name="offline_map_style_tiles">Kafelki</string>
     <string name="offline_map_style_group">Sposób wyboru</string>
@@ -1001,21 +1000,4 @@
     <string name="offline_terrain_confirm_nothing">Nie ma czego pobierać: wszystkie kafelki są już na urządzeniu lub w pamięci podręcznej.</string>
     <string name="offline_terrain_confirm_check_failed">Nie udało się sprawdzić rozmiaru, to jest szacunek.</string>
     <string name="offline_terrain_confirm_start">Pobierz</string>
-    <string name="offline_maps_title">Podkłady map</string>
-    <string name="offline_maps_help">Dodaj pliki map (.map) z c:geo lub innych aplikacji mapsforge. Zostają w telefonie i działają offline.</string>
-    <string name="offline_maps_empty">Nie dodano jeszcze żadnych plików.</string>
-    <string name="offline_maps_add">Dodaj plik mapy</string>
-    <string name="offline_maps_remove">Usuń plik mapy %1$s</string>
-    <string name="offline_maps_coverage">Obejmuje szer. %1$.2f do %2$.2f, dł. %3$.2f do %4$.2f</string>
-    <string name="offline_maps_permission_lost">Utracono dostęp. Usuń wpis i dodaj plik ponownie.</string>
-    <string name="offline_maps_missing">Nie znaleziono pliku. Mógł zostać przeniesiony lub usunięty.</string>
-    <string name="offline_maps_invalid">Nieczytelny plik mapy.</string>
-    <string name="offline_maps_add_not_a_map">Ten plik nie jest mapą mapsforge (.map).</string>
-    <string name="offline_maps_add_grant_refused">Android nie pozwolił aplikacji zachować dostępu do pliku.</string>
-    <string name="offline_maps_add_unreadable">Nie udało się otworzyć pliku.</string>
-    <string name="offline_map_source_group">Źródło mapy</string>
-    <string name="offline_map_source_builtin">Wbudowana</string>
-    <string name="offline_map_source_user">Moje mapy</string>
-    <string name="offline_map_outside_maps">Poza plikami map: widać mapę wbudowaną.</string>
-    <string name="offline_map_user_failed">Nie udało się otworzyć moich map. Widać mapę wbudowaną.</string>
 </resources>

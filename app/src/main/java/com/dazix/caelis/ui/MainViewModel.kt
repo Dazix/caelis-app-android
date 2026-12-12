@@ -2,7 +2,6 @@ package com.dazix.caelis.ui
 
 import android.app.Application
 import android.content.Intent
-import android.net.Uri
 import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.provider.MediaStore
@@ -17,12 +16,6 @@ import com.dazix.caelis.BuildConfig
 import com.dazix.caelis.data.ArCoreSettings
 import com.dazix.caelis.data.HorizonSettings
 import com.dazix.caelis.data.SettingsStore
-import com.dazix.caelis.data.map.AddMapFailure
-import com.dazix.caelis.data.map.AddMapResult
-import com.dazix.caelis.data.map.OpenedUserMaps
-import com.dazix.caelis.data.map.UserMapStatus
-import com.dazix.caelis.data.map.UserMapStore
-import com.dazix.caelis.domain.map.MapSource
 import com.dazix.caelis.data.horizon.DemTileImporter
 import com.dazix.caelis.data.horizon.HorizonRepository
 import com.dazix.caelis.data.horizon.HorizonState
@@ -803,53 +796,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun updateOfflineDraft(transform: (OfflineDraft) -> OfflineDraft) {
         offlineDraftState.value = transform(offlineDraftState.value)
     }
-
-    // ==== User map files (mapsforge .map, picked with the system file picker) ====
-
-    private val userMapStore = UserMapStore(application, settings)
-
-    private val userMapsState = MutableStateFlow<List<UserMapStatus>>(emptyList())
-
-    /** Every listed file with what can be said about it now; refreshed on entering the two screens. */
-    val userMaps: StateFlow<List<UserMapStatus>> = userMapsState.asStateFlow()
-
-    private val userMapFailureState = MutableStateFlow<AddMapFailure?>(null)
-
-    /** Why the last "Add map file" did not add anything; null once shown or after a success. */
-    val userMapFailure: StateFlow<AddMapFailure?> = userMapFailureState.asStateFlow()
-
-    val offlineMapSource: StateFlow<MapSource> = settings.offlineMapSource
-        .stateIn(viewModelScope, SharingStarted.Eagerly, MapSource.BUILT_IN)
-
-    fun refreshUserMaps() {
-        userMapFailureState.value = null
-        viewModelScope.launch { userMapsState.value = userMapStore.inspect() }
-    }
-
-    fun addUserMap(uri: Uri?) {
-        if (uri == null) return
-        viewModelScope.launch {
-            when (val result = userMapStore.add(uri)) {
-                is AddMapResult.Added -> userMapFailureState.value = null
-                is AddMapResult.Failed -> userMapFailureState.value = result.reason
-            }
-            userMapsState.value = userMapStore.inspect()
-        }
-    }
-
-    fun removeUserMap(uri: String) {
-        viewModelScope.launch {
-            userMapStore.remove(uri)
-            userMapsState.value = userMapStore.inspect()
-        }
-    }
-
-    fun setOfflineMapSource(source: MapSource) {
-        viewModelScope.launch { settings.saveOfflineMapSource(source) }
-    }
-
-    /** The readable files as one data store for a map view; the caller closes it. */
-    suspend fun openUserMaps(): OpenedUserMaps = userMapStore.open()
 
     /** The draft is only worth keeping while one of the two Offline terrain screens is in front. */
     private fun dropOfflineDraftOutsideOfflineTerrain(current: Screen) {

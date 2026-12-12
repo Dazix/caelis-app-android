@@ -26,8 +26,6 @@ flatbuffers = "24.3.25"
 # only valid for the Filament version whose matc produced it.
 filament = "1.77.1"
 arcore = "1.56.0"
-# Reads the user's own .map files only (LGPL-3.0). No tile download class is used, see NetworkIsolationTest.
-mapsforge = "0.25.0"
 roborazzi = "1.72.0"
 robolectric = "4.16.1"
 
@@ -35,11 +33,6 @@ robolectric = "4.16.1"
 flatbuffers-java = { group = "com.google.flatbuffers", name = "flatbuffers-java", version.ref = "flatbuffers" }
 filament-android = { group = "com.google.android.filament", name = "filament-android", version.ref = "filament" }
 arcore = { group = "com.google.ar", name = "core", version.ref = "arcore" }
-mapsforge-core = { group = "org.mapsforge", name = "mapsforge-core", version.ref = "mapsforge" }
-mapsforge-map = { group = "org.mapsforge", name = "mapsforge-map", version.ref = "mapsforge" }
-mapsforge-map-reader = { group = "org.mapsforge", name = "mapsforge-map-reader", version.ref = "mapsforge" }
-mapsforge-map-android = { group = "org.mapsforge", name = "mapsforge-map-android", version.ref = "mapsforge" }
-mapsforge-themes = { group = "org.mapsforge", name = "mapsforge-themes", version.ref = "mapsforge" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }

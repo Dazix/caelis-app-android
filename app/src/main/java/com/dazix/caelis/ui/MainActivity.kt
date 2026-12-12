@@ -383,9 +383,6 @@ private fun CaelisScreen(
     val offlineRegions by viewModel.offlineRegions.collectAsStateWithLifecycle()
     val offlineDownloadState by viewModel.offlineDownloadState.collectAsStateWithLifecycle()
     val offlineDraft by viewModel.offlineDraft.collectAsStateWithLifecycle()
-    val userMaps by viewModel.userMaps.collectAsStateWithLifecycle()
-    val userMapFailure by viewModel.userMapFailure.collectAsStateWithLifecycle()
-    val offlineMapSource by viewModel.offlineMapSource.collectAsStateWithLifecycle()
     val offlineTilesOnDevice by viewModel.offlineTilesOnDevice.collectAsStateWithLifecycle()
     val offlineCachedTiles by viewModel.offlineCachedTiles.collectAsStateWithLifecycle()
 
@@ -594,11 +591,6 @@ private fun CaelisScreen(
             onCancelDownload = viewModel::cancelOfflineDownload,
             onResetDownloadState = viewModel::resetOfflineDownloadState,
             onDeleteRegion = viewModel::deleteOfflineRegion,
-            mapFiles = userMaps,
-            mapFailure = userMapFailure,
-            onAddMapFile = viewModel::addUserMap,
-            onRemoveMapFile = viewModel::removeUserMap,
-            onRefreshMapFiles = viewModel::refreshUserMaps,
             onBack = viewModel::back,
         )
 
@@ -608,11 +600,6 @@ private fun CaelisScreen(
             tilesOnDevice = offlineTilesOnDevice,
             cachedTiles = offlineCachedTiles,
             phoneLocation = horizonLocation,
-            userMaps = userMaps,
-            mapSource = offlineMapSource,
-            onMapSourceChange = viewModel::setOfflineMapSource,
-            onRefreshUserMaps = viewModel::refreshUserMaps,
-            openUserMaps = viewModel::openUserMaps,
             onDone = viewModel::back,
         )
 

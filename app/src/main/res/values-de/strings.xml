@@ -926,7 +926,6 @@
     <string name="places_download_terrain_named">Gelände für %1$s laden</string>
     <string name="offline_map_title">Region wählen</string>
     <!-- Row label of a user map file whose provider gave no name. -->
-    <string name="map_file_default_name">Kartendatei</string>
     <string name="offline_map_style_circle">Kreis</string>
     <string name="offline_map_style_tiles">Kacheln</string>
     <string name="offline_map_style_group">Auswahlart</string>
@@ -963,21 +962,4 @@
     <string name="offline_terrain_confirm_nothing">Nichts zu laden: Alle Kacheln sind schon auf dem Gerät oder im Cache.</string>
     <string name="offline_terrain_confirm_check_failed">Die Größe konnte nicht geprüft werden, daher eine Schätzung.</string>
     <string name="offline_terrain_confirm_start">Laden</string>
-    <string name="offline_maps_title">Kartenhintergründe</string>
-    <string name="offline_maps_help">Fügen Sie Kartendateien (.map) aus c:geo oder anderen mapsforge-Apps hinzu. Sie bleiben auf dem Handy und funktionieren offline.</string>
-    <string name="offline_maps_empty">Noch keine Dateien hinzugefügt.</string>
-    <string name="offline_maps_add">Kartendatei hinzufügen</string>
-    <string name="offline_maps_remove">Kartendatei %1$s entfernen</string>
-    <string name="offline_maps_coverage">Deckt Breite %1$.2f bis %2$.2f, Länge %3$.2f bis %4$.2f ab</string>
-    <string name="offline_maps_permission_lost">Zugriff verloren. Entfernen Sie den Eintrag und fügen Sie die Datei erneut hinzu.</string>
-    <string name="offline_maps_missing">Datei nicht gefunden. Sie wurde evtl. verschoben oder gelöscht.</string>
-    <string name="offline_maps_invalid">Keine lesbare Kartendatei.</string>
-    <string name="offline_maps_add_not_a_map">Diese Datei ist keine mapsforge-Karte (.map).</string>
-    <string name="offline_maps_add_grant_refused">Android lässt die App den Zugriff auf die Datei nicht behalten.</string>
-    <string name="offline_maps_add_unreadable">Die Datei konnte nicht geöffnet werden.</string>
-    <string name="offline_map_source_group">Kartenquelle</string>
-    <string name="offline_map_source_builtin">Integriert</string>
-    <string name="offline_map_source_user">Meine Karten</string>
-    <string name="offline_map_outside_maps">Außerhalb Ihrer Kartendateien: hier die integrierte Karte.</string>
-    <string name="offline_map_user_failed">Meine Karten ließen sich nicht öffnen. Die integrierte Karte wird gezeigt.</string>
 </resources>

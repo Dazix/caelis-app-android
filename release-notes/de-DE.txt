@@ -7,4 +7,3 @@ Sonne AR: größere Schrift, flüssiger; goldene und blaue Stunde; Bahnen ausble
 Gelände sofort nach Verlassen eines Orts; Gipfelnamen in Ihrer Sprache
 Neuer Tab Vorhersage: Sonne, Nebel, Nachthimmel, Polarlicht für 7 Tage (online mit Zustimmung)
 Offline-Gelände: Gebiet auf der Karte wählen, als Kreis oder einzelne Kacheln; geteilte Orte speichern und laden in einem Schritt
-Offline-Gelände: eigene .map-Dateien (c:geo) als Kartenhintergrund

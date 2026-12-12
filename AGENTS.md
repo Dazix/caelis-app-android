@@ -72,8 +72,8 @@ scripts/e2e_pixel_camera.sh    # end-to-end proof: real Pixel camera, real photo
 ```
 
 Read totals (`tests` / `failures` / `errors` / `skipped`) from
-`app/build/test-results/testDebugUnitTest/*.xml`, not the console. Baseline: **1825 JVM tests (547
-intervalometer, 1006 solar/horizon/pose, 511 night sky, 116 forecast, plus 31 in `docs`), 53 instrumented, 0 failures,
+`app/build/test-results/testDebugUnitTest/*.xml`, not the console. Baseline: **1798 JVM tests (547
+intervalometer, 979 solar/horizon/pose, 511 night sky, 116 forecast, plus 31 in `docs`), 53 instrumented, 0 failures,
 0 skips, lint 0 errors.** Less is a regression. The suites sum to 386 more than the total: the shared
 packages below run in more than one suite, so not adding up is not a regression.
 
@@ -102,7 +102,7 @@ forces the coordinate path), the broadcasts that start a session from the shell.
 | `domain/horizon/` | Terrain horizon, no network: `.hgt` decoder, peaks (`HorizonLandmark`, `.peaks` codec, `LandmarkVisibility`), ray-marched 1440-sample `HorizonProfile`, `HorizonRangeEstimator`, auto-alignment fit (`SkylineExtractor`, `SkylineMatcher`). |
 | `domain/arframe/` | Filament-sky geometry and pose hand-over decisions, no ARCore types: projection (`SkyProjector`, `HorizonMeshBuilder`, …), camera crop (`CameraBackgroundUv`), `PoseTimestampPolicy`, heading (`HeadingLock`, `HeadingFusion`), `PoseArbiter` (which tracker draws), `CameraOwnerPolicy` (who owns the camera). |
 | `domain/nightsky/` | Meeus GMST/LST, RA/Dec to Az/Alt, culling, star optics, planets, constellations, DSOs, meteor showers, `CelestialVisibilityCalculator`, search, `SkyNames`. |
-| `domain/map/` | Offline-terrain picker, pure Kotlin: `WebMercator` (also meant for a later mapsforge layer), `BasemapCodec` (reads `res/raw/basemap.bin`, made by `data_pipeline/generate_basemap.py`), `TileSelection` (`Circle` = only the intersected tiles, `Tiles`), `OfflineDraft`, `DownloadConfirmPolicy`, `MapGesturePolicy`, `PlaceLabelDeclutter`. Never a network call. |
+| `domain/map/` | Offline-terrain picker, pure Kotlin: `WebMercator`, `BasemapCodec` (reads `res/raw/basemap.bin`, made by `data_pipeline/generate_basemap.py`), `TileSelection` (`Circle` = only the intersected tiles, `Tiles`), `OfflineDraft`, `DownloadConfirmPolicy`, `MapGesturePolicy`, `PlaceLabelDeclutter`. Never a network call. |
 | `domain/location/` | Virtual places: `SavedPlace` + codec, `IncomingPlaceParser` (text only, short links never followed), `PlaceSelectionPolicy`, `ObserverPolicy` (where the sky is computed from and what that allows). |
 | `domain/stability/` | "Phone in hand, not on a tripod": `HandheldDetector` (gyroscope, 3 s window), `HandheldPolicy`. |
 | `domain/cameramode/` | Custom camera modes recorded over the camera app (`CustomCameraMode`, `RecordingPolicy`); finding a recorded step on the live screen (`StepMatchPolicy`). |
@@ -116,7 +116,7 @@ forces the coordinate path), the broadcasts that start a session from the shell.
 | `data/forecast/` | **Second network file:** `ForecastClient` (Open-Meteo, NOAA SWPC; own consent per call). `ForecastCodec` (org.json), `ForecastRepository` (process singleton, cache in `cacheDir/forecast/`). |
 | `data/nightsky/` | FlatBuffers catalog accessors, hand-kept in step with `night_sky.fbs` and `data_pipeline/generate_catalog.py` (no `flatc` in the build); `SkyNamesResource` loads `res/raw*/sky_names.tsv` for the locale. |
 | `data/location/` | `SavedPlaceRepository` (process singleton): places and selection in `filesDir/locations/` (out of cloud backup), atomic writes. |
-| `data/map/` | `BasemapHolder` (built-in world map, decoded once); `UserMapStore` (the user's mapsforge `.map` files: SAF URIs + names in `SettingsStore`, read grant kept per file, opened through `openFileDescriptor` into one `MultiMapDataStore`; a file with no grant, gone or invalid is *unavailable*, never a crash); `MapGraphics` (mapsforge's `AndroidGraphicFactory`, created on first use, not at app start). No mapsforge tile download or online tile source class may be referenced (`TileDownloadLayer`, `OnlineTileSource`); `NetworkIsolationTest` stays at two files. |
+| `data/map/` | `BasemapHolder` (built-in world map, decoded once). No tile source of any kind; `NetworkIsolationTest` stays at two files. |
 | `data/studio/`, `media/` | Studio input (`MediaStoreFrames`, `FrameSource`, settings) and work (`VideoEncoder`, `StackRunner`, `OutputWriter`, `PhotoInfoReader`). |
 | `service/` | The accessibility service owns the session: `SessionEngine` state machine, `ShutterDispatcher` the only thing that taps, `CameraProfiles` data, `RunStateStore` the durable run. |
 | `overlay/` | Floating panel and calibration overlay. Timing/placement decisions go in framework-free, unit-tested `OverlayPolicy` and `PanelPlacement`, not in view code. |

@@ -962,7 +962,6 @@
     <string name="places_download_terrain_named">Stiahnuť terén pre %1$s</string>
     <string name="offline_map_title">Vybrať oblasť</string>
     <!-- Row label of a user map file whose provider gave no name. -->
-    <string name="map_file_default_name">Mapový súbor</string>
     <string name="offline_map_style_circle">Kruh</string>
     <string name="offline_map_style_tiles">Dlaždice</string>
     <string name="offline_map_style_group">Štýl výberu</string>
@@ -1001,21 +1000,4 @@
     <string name="offline_terrain_confirm_nothing">Nie je čo sťahovať: všetky dlaždice už sú v zariadení alebo vo vyrovnávacej pamäti.</string>
     <string name="offline_terrain_confirm_check_failed">Veľkosť sa nepodarilo zistiť, ide o odhad.</string>
     <string name="offline_terrain_confirm_start">Stiahnuť</string>
-    <string name="offline_maps_title">Mapové podklady</string>
-    <string name="offline_maps_help">Pridajte mapové súbory (.map) z c:geo alebo iných aplikácií s mapsforge. Zostanú v telefóne a fungujú offline.</string>
-    <string name="offline_maps_empty">Zatiaľ nie sú pridané žiadne súbory.</string>
-    <string name="offline_maps_add">Pridať mapový súbor</string>
-    <string name="offline_maps_remove">Odstrániť mapový súbor %1$s</string>
-    <string name="offline_maps_coverage">Pokrýva šírku %1$.2f až %2$.2f, dĺžku %3$.2f až %4$.2f</string>
-    <string name="offline_maps_permission_lost">Prístup zanikol. Odstráňte ho a pridajte súbor znova.</string>
-    <string name="offline_maps_missing">Súbor sa nenašiel. Možno bol presunutý alebo zmazaný.</string>
-    <string name="offline_maps_invalid">Nečitateľný mapový súbor.</string>
-    <string name="offline_maps_add_not_a_map">Tento súbor nie je mapa mapsforge (.map).</string>
-    <string name="offline_maps_add_grant_refused">Android aplikácii nedovolil ponechať si prístup k súboru.</string>
-    <string name="offline_maps_add_unreadable">Súbor sa nepodarilo otvoriť.</string>
-    <string name="offline_map_source_group">Zdroj mapy</string>
-    <string name="offline_map_source_builtin">Vstavaná</string>
-    <string name="offline_map_source_user">Moje mapy</string>
-    <string name="offline_map_outside_maps">Mimo vaše mapové súbory: tu je vstavaná mapa.</string>
-    <string name="offline_map_user_failed">Moje mapy sa nepodarilo otvoriť. Zobrazuje sa vstavaná mapa.</string>
 </resources>

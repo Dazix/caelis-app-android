@@ -67,25 +67,18 @@ import com.dazix.caelis.R
 import com.dazix.caelis.data.horizon.OfflineTerrainDownloader
 import com.dazix.caelis.data.horizon.StorageMetrics
 import com.dazix.caelis.data.map.BasemapHolder
-import com.dazix.caelis.data.map.OpenedUserMaps
-import com.dazix.caelis.data.map.UserMapStatus
 import com.dazix.caelis.domain.horizon.DemTileKey
 import com.dazix.caelis.domain.map.Basemap
 import com.dazix.caelis.domain.map.GeoPoint
 import com.dazix.caelis.domain.map.MapCamera
-import com.dazix.caelis.domain.map.MapCoverage
 import com.dazix.caelis.domain.map.MapGesturePolicy
 import com.dazix.caelis.domain.map.MapInitialView
-import com.dazix.caelis.domain.map.MapSource
-import com.dazix.caelis.domain.map.MapSourcePolicy
 import com.dazix.caelis.domain.map.MapViewport
 import com.dazix.caelis.domain.map.OfflineDraft
 import com.dazix.caelis.domain.map.OfflineEstimator
 import com.dazix.caelis.domain.map.SelectionStyle
 import com.dazix.caelis.domain.map.TileGrid
 import com.dazix.caelis.domain.map.TileSelection
-import com.dazix.caelis.domain.map.UserMapAvailability
-import com.dazix.caelis.domain.map.UserMapCoveragePolicy
 import com.dazix.caelis.domain.solar.GeoLocation
 import com.dazix.caelis.ui.AppIcons
 import kotlinx.coroutines.launch
@@ -104,18 +97,9 @@ fun OfflineTerrainMapScreen(
     tilesOnDevice: Set<DemTileKey>,
     cachedTiles: Set<DemTileKey>,
     phoneLocation: GeoLocation?,
-    userMaps: List<UserMapStatus>,
-    mapSource: MapSource,
-    onMapSourceChange: (MapSource) -> Unit,
-    onRefreshUserMaps: () -> Unit,
-    openUserMaps: suspend () -> OpenedUserMaps,
     onDone: () -> Unit,
 ) {
     val context = LocalContext.current
-    // A file may have been moved since the list screen was left; the switch is shown from what is readable now.
-    LaunchedEffect(Unit) { onRefreshUserMaps() }
-    val availableMaps = remember(userMaps) { userMaps.filter { it.availability == UserMapAvailability.Available } }
-    val source = MapSourcePolicy.effective(mapSource, availableMaps.size)
     var basemap by remember { mutableStateOf(BasemapHolder.peek()) }
     var loadFailed by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -150,11 +134,6 @@ fun OfflineTerrainMapScreen(
                 // and the bottom bar says so. Hatching only dem_offline left cached tiles looking like new ones.
                 tilesOnDevice = remember(tilesOnDevice, cachedTiles) { tilesOnDevice + cachedTiles },
                 phoneLocation = phoneLocation,
-                source = source,
-                switchVisible = MapSourcePolicy.switchVisible(availableMaps.size),
-                onSourceChange = onMapSourceChange,
-                userMapFiles = availableMaps,
-                openUserMaps = openUserMaps,
             )
             if (basemap == null) {
                 Text(
@@ -235,11 +214,6 @@ private fun MapPicker(
     onDraftChange: ((OfflineDraft) -> OfflineDraft) -> Unit,
     tilesOnDevice: Set<DemTileKey>,
     phoneLocation: GeoLocation?,
-    source: MapSource,
-    switchVisible: Boolean,
-    onSourceChange: (MapSource) -> Unit,
-    userMapFiles: List<UserMapStatus>,
-    openUserMaps: suspend () -> OpenedUserMaps,
 ) {
     val localDensity = LocalDensity.current
     val haptic = LocalHapticFeedback.current
@@ -284,18 +258,6 @@ private fun MapPicker(
     val zoomHint by remember(shown.style, densityNow) {
         derivedStateOf {
             viewportState.value?.zoom?.let { MapGesturePolicy.showZoomInHint(shown.style, it, densityNow) } == true
-        }
-    }
-    val userMapsShown = source == MapSource.USER_MAPS
-    val fileKey = remember(userMapFiles) { userMapFiles.map { it.file.uri } }
-    val coverage = remember(userMapFiles) { MapCoverage.union(userMapFiles.mapNotNull { it.coverage }) }
-    val coverageOutline = remember(coverage) { UserMapCoveragePolicy.outline(coverage) }
-    // Set by the layer when no file could be opened after all; reset when the set of files changes and when the
-    // user re-selects My maps, so switching away and back is a retry after a transient failure.
-    var userMapsFailed by remember(fileKey, userMapsShown) { mutableStateOf(false) }
-    val outsideMaps by remember(coverage, userMapsShown) {
-        derivedStateOf {
-            userMapsShown && viewportState.value?.let { UserMapCoveragePolicy.centreOutside(coverage, it.center) } == true
         }
     }
     val brush = remember { Brush() }
@@ -444,7 +406,6 @@ private fun MapPicker(
             labelBackground = scheme.surface.copy(alpha = 0.88f),
             labelText = scheme.onSurface,
             phone = scheme.secondary,
-            coverage = scheme.outline,
         )
     }
     val placeStyle = MaterialTheme.typography.labelSmall
@@ -463,24 +424,11 @@ private fun MapPicker(
             .onSizeChanged { size = it }
             .semantics { contentDescription = canvasDescription },
     ) {
-        // The built-in map is under both sources: outside the user's files it is all there is.
         // Its own composable with stable inputs, so a tap that changes the selection skips it entirely.
         BasemapLayer(built, viewportState, colors, textMeasurer, placeStyle, Modifier.fillMaxSize())
 
-        if (userMapsShown && !userMapsFailed) {
-            UserMapLayer(
-                viewport = viewportState,
-                fileKey = fileKey,
-                openUserMaps = openUserMaps,
-                onFailed = { userMapsFailed = true },
-            )
-        }
-
-        // On top of the map view, so that every touch reaches the gestures here and none the map view's own:
-        // a sibling above blocks the ones below, and the two sources then behave alike.
         Canvas(Modifier.fillMaxSize().mapGestures(host)) {
             val vp = viewport ?: return@Canvas
-            if (userMapsShown) drawCoverageOutline(vp, coverageOutline, overlay.coverage)
             drawSelectionLayers(
                 vp = vp,
                 draft = shown,
@@ -501,11 +449,6 @@ private fun MapPicker(
             draft = shown,
             zoomHint = zoomHint,
             onDraftChange = onDraftChange,
-            source = source,
-            switchVisible = switchVisible,
-            onSourceChange = onSourceChange,
-            outsideMaps = outsideMaps,
-            userMapsFailed = userMapsShown && userMapsFailed,
         )
     }
 }
@@ -557,11 +500,6 @@ private fun androidx.compose.foundation.layout.BoxScope.MapOverlays(
     draft: OfflineDraft,
     zoomHint: Boolean,
     onDraftChange: ((OfflineDraft) -> OfflineDraft) -> Unit,
-    source: MapSource,
-    switchVisible: Boolean,
-    onSourceChange: (MapSource) -> Unit,
-    outsideMaps: Boolean,
-    userMapsFailed: Boolean,
 ) {
     // Style switch first, hint below it: the buttons are what a first-time user looks for.
     Column(
@@ -570,21 +508,6 @@ private fun androidx.compose.foundation.layout.BoxScope.MapOverlays(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         StyleSwitch(draft, onDraftChange)
-        if (switchVisible) SourceSwitch(source, onSourceChange)
-        val note = when {
-            userMapsFailed -> R.string.offline_map_user_failed
-            outsideMaps -> R.string.offline_map_outside_maps
-            else -> null
-        }
-        if (note != null) {
-            Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f)) {
-                Text(
-                    text = stringResource(note),
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                )
-            }
-        }
     }
     val message = when {
         zoomHint -> R.string.offline_map_zoom_hint
@@ -629,30 +552,6 @@ private fun StyleSwitch(draft: OfflineDraft, change: ((OfflineDraft) -> OfflineD
     }
 }
 
-/** Built-in map or the user's map files; the choice is remembered by the caller. */
-@Composable
-private fun SourceSwitch(source: MapSource, change: (MapSource) -> Unit) {
-    val label = stringResource(R.string.offline_map_source_group)
-    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f)) {
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(4.dp).semantics { contentDescription = label }) {
-            val options = listOf(
-                MapSource.BUILT_IN to R.string.offline_map_source_builtin,
-                MapSource.USER_MAPS to R.string.offline_map_source_user,
-            )
-            options.forEachIndexed { index, (value, text) ->
-                SegmentedButton(
-                    selected = source == value,
-                    onClick = { change(value) },
-                    shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) {
-                    Text(stringResource(text))
-                }
-            }
-        }
-    }
-}
-
 private class OverlayColors(
     val selected: Color,
     val hatch: Color,
@@ -661,31 +560,7 @@ private class OverlayColors(
     val labelBackground: Color,
     val labelText: Color,
     val phone: Color,
-    val coverage: Color,
 )
-
-/**
- * Where the user's files end: a dashed outline. The built-in map shows through outside it when the
- * map view's background is transparent, and the outline says where that happens either way.
- */
-private fun DrawScope.drawCoverageOutline(vp: MapViewport, corners: List<GeoPoint>?, color: Color) {
-    if (corners == null) return
-    val path = androidx.compose.ui.graphics.Path()
-    corners.forEachIndexed { i, corner ->
-        val p = vp.project(corner.lat, corner.lon)
-        if (i == 0) path.moveTo(p.x.toFloat(), p.y.toFloat()) else path.lineTo(p.x.toFloat(), p.y.toFloat())
-    }
-    path.close()
-    val dash = 8.dp.toPx()
-    drawPath(
-        path,
-        color,
-        style = Stroke(
-            width = 1.5.dp.toPx(),
-            pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(dash, dash)),
-        ),
-    )
-}
 
 private fun DrawScope.drawSelectionLayers(
     vp: MapViewport,

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import android.net.Uri
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
@@ -39,8 +38,6 @@ import com.dazix.caelis.R
 import com.dazix.caelis.data.horizon.DownloadEstimate
 import com.dazix.caelis.data.horizon.OfflineDownloadState
 import com.dazix.caelis.data.horizon.StorageMetrics
-import com.dazix.caelis.data.map.AddMapFailure
-import com.dazix.caelis.data.map.UserMapStatus
 import com.dazix.caelis.domain.horizon.DemTileKey
 import com.dazix.caelis.domain.horizon.OfflineRegion
 import com.dazix.caelis.domain.location.IncomingPlaceChoice
@@ -79,11 +76,6 @@ fun OfflineTerrainScreen(
     onCancelDownload: () -> Unit,
     onResetDownloadState: () -> Unit,
     onDeleteRegion: (String) -> Unit,
-    mapFiles: List<UserMapStatus>,
-    mapFailure: AddMapFailure?,
-    onAddMapFile: (Uri?) -> Unit,
-    onRemoveMapFile: (String) -> Unit,
-    onRefreshMapFiles: () -> Unit,
     onBack: () -> Unit,
 ) {
     var deleteCandidate by remember { mutableStateOf<OfflineRegion?>(null) }
@@ -321,16 +313,6 @@ fun OfflineTerrainScreen(
                 }
             }
         }
-
-        // Section 3: map files of the user, drawn under the area picker
-        UserMapsSection(
-            files = mapFiles,
-            failure = mapFailure,
-            enabled = !isDownloading,
-            onAdd = onAddMapFile,
-            onRemove = onRemoveMapFile,
-            onRefresh = onRefreshMapFiles,
-        )
     }
 
     // The size is always shown before anything is fetched: the dialog is the user's explicit go.
