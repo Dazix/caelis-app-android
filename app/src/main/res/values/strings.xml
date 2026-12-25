@@ -812,6 +812,8 @@
     <string name="settings_debug_log_compass_desc">Writes what the compass warning is decided from to logcat (CaelisCompass), once a second</string>
     <string name="settings_debug_disable_tilt_recovery">Disable tilt recovery</string>
     <string name="settings_debug_disable_tilt_recovery_desc">Draws the sensor tilt as it is, without pulling it back onto gravity after a fast swing</string>
+    <string name="settings_debug_screenshot_mode">Screenshot mode</string>
+    <string name="settings_debug_screenshot_mode_desc">Hides the compass chip in both AR screens, for store screenshots</string>
     <string name="settings_debug_star_tap_radius">Touch hit-test radius</string>
     <string name="settings_debug_star_tap_radius_desc">Search radius for selecting celestial bodies. Objects within this radius are evaluated based on distance and brightness (default 48 dp).</string>
     <string name="settings_debug_show_tap_indicator">Show tap search radius</string>

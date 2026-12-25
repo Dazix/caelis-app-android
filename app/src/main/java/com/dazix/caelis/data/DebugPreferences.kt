@@ -23,7 +23,18 @@ data class DebugPreferences(
      * (`TiltRecovery`): an A/B switch for telling the correction's own jitter from the hand's.
      */
     val disableTiltRecovery: Boolean = false,
+    /**
+     * Screenshot mode, debug builds only: the AR screens leave out the compass chip. Store
+     * screenshots once cut it out of the captures, which broke the sky grid where it had been.
+     */
+    val screenshotMode: Boolean = false,
 ) {
+    /**
+     * Whether the AR screens hide the compass chip. Never in a release, whatever is stored: there
+     * the chip is the user's only sign that the overlay may point the wrong way.
+     */
+    fun hidesHeadingChip(isDebugBuild: Boolean): Boolean = isDebugBuild && screenshotMode
+
     /** True if any debug or diagnostic feature is currently turned on. */
     val anyEnabled: Boolean
         get() = enableNightSkyFocusRegion ||
@@ -31,6 +42,7 @@ data class DebugPreferences(
             showTapRadiusIndicator ||
             logCompass ||
             disableTiltRecovery ||
+            screenshotMode ||
             starTapRadiusDp != DEFAULT_STAR_TAP_RADIUS_DP
 
     companion object {

@@ -936,6 +936,22 @@ class SettingsMappingTest {
     }
 
     @Test
+    fun `screenshot mode survives a round trip and hides the compass chip in debug builds only`() {
+        assertFalse(SettingsMapping.readDebugPreferences(emptyPreferences()).screenshotMode)
+        val prefs = mutablePreferencesOf()
+        val custom = DebugPreferences(screenshotMode = true)
+        SettingsMapping.writeDebugPreferences(prefs, custom)
+        assertEquals(custom, SettingsMapping.readDebugPreferences(prefs))
+        assertTrue(custom.anyEnabled)
+        assertTrue(custom.hidesHeadingChip(isDebugBuild = true))
+        assertFalse(
+            "a stored flag must never hide the compass warning in a release",
+            custom.hidesHeadingChip(isDebugBuild = false),
+        )
+        assertFalse(DebugPreferences().hidesHeadingChip(isDebugBuild = true))
+    }
+
+    @Test
     fun `debug preferences survive round trip when true and false`() {
         val prefs = mutablePreferencesOf()
         val custom = DebugPreferences(

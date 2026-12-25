@@ -849,6 +849,12 @@ fun SettingsScreen(
                             checked = debugPreferences.disableTiltRecovery,
                             onCheckedChange = { onDebugPreferencesChange(debugPreferences.copy(disableTiltRecovery = it)) },
                         )
+                        SwitchRow(
+                            title = stringResource(R.string.settings_debug_screenshot_mode),
+                            description = stringResource(R.string.settings_debug_screenshot_mode_desc),
+                            checked = debugPreferences.screenshotMode,
+                            onCheckedChange = { onDebugPreferencesChange(debugPreferences.copy(screenshotMode = it)) },
+                        )
                     }
                 }
             }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Roboto:wght@600&display=block" rel="stylesheet">
 <style>
   html, body { margin: 0; padding: 0; background: #0E1433; }
   #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: 'Manrope', 'Ubuntu', sans-serif; }
@@ -12,11 +12,38 @@
   #head { color: #F2EFE6; font-weight: 600; font-size: 60px; line-height: 1.14; letter-spacing: -0.8px; }
   #head em { font-style: normal; color: #FFB547; }
   #sub { margin-top: 20px; color: #B9BFE0; font-weight: 500; font-size: 30px; line-height: 1.3; }
-  #shot { position: absolute; left: 130px; top: 380px; width: 820px; height: 1480px; border-radius: 48px; overflow: hidden;
-          box-shadow: 0 0 0 2px rgba(242, 239, 230, 0.16), 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 120px rgba(255, 181, 71, 0.08); background: #000; }
-  #shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  /* A screen cut mid-scroll fades out instead of ending on half a control. */
-  #shot.cut::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 220px; background: linear-gradient(rgba(19, 19, 22, 0), rgba(19, 19, 22, 1) 85%); }
+  /* A generic flat-edged phone: silver rim, black bezel, punch hole, two keys on the right; no
+     logo, no back, nobody's model. The screen has the captures' own 1080 x 2340 shape, so a
+     screen is shown whole: the old 820 x 1480 window cut every one of them. */
+  #phone { position: absolute; left: 187px; top: 400px; padding: 9px; border-radius: 72px;
+           background:
+             linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0) 6%, rgba(0,0,0,0) 94%, rgba(0,0,0,0.25)),
+             linear-gradient(90deg, #7f858e 0%, #f3f4f6 2.2%, #b4b9c1 6%, #d9dce1 30%, #c9cdd3 70%, #b4b9c1 94%, #f6f7f9 97.8%, #7a8089 100%);
+           box-shadow: 0 0 0 1px rgba(40, 44, 52, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+                       0 40px 90px rgba(0, 0, 0, 0.6), 0 0 140px rgba(255, 181, 71, 0.08); }
+  #bezel { padding: 14px; border-radius: 63px; background: #050608;
+           box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.9), inset 0 0 0 2.5px rgba(255, 255, 255, 0.06); }
+  /* #131313 is the app's background: a capture without its status bar sits on the bottom. */
+  #screen { position: relative; width: 660px; height: 1430px; overflow: hidden; background: #131313; border-radius: 49px; }
+  #art { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #art img { display: block; }
+  /* The coordinates render.py erased, rewritten in the capture's own pixels with the app's font,
+     size and weight. */
+  #coord { position: absolute; color: #fff; font-family: 'Roboto', sans-serif; font-weight: 600; font-size: 32.5px;
+           line-height: 1; white-space: nowrap; letter-spacing: 0.15px; }
+  #hole { position: absolute; left: 50%; top: 24px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; z-index: 2;
+          background: radial-gradient(circle at 40% 38%, #1d2230 0 18%, #050608 45%); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.04); }
+  #glass { position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit;
+           background: linear-gradient(118deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 28%, rgba(255, 255, 255, 0) 29%); }
+  .key { position: absolute; right: -4px; width: 5px; border-radius: 0 3px 3px 0;
+         background: linear-gradient(90deg, #8d939b, #e3e6ea 45%, #7d838b); box-shadow: 0 0 0 1px rgba(40, 44, 52, 0.7); }
+  #power { top: 330px; height: 110px; }
+  #volume { top: 500px; height: 200px; }
+  /* ?screen=1: the bare edited screen at 1080 x 2340, for the website, which draws its own frame. */
+  body.screen #stage { width: 1080px; height: 2340px; }
+  body.screen svg#bg, body.screen #caption, body.screen .key, body.screen #hole, body.screen #glass { display: none; }
+  body.screen #phone, body.screen #bezel { left: 0; top: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  body.screen #screen { width: 1080px; height: 2340px; border-radius: 0; }
 </style>
 </head>
 <body>
@@ -39,55 +66,65 @@
     <g id="stars"></g>
   </svg>
   <div id="caption"><div id="head"></div><div id="sub"></div></div>
-  <div id="shot"><img id="img" alt=""></div>
+  <div id="phone">
+    <div class="key" id="power"></div><div class="key" id="volume"></div>
+    <div id="bezel"><div id="screen"><div id="art"><img id="img" alt=""><div id="coord"></div></div><div id="hole"></div><div id="glass"></div></div></div>
+  </div>
 </div>
 <script>
-// Each shot: source screenshot (1080 x ~2340) and which edge of it the 820 x 1480 window keeps.
-// AR screens keep the bottom: their top bar shows the user's coordinates and transient banners.
-// {lang} is the listing's language: every listing shows the app in its own language. raw/<lang>/
-// holds the night-sky captures from the phone (manual mode, 278°/+26° at 1x and 246°/+29° at 0.6x,
-// virtual time 22:00 on 2026-11-05) and the app screens rendered by StoreListingScreenshotsTest.
-// The Sun AR shot needs daylight and is still one Czech capture for every language.
-// forecast.png: the Forecast screen on the phone for Ještěd (1012 m) on 2026-12-05, one capture per
-// app language (`cmd locale set-app-locales`), the status bar cut off (rows 0-119).
+// Each shot: source screenshot (1080 x ~2340), shown whole. {lang} is the listing's language: every
+// listing shows the app in its own language. raw/<lang>/ holds the app screens rendered by
+// StoreListingScreenshotsTest and captures from the phone, one per app language
+// (`cmd locale set-app-locales`), taken in a debug build with Settings > Debug > Screenshot mode on:
+// - night-sky-*.png: Night Sky under the saved place "Rozhledna Císařský kámen" (the top bar shows
+//   its name, never the phone's position), panned by hand (a language switch keeps the pan), virtual
+//   time; 2026-12-09.
+// - forecast.png: the Forecast screen for the same place on 2026-12-09; render.py cuts the status
+//   bar off into build/store/edited/.
+// The Sun AR shot needs daylight and is still the old Czech capture for every language, edited by
+// render.py: its top bar's coordinates are erased and rewritten here as `coord` (x of the first
+// glyph and baseline in the capture's pixels, text), a public place, and its compass banner is cut
+// out. Never point such a capture at raw/ or docs/ directly: its top bar says where the user stood.
+const EDITED = '../../build/store/edited/';
+const SUN_PLACE = '50.09° N, 14.42° E';    // Old Town Square, Prague
 const SHOTS = [
-  { src: 'raw/{lang}/night-sky-cygnus.png', pos: 'bottom',
+  { src: 'raw/{lang}/night-sky-cygnus.png',
     cs: ['Hvězdy přesně tam,<br>kde <em>svítí</em>', '88 souhvězdí, planety a Messierovy objekty v rozšířené realitě'],
     en: ['Stars right where<br>they <em>shine</em>', '88 constellations, planets and Messier objects in AR'],
     sk: ['Hviezdy presne tam,<br>kde <em>svietia</em>', '88 súhvezdí, planéty a Messierove objekty v rozšírenej realite'],
     pl: ['Gwiazdy dokładnie tam,<br>gdzie <em>świecą</em>', '88 gwiazdozbiorów, planety i obiekty Messiera w AR'],
     de: ['Sterne genau dort,<br>wo sie <em>leuchten</em>', '88 Sternbilder, Planeten und Messier-Objekte in AR'] },
-  { src: 'raw/{lang}/night-sky-pegasus.png', pos: 'bottom',
+  { src: 'raw/{lang}/night-sky-pegasus.png',
     cs: ['<em>Skutečný</em> horizont<br>s názvy vrcholů', 'Terén z výškového modelu, funguje i bez signálu'],
     en: ['The <em>real</em> horizon,<br>with peak names', 'Terrain from an elevation model, works with no signal'],
     sk: ['<em>Skutočný</em> horizont<br>s názvami vrcholov', 'Terén z výškového modelu, funguje aj bez signálu'],
     pl: ['<em>Prawdziwy</em> horyzont<br>z nazwami szczytów', 'Teren z modelu wysokości, działa też bez zasięgu'],
     de: ['Der <em>echte</em> Horizont<br>mit Gipfelnamen', 'Gelände aus dem Höhenmodell, auch ohne Empfang'] },
-  { src: '../../docs/screenshots/09_sun_ar_trajectory.png', pos: 'bottom',
+  { src: EDITED + 'sun-ar.png', coord: [370, 145, SUN_PLACE],
     cs: ['Kudy půjde <em>Slunce</em><br>a kdy zapadne', 'Dráha Slunce a Měsíce přímo v obraze kamery'],
     en: ['Where the <em>Sun</em> goes<br>and when it sets', 'Sun and Moon paths over the live camera view'],
     sk: ['Kadiaľ pôjde <em>Slnko</em><br>a kedy zapadne', 'Dráha Slnka a Mesiaca priamo v obraze kamery'],
     pl: ['Którędy przejdzie <em>Słońce</em><br>i kiedy zajdzie', 'Trasa Słońca i Księżyca na żywym obrazie z kamery'],
     de: ['Wohin die <em>Sonne</em> wandert<br>und wann sie untergeht', 'Sonnen- und Mondbahn live im Kamerabild'] },
-  { src: 'raw/{lang}/time-lapse.png', pos: 'bottom',
+  { src: 'raw/{lang}/time-lapse.png',
     cs: ['Časosběr ve vašem<br><em>fotoaparátu</em>', 'Každý snímek s HDR+, nočním i astro režimem'],
     en: ['Time-lapse in your<br>own <em>camera app</em>', 'Every frame keeps HDR+, Night Sight and astro modes'],
     sk: ['Časozber vo vašom<br><em>fotoaparáte</em>', 'Každá snímka s HDR+, nočným aj astro režimom'],
     pl: ['Timelapse w Twoim<br><em>aparacie</em>', 'Każda klatka z HDR+, trybem nocnym i astro'],
     de: ['Zeitraffer in Ihrer<br><em>Kamera-App</em>', 'Jedes Bild mit HDR+, Nacht- und Astro-Modus'] },
-  { src: 'raw/{lang}/ramp.png', pos: 'top',
+  { src: 'raw/{lang}/ramp.png',
     cs: ['Plynulý <em>ramping</em><br>intervalu', 'Lineárně i exponenciálně – ideální na západ slunce'],
     en: ['Smooth interval<br><em>ramping</em>', 'Linear or exponential – made for sunsets'],
     sk: ['Plynulý <em>ramping</em><br>intervalu', 'Lineárne aj exponenciálne – ideálne na západ slnka'],
     pl: ['Płynna <em>rampa</em><br>interwału', 'Liniowo i wykładniczo – idealne na zachód słońca'],
     de: ['Sanfte <em>Rampen</em><br>fürs Intervall', 'Linear oder exponentiell – ideal für Sonnenuntergänge'] },
-  { src: 'raw/{lang}/setup.png', pos: 'top',
+  { src: 'raw/{lang}/setup.png',
     cs: ['Časosběr i <em>klikání</em><br>v jakékoli aplikaci', 'Přesný rozvrh bez driftu, automatické zastavení'],
     en: ['Time-lapse or <em>taps</em><br>in any app', 'Drift-free schedule and automatic stop'],
     sk: ['Časozber aj <em>klepanie</em><br>v akejkoľvek aplikácii', 'Presný rozvrh bez driftu, automatické zastavenie'],
     pl: ['Timelapse i <em>stukanie</em><br>w dowolnej aplikacji', 'Dokładny harmonogram bez dryfu, automatyczne zatrzymanie'],
     de: ['Zeitraffer oder <em>Tippen</em><br>in jeder App', 'Driftfreier Zeitplan, automatischer Stopp'] },
-  { src: 'raw/{lang}/forecast.png', pos: 'top',
+  { src: EDITED + '{lang}/forecast.png',
     cs: ['Kdy se vyplatí<br>vyrazit <em>fotit</em>', 'Západ slunce, mlha, hvězdy a polární záře na 7 dní'],
     en: ['When it is worth<br>going out to <em>shoot</em>', 'Sunsets, fog, stars and aurora for 7 days ahead'],
     sk: ['Kedy sa oplatí<br>vyraziť <em>fotiť</em>', 'Západ slnka, hmla, hviezdy a polárna žiara na 7 dní'],
@@ -99,10 +136,28 @@ const shot = SHOTS[+(q.get('i') || 0)];
 const lang = q.get('lang') || 'cs';
 document.getElementById('head').innerHTML = shot[lang][0];
 document.getElementById('sub').textContent = shot[lang][1];
+const bare = !!q.get('screen');
+if (bare) document.body.classList.add('screen');
+const SW = bare ? 1080 : 660, SH = bare ? 2340 : 1430;
 const img = document.getElementById('img');
+const art = document.getElementById('art');
+img.onload = () => {
+  const w = img.naturalWidth, h = img.naturalHeight;
+  // Fit the width; a capture shorter than the screen (forecast.png, status bar cut off) sits on
+  // the bottom over the app's background.
+  const s = SW / w;
+  art.style.width = w + 'px';
+  art.style.height = h + 'px';
+  art.style.transform = `translate(0px, ${Math.max(0, SH - h * s)}px) scale(${s})`;
+  if (shot.coord) {
+    const [x, base, text] = shot.coord;
+    const c = document.getElementById('coord');
+    c.textContent = text;
+    c.style.left = x + 'px';
+    c.style.top = (base - 32.5 * 0.93 + 2) + 'px';  // Roboto's ascent is ~0.93 em at line-height 1
+  }
+};
 img.src = shot.src.replace('{lang}', lang);
-img.style.objectPosition = '50% ' + (shot.pos === 'top' ? '0%' : '100%');
-if (shot.pos === 'top') document.getElementById('shot').classList.add('cut');
 
 let seed = 1792791702;
 function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
