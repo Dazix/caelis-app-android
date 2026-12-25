@@ -2,6 +2,7 @@ package com.dazix.caelis.ui
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
+import com.dazix.caelis.domain.map.OfflineDraft
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
@@ -40,6 +41,24 @@ class MainViewModelNavigationTest {
 
         viewModel.back()
         assertEquals(Screen.HOME, viewModel.screen.value)
+    }
+
+    @Test
+    fun `the offline terrain draft survives the trip to the map and is dropped on leaving`() {
+        viewModel.navigate(Screen.SETTINGS)
+        viewModel.navigate(Screen.OFFLINE_TERRAIN)
+        viewModel.updateOfflineDraft { it.withName("Senja").withCenter(69.3, 17.5) }
+
+        viewModel.navigate(Screen.OFFLINE_TERRAIN_MAP)
+        assertEquals("Senja", viewModel.offlineDraft.value.name)
+        viewModel.back()
+        assertEquals(Screen.OFFLINE_TERRAIN, viewModel.screen.value)
+        assertEquals("Senja", viewModel.offlineDraft.value.name)
+        assertEquals(50, viewModel.offlineDraft.value.radiusKm)
+
+        viewModel.back()
+        assertEquals(Screen.SETTINGS, viewModel.screen.value)
+        assertEquals(OfflineDraft(), viewModel.offlineDraft.value)
     }
 
     @Test

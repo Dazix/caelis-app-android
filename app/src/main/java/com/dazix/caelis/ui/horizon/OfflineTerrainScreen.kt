@@ -1,25 +1,16 @@
 package com.dazix.caelis.ui.horizon
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,93 +19,88 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.LineHeightStyle
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import com.dazix.caelis.R
 import com.dazix.caelis.data.horizon.DownloadEstimate
 import com.dazix.caelis.data.horizon.OfflineDownloadState
 import com.dazix.caelis.data.horizon.StorageMetrics
+import com.dazix.caelis.domain.horizon.DemTileKey
 import com.dazix.caelis.domain.horizon.OfflineRegion
+import com.dazix.caelis.domain.location.IncomingPlaceChoice
+import com.dazix.caelis.domain.map.DownloadConfirmPolicy
+import com.dazix.caelis.domain.map.OfflineDraft
+import com.dazix.caelis.domain.map.SelectionStyle
+import com.dazix.caelis.domain.map.SelectionSummary
 import com.dazix.caelis.domain.solar.CoordinateParseResult
 import com.dazix.caelis.domain.solar.GeoCoordinateParser
 import com.dazix.caelis.domain.solar.GeoLocation
 import com.dazix.caelis.ui.AppIcons
 import com.dazix.caelis.ui.CoordinateInputField
-import com.dazix.caelis.ui.ExpressiveMotion
 import com.dazix.caelis.ui.ScreenScaffold
 import com.dazix.caelis.ui.SectionCard
-import java.util.Locale
-
-private val RADIUS_OPTIONS = listOf(50, 100, 150, 200)
 
 /** A new region handed over from elsewhere (a place shared from a map app) to fill the form with. */
-data class OfflineTerrainPrefill(val name: String, val location: GeoLocation)
+data class OfflineTerrainPrefill(
+    val name: String,
+    val location: GeoLocation,
+    /** Circle radius to start from; a shared place is a trip, 50 km is the quick download. */
+    val radiusKm: Int = IncomingPlaceChoice.PREFETCH_RADIUS_KM,
+)
 
 @Composable
 fun OfflineTerrainScreen(
+    draft: OfflineDraft,
+    onDraftChange: ((OfflineDraft) -> OfflineDraft) -> Unit,
     savedRegions: List<OfflineRegion>,
     downloadState: OfflineDownloadState,
     currentLocation: GeoLocation?,
-    prefill: OfflineTerrainPrefill?,
-    onPrefillConsumed: () -> Unit,
-    onEstimate: (Double, Double, Int) -> DownloadEstimate,
-    onDownloadRegion: (name: String, lat: Double, lon: Double, radiusKm: Int) -> Unit,
+    onEstimate: (Collection<DemTileKey>) -> DownloadEstimate,
+    onExactLength: suspend (Collection<DemTileKey>) -> Result<Long?>,
+    freeDiskBytes: () -> Long,
+    onDownloadRegion: (name: String, shape: OfflineRegion.Shape, tiles: List<DemTileKey>) -> Unit,
+    onChooseOnMap: () -> Unit,
     onCancelDownload: () -> Unit,
     onResetDownloadState: () -> Unit,
     onDeleteRegion: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    var name by remember { mutableStateOf("") }
-    var coordsText by remember {
-        mutableStateOf(currentLocation?.let { "%.4f, %.4f".format(it.latitude, it.longitude) } ?: "")
-    }
-    var selectedRadius by remember { mutableIntStateOf(RADIUS_OPTIONS.first()) }
     var deleteCandidate by remember { mutableStateOf<OfflineRegion?>(null) }
+    var confirmEstimate by remember { mutableStateOf<DownloadEstimate?>(null) }
 
-    // Taken once and cleared, so going back and forth does not overwrite what the user typed since.
-    LaunchedEffect(prefill) {
-        if (prefill != null) {
-            name = prefill.name
-            coordsText = "%.5f, %.5f".format(Locale.US, prefill.location.latitude, prefill.location.longitude)
-            onPrefillConsumed()
+    // Offered once per draft: the form has always opened on where the phone is.
+    LaunchedEffect(currentLocation, draft.locationOffered) {
+        if (currentLocation != null && !draft.locationOffered) {
+            onDraftChange { it.offerLocation(currentLocation.latitude, currentLocation.longitude) }
         }
     }
 
-    val parseResult = remember(coordsText) { GeoCoordinateParser.parse(coordsText) }
-    val parsedLocation = (parseResult as? CoordinateParseResult.Success)?.location
-    val hasValidCoordinates = parsedLocation != null
+    val parseResult = remember(draft.coordsText) { GeoCoordinateParser.parse(draft.coordsText) }
+    val tiles = remember(draft.style, draft.circleCenter, draft.radiusKm, draft.tiles) { draft.selectedTiles() }
+    // Keyed on what changes the answer besides the tiles: a finished download or a deleted region
+    // moves tiles between "to download" and "on the device" with the selection untouched.
+    val estimate = remember(tiles, savedRegions, downloadState) { if (tiles.isEmpty()) null else onEstimate(tiles) }
 
-    val estimate = remember(parsedLocation, selectedRadius) {
-        if (parsedLocation != null) {
-            onEstimate(parsedLocation.latitude, parsedLocation.longitude, selectedRadius)
-        } else {
-            null
+    // The map's Tiles style hides the coordinate field; coming back with no tile picked would leave
+    // neither a selection nor a way to type one, so the form goes back to the circle.
+    LaunchedEffect(draft.style, draft.tiles) {
+        if (draft.style == SelectionStyle.TILES && draft.tiles?.keys.isNullOrEmpty()) {
+            onDraftChange { it.withStyle(SelectionStyle.CIRCLE) }
         }
     }
-
     val isDownloading = downloadState is OfflineDownloadState.Downloading
 
     ScreenScaffold(
@@ -125,8 +111,8 @@ fun OfflineTerrainScreen(
         // Section 1: New Region Input Form
         SectionCard(title = stringResource(R.string.offline_terrain_new_region)) {
             OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
+                value = draft.name,
+                onValueChange = { value -> onDraftChange { it.withName(value) } },
                 label = { Text(stringResource(R.string.offline_terrain_name_label)) },
                 placeholder = { Text(stringResource(R.string.offline_terrain_name_hint)) },
                 modifier = Modifier.fillMaxWidth(),
@@ -134,38 +120,48 @@ fun OfflineTerrainScreen(
                 enabled = !isDownloading,
             )
 
-            CoordinateInputField(
-                text = coordsText,
-                onTextChange = { coordsText = it },
-                parseResult = parseResult,
-                currentLocation = currentLocation,
-                enabled = !isDownloading,
-            )
+            // A hand-picked set of tiles has no centre to type; the field comes back with the circle.
+            if (draft.style == SelectionStyle.CIRCLE) {
+                CoordinateInputField(
+                    text = draft.coordsText,
+                    onTextChange = { value -> onDraftChange { it.withCoordsText(value) } },
+                    parseResult = parseResult,
+                    currentLocation = currentLocation,
+                    enabled = !isDownloading,
+                )
+            }
 
             Text(
-                text = stringResource(R.string.offline_terrain_radius_label),
+                text = stringResource(R.string.offline_terrain_selection_label),
                 style = MaterialTheme.typography.titleSmall,
             )
-
-            RadiusSelector(
-                options = RADIUS_OPTIONS,
-                selected = selectedRadius,
-                onSelect = { selectedRadius = it },
-                enabled = !isDownloading,
+            Text(
+                text = selectionText(draft.summary()),
+                style = MaterialTheme.typography.bodyLarge,
             )
+            OutlinedButton(
+                onClick = onChooseOnMap,
+                enabled = !isDownloading,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) {
+                Icon(AppIcons.Map, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.offline_terrain_choose_on_map))
+            }
 
             // Size estimator preview
             if (estimate != null) {
+                val countText = pluralStringResource(R.plurals.offline_tile_count, tiles.size, tiles.size)
                 val estimateText = if (estimate.needNetworkDownload.isEmpty()) {
                     stringResource(
                         R.string.offline_terrain_estimate_all_cached,
-                        estimate.requiredTiles.size,
+                        countText,
                         StorageMetrics.formatBytes(estimate.estimatedTotalBytes),
                     )
                 } else {
                     stringResource(
                         R.string.offline_terrain_estimate_summary,
-                        estimate.requiredTiles.size,
+                        countText,
                         StorageMetrics.formatBytes(estimate.estimatedTotalBytes),
                         StorageMetrics.formatBytes(estimate.estimatedNetworkBytes),
                     )
@@ -210,17 +206,21 @@ fun OfflineTerrainScreen(
                 }
             } else {
                 Button(
-                    onClick = {
-                        if (name.isNotBlank() && parsedLocation != null) {
-                            onDownloadRegion(name.trim(), parsedLocation.latitude, parsedLocation.longitude, selectedRadius)
-                        }
-                    },
-                    enabled = name.isNotBlank() && hasValidCoordinates,
+                    onClick = { confirmEstimate = estimate },
+                    enabled = draft.canDownload() && estimate != null,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Icon(AppIcons.TerrainHorizon, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.offline_terrain_download_btn))
+                }
+                // The reason the button is grey, said in words.
+                if (!draft.canDownload()) {
+                    Text(
+                        text = stringResource(R.string.offline_terrain_download_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
 
@@ -271,20 +271,27 @@ fun OfflineTerrainScreen(
                                 text = region.name,
                                 style = MaterialTheme.typography.titleMedium,
                             )
-                            Text(
-                                text = stringResource(
-                                    R.string.offline_terrain_region_details,
-                                    region.targetLat,
-                                    region.targetLon,
-                                    region.radiusKm,
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = LocalContentColor.current.copy(alpha = 0.75f),
-                            )
+                            // A tile set has no centre; the tile count line below is all it shows.
+                            (region.shape as? OfflineRegion.Shape.Circle)?.let { circle ->
+                                Text(
+                                    text = stringResource(
+                                        R.string.offline_terrain_region_details,
+                                        circle.lat,
+                                        circle.lon,
+                                        circle.radiusKm,
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = LocalContentColor.current.copy(alpha = 0.75f),
+                                )
+                            }
                             Text(
                                 text = stringResource(
                                     R.string.offline_terrain_region_tiles_info,
-                                    region.requiredTiles.size,
+                                    pluralStringResource(
+                                        R.plurals.offline_tile_count,
+                                        region.requiredTiles.size,
+                                        region.requiredTiles.size,
+                                    ),
                                     StorageMetrics.formatBytes(region.totalSizeBytes),
                                 ),
                                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
@@ -306,6 +313,20 @@ fun OfflineTerrainScreen(
                 }
             }
         }
+    }
+
+    // The size is always shown before anything is fetched: the dialog is the user's explicit go.
+    confirmEstimate?.let { pending ->
+        DownloadConfirmDialog(
+            estimate = pending,
+            onExactLength = onExactLength,
+            freeDiskBytes = freeDiskBytes,
+            onConfirm = {
+                confirmEstimate = null
+                onDownloadRegion(draft.name.trim(), draft.shape(), pending.requiredTiles)
+            },
+            onDismiss = { confirmEstimate = null },
+        )
     }
 
     // Confirmation dialog for region deletion
@@ -335,76 +356,129 @@ fun OfflineTerrainScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun RadiusSelector(
-    options: List<Int>,
-    selected: Int,
-    onSelect: (Int) -> Unit,
-    enabled: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        options.forEach { radius ->
-            val isSelected = radius == selected
-            val containerColor by animateColorAsState(
-                targetValue = if (isSelected) {
-                    MaterialTheme.colorScheme.primaryContainer
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerHighest
-                },
-                animationSpec = ExpressiveMotion.effects(),
-                label = "radiusContainerColor",
-            )
-            val contentColor by animateColorAsState(
-                targetValue = if (isSelected) {
-                    MaterialTheme.colorScheme.onPrimaryContainer
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                animationSpec = ExpressiveMotion.effects(),
-                label = "radiusContentColor",
-            )
+private fun selectionText(summary: SelectionSummary): String = when (summary) {
+    SelectionSummary.None -> stringResource(R.string.offline_terrain_selection_none)
+    is SelectionSummary.Circle ->
+        stringResource(R.string.offline_terrain_selection_circle, summary.radiusKm, summary.lat, summary.lon)
+    is SelectionSummary.Tiles -> pluralStringResource(R.plurals.offline_tile_count, summary.count, summary.count)
+}
 
-            Surface(
-                selected = isSelected,
-                onClick = { onSelect(radius) },
-                enabled = enabled,
-                shape = MaterialTheme.shapes.medium,
-                color = containerColor,
-                contentColor = contentColor,
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp)
-                    .semantics {
-                        this.role = Role.RadioButton
-                        this.selected = isSelected
-                    },
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 6.dp, horizontal = 4.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = "$radius\nkm",
-                        style = MaterialTheme.typography.labelLargeEmphasized.copy(
-                            lineHeight = 0.8.em,
-                            lineHeightStyle = LineHeightStyle(
-                                alignment = LineHeightStyle.Alignment.Center,
-                                trim = LineHeightStyle.Trim.Both,
-                            ),
+/**
+ * Asks for the exact download size (one HEAD request per tile that needs the network) before
+ * anything is downloaded, and refuses a download that would not fit on the disk. A missing length is
+ * shown as an estimate marked "≈"; it is not a second confirmation.
+ */
+@Composable
+private fun DownloadConfirmDialog(
+    estimate: DownloadEstimate,
+    onExactLength: suspend (Collection<DemTileKey>) -> Result<Long?>,
+    freeDiskBytes: () -> Long,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val networkTiles = estimate.needNetworkDownload
+    // Null while the lengths are being asked for.
+    var exact by remember(estimate) { mutableStateOf<Result<Long?>?>(null) }
+    LaunchedEffect(estimate) {
+        exact = when {
+            networkTiles.isEmpty() -> Result.success(0L)
+            DownloadConfirmPolicy.wantsExactLength(networkTiles.size) -> onExactLength(networkTiles)
+            else -> Result.success(null)
+        }
+    }
+    val free = remember { freeDiskBytes() }
+    val checking = exact == null
+    val confirm = DownloadConfirmPolicy.build(
+        tileCount = estimate.requiredTiles.size,
+        networkTileCount = networkTiles.size,
+        estimatedNetworkBytes = estimate.estimatedNetworkBytes,
+        exactBytes = exact?.getOrNull(),
+        missingOfflineCount = estimate.missingFromOffline.size,
+        freeBytes = free,
+    )
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.offline_terrain_confirm_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = pluralStringResource(R.plurals.offline_tile_count, confirm.tileCount, confirm.tileCount),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                when {
+                    checking -> {
+                        Text(stringResource(R.string.offline_terrain_confirm_checking))
+                        LinearProgressIndicator(Modifier.fillMaxWidth())
+                    }
+                    confirm.networkTileCount == 0 ->
+                        Text(stringResource(R.string.offline_terrain_confirm_nothing))
+                    else -> Text(
+                        text = stringResource(
+                            if (confirm.approximate) {
+                                R.string.offline_terrain_confirm_download_approx
+                            } else {
+                                R.string.offline_terrain_confirm_download_exact
+                            },
+                            StorageMetrics.formatBytes(confirm.networkBytes),
                         ),
-                        textAlign = TextAlign.Center,
+                    )
+                }
+                if (!checking && exact?.isFailure == true) {
+                    Text(
+                        text = stringResource(R.string.offline_terrain_confirm_check_failed),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (confirm.diskBytes > 0) {
+                    Text(
+                        text = stringResource(
+                            R.string.offline_terrain_confirm_disk,
+                            StorageMetrics.formatBytes(confirm.diskBytes),
+                            StorageMetrics.formatBytes(confirm.freeBytes),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                if (!checking && confirm.strongWarning) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(
+                            AppIcons.Warning,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.offline_terrain_confirm_strong),
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+                if (!confirm.fits) {
+                    Text(
+                        text = stringResource(
+                            R.string.offline_terrain_confirm_no_space,
+                            StorageMetrics.formatBytes(confirm.diskBytes + DownloadConfirmPolicy.DISK_RESERVE_BYTES),
+                            StorageMetrics.formatBytes(confirm.freeBytes),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
                     )
                 }
             }
-        }
-    }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm, enabled = !checking && confirm.fits) {
+                Text(stringResource(R.string.offline_terrain_confirm_start))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.offline_terrain_cancel_download))
+            }
+        },
+    )
 }

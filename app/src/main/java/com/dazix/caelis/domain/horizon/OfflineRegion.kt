@@ -1,7 +1,5 @@
 package com.dazix.caelis.domain.horizon
 
-import kotlin.math.cos
-
 /**
  * A user-defined named geographic region pre-downloaded for offline terrain horizon calculations.
  *
@@ -9,45 +7,35 @@ import kotlin.math.cos
  * never delete them under storage pressure. Overlapping regions share physical `.hgt` files to
  * guarantee zero data duplication on disk.
  *
+ * [requiredTiles] is authoritative: it is what was downloaded, and deleting a region counts the other
+ * regions' tiles from it. The [shape] only says how the user chose them, so an old region is never
+ * recomputed from its circle (a later change of the tile rule would otherwise make it claim or
+ * release tiles it never held).
+ *
  * @param id Unique identifier (UUID).
  * @param name User-visible label, e.g. "Senja - Norsko".
- * @param targetLat Center point latitude in degrees [-90..90].
- * @param targetLon Center point longitude in degrees [-180..180].
- * @param radiusKm Search and download radius in kilometers.
- * @param requiredTiles List of 1°×1° DEM tile keys that cover the circular region.
+ * @param shape How the region was chosen.
+ * @param requiredTiles List of 1°×1° DEM tile keys the region holds.
  * @param totalSizeBytes Total byte size of the required tiles on disk.
  * @param createdAtMs Timestamp when the offline region was saved.
  */
 data class OfflineRegion(
     val id: String,
     val name: String,
-    val targetLat: Double,
-    val targetLon: Double,
-    val radiusKm: Int,
+    val shape: Shape,
     val requiredTiles: List<DemTileKey>,
     val totalSizeBytes: Long,
     val createdAtMs: Long = System.currentTimeMillis(),
 ) {
-    companion object {
-        private const val EARTH_RADIUS_METERS = 6_371_000.0
-        private const val MIN_COS_LATITUDE = 0.05
+    /**
+     * Deliberately not `TileSelection.Circle`: that one validates the editor's radius range and step,
+     * and a stored region must read back whatever radius it was saved with.
+     */
+    sealed interface Shape {
+        /** A circle around a point. */
+        data class Circle(val lat: Double, val lon: Double, val radiusKm: Int) : Shape
 
-        /**
-         * Calculates all [DemTileKey]s required to cover a circle of [radiusKm] around
-         * ([latitude], [longitude]).
-         */
-        fun tilesFor(latitude: Double, longitude: Double, radiusKm: Int): List<DemTileKey> {
-            val rangeMeters = radiusKm * 1000.0
-            val latSpan = rangeMeters / EARTH_RADIUS_METERS * (180.0 / Math.PI)
-            val cosLat = cos(latitude * Math.PI / 180.0).coerceAtLeast(MIN_COS_LATITUDE)
-            val lonSpan = latSpan / cosLat
-
-            return DemTileKey.coveringBox(
-                minLatitude = (latitude - latSpan).coerceIn(-90.0, 89.999),
-                maxLatitude = (latitude + latSpan).coerceIn(-90.0, 89.999),
-                minLongitude = longitude - lonSpan,
-                maxLongitude = longitude + lonSpan,
-            )
-        }
+        /** A hand-picked set of tiles: no centre or radius exists, the list shows the tile count. */
+        data object TileSet : Shape
     }
 }

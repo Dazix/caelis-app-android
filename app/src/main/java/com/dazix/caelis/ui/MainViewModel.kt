@@ -43,6 +43,7 @@ import com.dazix.caelis.service.CustomReplayResult
 import com.dazix.caelis.service.ShutterAccessibilityService
 import java.time.LocalTime
 import java.util.UUID
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -59,6 +60,7 @@ import com.dazix.caelis.data.horizon.DownloadEstimate
 import com.dazix.caelis.data.horizon.OfflineDownloadState
 import com.dazix.caelis.domain.horizon.OfflineRegion
 import com.dazix.caelis.data.location.SavedPlaceRepository
+import com.dazix.caelis.domain.map.OfflineDraft
 import com.dazix.caelis.domain.location.IncomingPlace
 import com.dazix.caelis.domain.location.IncomingPlaceParser
 import com.dazix.caelis.domain.location.SavedPlace
@@ -72,7 +74,7 @@ import kotlin.math.roundToLong
 
 /** The app is a single activity; this is the whole navigation model. */
 enum class Screen {
-    HOME, SETUP, RAMP, ADVANCED, ONBOARDING, APP_PICKER, SUN_AR, NIGHT_SKY_AR, SETTINGS, OFFLINE_TERRAIN,
+    HOME, SETUP, RAMP, ADVANCED, ONBOARDING, APP_PICKER, SUN_AR, NIGHT_SKY_AR, SETTINGS, OFFLINE_TERRAIN, OFFLINE_TERRAIN_MAP,
     CUSTOM_MODES, CUSTOM_MODE_EDIT, STUDIO, FORECAST,
 }
 
@@ -521,6 +523,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         screenState.value = target
+        dropOfflineDraftOutsideOfflineTerrain(target)
     }
 
     private val focusTerrainDownloadState = MutableStateFlow(false)
@@ -542,10 +545,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (backStack.size > 1) {
             backStack.removeAt(backStack.lastIndex)
             screenState.value = backStack.last()
+            dropOfflineDraftOutsideOfflineTerrain(screenState.value)
         } else {
             backStack.clear()
             backStack.add(Screen.HOME)
             screenState.value = Screen.HOME
+            dropOfflineDraftOutsideOfflineTerrain(Screen.HOME)
         }
     }
 
@@ -708,6 +713,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) {
             horizonRepository.clearDemCache()
             _storageMetrics.value = horizonRepository.getStorageMetrics()
+            offlineCachedTilesState.value = horizonRepository.offlineDownloader.cachedTileKeys()
         }
     }
 
@@ -723,14 +729,78 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private var offlineDownloadJob: Job? = null
 
-    fun estimateOfflineRegion(lat: Double, lon: Double, radiusKm: Int): DownloadEstimate =
-        horizonRepository.offlineDownloader.estimate(lat, lon, radiusKm)
+    fun estimateOfflineTiles(tiles: Collection<DemTileKey>): DownloadEstimate =
+        horizonRepository.offlineDownloader.estimate(tiles)
 
-    fun downloadOfflineRegion(name: String, lat: Double, lon: Double, radiusKm: Int) {
+    fun downloadOfflineRegion(name: String, shape: OfflineRegion.Shape, tiles: List<DemTileKey>) {
         offlineDownloadJob?.cancel()
         offlineDownloadJob = viewModelScope.launch {
-            horizonRepository.offlineDownloader.downloadRegion(name, lat, lon, radiusKm)
+            horizonRepository.offlineDownloader.downloadRegion(name, shape, tiles)
             refreshStorageMetrics()
+            refreshOfflineTilesOnDevice()
+        }
+    }
+
+    /**
+     * The summed announced size of the tiles that need the network, for the confirm dialog: one HEAD
+     * request per tile, with the terrain consent asked on each. Null when a length is not announced;
+     * a failure (no consent, no connection, a server status) is a failure result, so the dialog shows
+     * its estimate instead. A cancelled coroutine is not a failure and propagates.
+     */
+    suspend fun exactOfflineLength(tiles: Collection<DemTileKey>): Result<Long?> = try {
+        Result.success(horizonRepository.offlineDownloader.exactLength(tiles))
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (failure: Exception) {
+        Result.failure(failure)
+    }
+
+    /** Bytes the app's own storage still has free, for the "does it fit" check of a download. */
+    fun freeDiskBytes(): Long = getApplication<Application>().filesDir.usableSpace
+
+    private val offlineTilesOnDeviceState = MutableStateFlow<Set<DemTileKey>>(emptySet())
+
+    /**
+     * The tiles in `dem_offline/`, which the map hatches: the files are the truth, not the region
+     * list (an orphan file is on the device all the same). Read on entering the map, off the main thread.
+     */
+    val offlineTilesOnDevice: StateFlow<Set<DemTileKey>> = offlineTilesOnDeviceState.asStateFlow()
+
+    private val offlineCachedTilesState = MutableStateFlow<Set<DemTileKey>>(emptySet())
+
+    /** The reclaimable tiles in `cacheDir/dem`: promoted by copy, so the map must not count them as a download. */
+    val offlineCachedTiles: StateFlow<Set<DemTileKey>> = offlineCachedTilesState.asStateFlow()
+
+    fun refreshOfflineTilesOnDevice() {
+        viewModelScope.launch(Dispatchers.IO) {
+            offlineCachedTilesState.value = horizonRepository.offlineDownloader.cachedTileKeys()
+            val repository = horizonRepository.offlineRegionRepository
+            val keys = HashSet<DemTileKey>()
+            for (region in repository.offlineRegions.value) {
+                for (key in region.requiredTiles) if (repository.hasOfflineTile(key)) keys += key
+            }
+            for (file in repository.getOrphanedTiles()) {
+                DemTileKey.parse(file.name)?.let { keys += it }
+            }
+            offlineTilesOnDeviceState.value = keys
+        }
+    }
+
+    // ==== The Offline terrain form and its map picker share one draft ====
+
+    private val offlineDraftState = MutableStateFlow(OfflineDraft())
+
+    /** Name, coordinates, both selection styles and the map view; dropped on leaving Offline terrain. */
+    val offlineDraft: StateFlow<OfflineDraft> = offlineDraftState.asStateFlow()
+
+    fun updateOfflineDraft(transform: (OfflineDraft) -> OfflineDraft) {
+        offlineDraftState.value = transform(offlineDraftState.value)
+    }
+
+    /** The draft is only worth keeping while one of the two Offline terrain screens is in front. */
+    private fun dropOfflineDraftOutsideOfflineTerrain(current: Screen) {
+        if (current != Screen.OFFLINE_TERRAIN && current != Screen.OFFLINE_TERRAIN_MAP) {
+            offlineDraftState.value = OfflineDraft()
         }
     }
 
@@ -771,26 +841,31 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         incomingPlaceState.value = null
     }
 
-    /** Saved only; which screen shows it stays the user's choice under the map button. */
-    fun saveIncomingPlace(place: SavedPlace) {
+    /**
+     * "Continue" of the shared-place sheet: save first, then open the Offline terrain form filled in.
+     * Either part may be missing (one box ticked). The save is awaited so the form never opens on a
+     * place that is not stored yet; the form starts a circle of (`IncomingPlaceChoice.PREFETCH_RADIUS_KM`)
+     * and the user starts the download there, with its size shown.
+     */
+    fun continueIncomingPlace(save: SavedPlace?, download: OfflineTerrainPrefill?) {
         incomingPlaceState.value = null
-        viewModelScope.launch { savedPlaces.save(place) }
+        viewModelScope.launch {
+            if (save != null) savedPlaces.save(save)
+            if (download != null) openOfflineTerrain(download)
+        }
     }
 
-    private val offlineTerrainPrefillState = MutableStateFlow<OfflineTerrainPrefill?>(null)
+    /** A saved place's "Download terrain" action: the same form, filled in from the place. */
+    fun downloadTerrainForPlace(place: SavedPlace) {
+        openOfflineTerrain(OfflineTerrainPrefill(place.name, place.toGeoLocation()))
+    }
 
-    /** A region the Offline terrain form should open with, cleared once the form has taken it. */
-    val offlineTerrainPrefill: StateFlow<OfflineTerrainPrefill?> = offlineTerrainPrefillState.asStateFlow()
-
-    /** The handed-over place as a new offline region: the form, filled in, with the radius left to the user. */
-    fun prefetchIncomingPlace(name: String, location: GeoLocation) {
-        incomingPlaceState.value = null
-        offlineTerrainPrefillState.value = OfflineTerrainPrefill(name, location)
+    /** A shared or saved place: a fresh form with a circle around it, nothing of an earlier draft kept. */
+    private fun openOfflineTerrain(prefill: OfflineTerrainPrefill) {
+        offlineDraftState.value = OfflineDraft.fromPlace(
+            prefill.name, prefill.location.latitude, prefill.location.longitude, prefill.radiusKm,
+        )
         navigate(Screen.OFFLINE_TERRAIN)
-    }
-
-    fun offlineTerrainPrefillConsumed() {
-        offlineTerrainPrefillState.value = null
     }
 
     /** Clears stored horizon profiles and refreshes storage metrics. */

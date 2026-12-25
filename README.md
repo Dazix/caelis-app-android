@@ -74,6 +74,8 @@ No ads, no analytics, no account. Open source under GPL-3.0.
 - All network code lives in [two files](app/src/main/java/com/dazix/caelis/data/horizon/DemTileDownloader.kt)
   ([the other](app/src/main/java/com/dazix/caelis/data/forecast/ForecastClient.kt) is the forecast),
   and a test fails the build if a third one appears.
+- The map for choosing an offline-terrain area is drawn from data inside the app; nothing is downloaded
+  for it.
 - You can delete the `INTERNET` permission and build without it; terrain then comes from a file you import
   and the Forecast screen is unavailable.
 - **Google ARCore is optional and off by default.** When you turn it on, Google Play Services for AR

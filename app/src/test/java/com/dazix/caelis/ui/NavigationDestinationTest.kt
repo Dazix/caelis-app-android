@@ -35,6 +35,7 @@ class NavigationDestinationTest {
         assertEquals(
             listOf(
                 Screen.SETUP, Screen.RAMP, Screen.ADVANCED, Screen.ONBOARDING, Screen.APP_PICKER, Screen.OFFLINE_TERRAIN,
+                Screen.OFFLINE_TERRAIN_MAP,
                 Screen.CUSTOM_MODES, Screen.CUSTOM_MODE_EDIT, Screen.STUDIO,
             ),
             uncovered,
@@ -57,6 +58,7 @@ class NavigationDestinationTest {
         assertNull(NavigationDestination.forScreen(Screen.ONBOARDING))
         assertNull(NavigationDestination.forScreen(Screen.APP_PICKER))
         assertNull(NavigationDestination.forScreen(Screen.OFFLINE_TERRAIN))
+        assertNull(NavigationDestination.forScreen(Screen.OFFLINE_TERRAIN_MAP))
         assertNull(NavigationDestination.forScreen(Screen.STUDIO))
     }
 

@@ -5,6 +5,7 @@ import android.util.Log
 import com.dazix.caelis.domain.horizon.DemTileKey
 import com.dazix.caelis.domain.horizon.HgtTile
 import com.dazix.caelis.domain.horizon.OfflineRegion
+import com.dazix.caelis.domain.map.OfflineEstimator
 import java.io.File
 import java.io.IOException
 import java.util.UUID
@@ -72,44 +73,78 @@ class OfflineTerrainDownloader(
     /**
      * Estimates tile counts and network requirements for a prospective region without downloading.
      */
-    fun estimate(lat: Double, lon: Double, radiusKm: Int): DownloadEstimate {
-        val required = OfflineRegion.tilesFor(lat, lon, radiusKm)
+    fun estimate(tiles: Collection<DemTileKey>): DownloadEstimate {
+        val required = tiles.toList()
         val missingFromOffline = required.filterNot { regionRepository.hasOfflineTile(it) }
-        val promoteFromCache = missingFromOffline.filter {
-            val cacheFile = File(cacheDirectory, it.fileName)
-            cacheFile.isFile && cacheFile.length() > 0
-        }
+        val promoteFromCache = missingFromOffline.filter { isCached(it) }
         val needNetwork = missingFromOffline.filterNot { promoteFromCache.contains(it) }
 
-        val tileBytesEst = ESTIMATED_TILE_BYTES
-        val totalBytes = required.sumOf { key ->
-            val offlineFile = regionRepository.fileFor(key)
-            if (offlineFile.isFile && offlineFile.length() > 0) offlineFile.length() else tileBytesEst
-        }
-        val netBytes = needNetwork.size * tileBytesEst
+        // The sizes come from the same pure function the map's confirm dialog is tested against.
+        val numbers = OfflineEstimator.estimate(
+            tiles = required.toSet(),
+            inOffline = { regionRepository.hasOfflineTile(it) },
+            inCache = { isCached(it) },
+            avgCompressedBytes = AVERAGE_COMPRESSED_TILE_BYTES,
+            offlineSize = { regionRepository.fileFor(it).length() },
+        )
 
         return DownloadEstimate(
             requiredTiles = required,
             missingFromOffline = missingFromOffline,
             promoteFromCache = promoteFromCache,
             needNetworkDownload = needNetwork,
-            estimatedTotalBytes = totalBytes,
-            estimatedNetworkBytes = netBytes,
+            estimatedTotalBytes = numbers.diskBytes,
+            estimatedNetworkBytes = numbers.networkBytes,
         )
     }
 
     /**
-     * Downloads and stores all tiles for [name] covering [radiusKm] around ([latitude], [longitude]).
+     * The exact compressed download size of the tiles in [tiles] that need the network, from one HEAD
+     * request each (consent is asked per call by [DemTileDownloader.contentLength]). Null when any
+     * tile's server gives no length: the caller then shows the average estimate marked "≈" instead of
+     * a sum with a hole in it. Errors (no consent, server status, no connection) propagate.
+     */
+    suspend fun exactLength(tiles: Collection<DemTileKey>): Long? = withContext(Dispatchers.IO) {
+        var total = 0L
+        for (key in tiles) {
+            if (regionRepository.hasOfflineTile(key) || isCached(key)) continue
+            val length = downloader.contentLength(key)
+            if (length == DemTileDownloader.UNKNOWN_LENGTH) return@withContext null
+            total += length
+        }
+        total
+    }
+
+    /** The tiles in `cacheDir/dem` that are whole enough to promote; a file listing, so off the main thread. */
+    fun cachedTileKeys(): Set<DemTileKey> {
+        val files = cacheDirectory.listFiles() ?: return emptySet()
+        val keys = HashSet<DemTileKey>()
+        for (file in files) {
+            if (!file.isFile || file.length() <= 0) continue
+            val key = DemTileKey.parse(file.name) ?: continue
+            // A name like N50E014.hgt.part parses too once its suffix is stripped; only the final name counts.
+            if (file.name == key.fileName) keys += key
+        }
+        return keys
+    }
+
+    private fun isCached(key: DemTileKey): Boolean {
+        val cacheFile = File(cacheDirectory, key.fileName)
+        return cacheFile.isFile && cacheFile.length() > 0
+    }
+
+    /**
+     * Downloads and stores [tiles] for the region [name]. [tiles] is what the user chose and what
+     * the saved region will hold; the [shape] is only remembered with it.
      */
     suspend fun downloadRegion(
         name: String,
-        latitude: Double,
-        longitude: Double,
-        radiusKm: Int,
+        shape: OfflineRegion.Shape,
+        tiles: List<DemTileKey>,
     ): Result<OfflineRegion> = withContext(Dispatchers.IO) {
         offlineDirectory.mkdirs()
         sweepStaleParts()
-        val requiredTiles = OfflineRegion.tilesFor(latitude, longitude, radiusKm)
+        val requiredTiles = tiles.distinct()
         val totalCount = requiredTiles.size
 
         try {
@@ -204,9 +239,7 @@ class OfflineTerrainDownloader(
             val region = OfflineRegion(
                 id = UUID.randomUUID().toString(),
                 name = name,
-                targetLat = latitude,
-                targetLon = longitude,
-                radiusKm = radiusKm,
+                shape = shape,
                 requiredTiles = requiredTiles,
                 totalSizeBytes = actualTotalBytes,
             )
@@ -266,7 +299,17 @@ class OfflineTerrainDownloader(
 
     companion object {
         private const val TAG = "OfflineTerrainDownloader"
-        /** Typical uncompressed Skadi 1-arcsecond .hgt tile size (~25.96 MB). */
-        const val ESTIMATED_TILE_BYTES = 1201L * 1201L * 2L
+        /**
+         * Average size of one tile as it crosses the network (gzip), for the estimate before the
+         * exact HEAD lengths are known. Measured 2026-12-11 from `Content-Length` of
+         * `https://s3.amazonaws.com/elevation-tiles-prod/skadi/<N50>/<N50E014>.hgt.gz` for 17 land
+         * tiles of varied terrain: 2.8 to 17.4 MB, mean 8.3 MB (flat N52E005 2.8, Alps N46E011 17.1,
+         * Himalaya N28E085 17.4, Prague N50E014 7.5). Sea tiles are far smaller (N55E004: 0.16 MB), so
+         * a coastal selection is over-estimated, which is the safe side for a size warning.
+         */
+        const val AVERAGE_COMPRESSED_TILE_BYTES = 8_000_000L
+
+        /** What a tile occupies on disk once unpacked: the 3601 x 3601 grid of 16-bit samples. */
+        const val DISK_TILE_BYTES = HgtTile.MAX_GRID_BYTES
     }
 }

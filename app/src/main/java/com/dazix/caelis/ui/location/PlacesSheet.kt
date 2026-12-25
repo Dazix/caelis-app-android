@@ -17,6 +17,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import com.dazix.caelis.domain.location.ZoneOrdering
 import java.time.Instant
 import androidx.compose.foundation.rememberScrollState
@@ -179,6 +180,13 @@ fun PlacesSheet(
     }
 }
 
+/**
+ * "Download terrain" for a saved place. A local rather than a parameter because the sheet is built by
+ * three screens with their own view models, and the action belongs to the activity's one
+ * (it navigates). Null leaves the action out, as in previews and tests.
+ */
+val LocalDownloadTerrainForPlace = compositionLocalOf<((SavedPlace) -> Unit)?> { null }
+
 @Composable
 private fun PlaceList(
     places: List<SavedPlace>,
@@ -192,6 +200,7 @@ private fun PlaceList(
     onSyncChange: (Boolean) -> Unit,
 ) {
     var deleteCandidate by remember { mutableStateOf<SavedPlace?>(null) }
+    val downloadTerrain = LocalDownloadTerrainForPlace.current
 
     Text(
         text = stringResource(R.string.places_title),
@@ -228,6 +237,15 @@ private fun PlaceList(
             onSelect = { onSelect(place.id) },
             icon = { Icon(AppIcons.Place, contentDescription = null, modifier = Modifier.size(20.dp)) },
             trailing = {
+                // Only where the host wired it in; the sheet closes, the Offline terrain form opens.
+                downloadTerrain?.let { download ->
+                    IconButton(onClick = { download(place) }) {
+                        Icon(
+                            AppIcons.TerrainHorizon,
+                            contentDescription = stringResource(R.string.places_download_terrain_named, place.name),
+                        )
+                    }
+                }
                 IconButton(onClick = { onEdit(place) }) {
                     Icon(AppIcons.Edit, contentDescription = stringResource(R.string.places_edit_named, place.name))
                 }

@@ -45,9 +45,7 @@ class OfflineRegionRepositoryTest {
         val region = OfflineRegion(
             id = "region-1",
             name = "Senja",
-            targetLat = 69.3,
-            targetLon = 17.5,
-            radiusKm = 50,
+            shape = OfflineRegion.Shape.Circle(69.3, 17.5, 50),
             requiredTiles = listOf(tile1, tile2),
             totalSizeBytes = 52_000_000L,
         )
@@ -77,9 +75,7 @@ class OfflineRegionRepositoryTest {
         val region1 = OfflineRegion(
             id = "r1",
             name = "Region 1",
-            targetLat = 69.0,
-            targetLon = 17.0,
-            radiusKm = 50,
+            shape = OfflineRegion.Shape.Circle(69.0, 17.0, 50),
             requiredTiles = listOf(tileA, tileB),
             totalSizeBytes = 200L,
         )
@@ -103,18 +99,14 @@ class OfflineRegionRepositoryTest {
         val region1 = OfflineRegion(
             id = "r1",
             name = "Region 1",
-            targetLat = 69.0,
-            targetLon = 17.0,
-            radiusKm = 50,
+            shape = OfflineRegion.Shape.Circle(69.0, 17.0, 50),
             requiredTiles = listOf(tileShared, tileOnly1),
             totalSizeBytes = 200L,
         )
         val region2 = OfflineRegion(
             id = "r2",
             name = "Region 2",
-            targetLat = 69.0,
-            targetLon = 19.0,
-            radiusKm = 50,
+            shape = OfflineRegion.Shape.Circle(69.0, 19.0, 50),
             requiredTiles = listOf(tileShared, tileOnly2),
             totalSizeBytes = 200L,
         )
