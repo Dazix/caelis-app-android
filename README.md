@@ -68,7 +68,9 @@ No ads, no analytics, no account. Open source under GPL-3.0.
 
 - The app needs the **accessibility permission** to press the shutter. It uses it for nothing else.
 - Two things use the network, each only after you agree to it separately. **Terrain** (elevation and peak
-  names): all that is sent is the name of a 1°×1° map square — no position, no identifiers. **Forecast**:
+  names): all that is sent is the name of a 1°×1° map square — no position, no identifiers. The files come from AWS and
+  GitHub, and, only if you turn on *Smaller terrain tiles* in the debug options, from the app's own server,
+  which can tell from the level of detail asked for which squares are within about 10 km of you. **Forecast**:
   the position of the saved place you chose, as you entered it, or your current location rounded to about 10 km (plus points toward the Sun and around it, rounded), goes
   to Open-Meteo, and nothing about you to NOAA; no identifiers, though the servers see your IP address like any website.
 - All network code lives in [two files](app/src/main/java/com/dazix/caelis/data/horizon/DemTileDownloader.kt)

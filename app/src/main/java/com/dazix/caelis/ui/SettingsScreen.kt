@@ -821,6 +821,13 @@ fun SettingsScreen(
                         checked = debugPreferences.showTerrainMetrics,
                         onCheckedChange = { onDebugPreferencesChange(debugPreferences.copy(showTerrainMetrics = it)) },
                     )
+                    // In a release too: trying the smaller tiles is what the switch is for.
+                    SwitchRow(
+                        title = stringResource(R.string.settings_debug_compact_dem),
+                        description = stringResource(R.string.settings_debug_compact_dem_desc),
+                        checked = debugPreferences.compactDemTiles,
+                        onCheckedChange = { onDebugPreferencesChange(debugPreferences.copy(compactDemTiles = it)) },
+                    )
 
                     // Debug builds only: the log carries the field expected at the user's position.
                     if (BuildConfig.DEBUG) {

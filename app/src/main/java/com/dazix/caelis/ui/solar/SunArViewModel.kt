@@ -20,6 +20,7 @@ import com.dazix.caelis.ar.pose.SensorPoseSource
 import com.dazix.caelis.data.HorizonSettings
 import com.dazix.caelis.data.SettingsStore
 import com.dazix.caelis.data.horizon.DemTileImporter
+import com.dazix.caelis.data.horizon.DemRunStats
 import com.dazix.caelis.data.horizon.HorizonRepository
 import com.dazix.caelis.data.horizon.HorizonState
 import com.dazix.caelis.domain.arframe.LatestRequestGate
@@ -173,6 +174,7 @@ data class SunArUiState(
     val debugPreferences: com.dazix.caelis.data.DebugPreferences = com.dazix.caelis.data.DebugPreferences(),
     val effectiveRangeKm: Int? = null,
     val activeTileCount: Int = 0,
+    val terrainRunStats: DemRunStats? = null,
     /** Where the sky is computed from: the phone's GPS position, or a saved virtual place. */
     val observer: Observer = ObserverPolicy.observe(GeoLocation.DEFAULT, false, null, ZoneId.systemDefault()),
     val places: List<SavedPlace> = emptyList(),
@@ -433,6 +435,7 @@ class SunArViewModel(application: Application) : AndroidViewModel(application) {
         isSensorTrackingPaused,
         lightHours,
         hidePaths,
+        horizonRepository.lastRunStats,
     ) { args: Array<Any?> ->
         val date = args[0] as LocalDate
         val interval = args[1] as BubbleInterval
@@ -460,6 +463,7 @@ class SunArViewModel(application: Application) : AndroidViewModel(application) {
         val panned = args[22] as Boolean
         val bands = args[23] as Boolean
         val pathsHidden = args[24] as Boolean
+        val runStats = args[25] as DemRunStats?
 
         SunArUiState(
             selectedDate = date,
@@ -486,6 +490,7 @@ class SunArViewModel(application: Application) : AndroidViewModel(application) {
             debugPreferences = debugPrefs,
             effectiveRangeKm = effRange,
             activeTileCount = actTiles,
+            terrainRunStats = runStats,
             observer = obs,
             places = placeList,
             placeSyncEnabled = sync,

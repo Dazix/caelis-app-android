@@ -463,7 +463,7 @@
     <string name="horizon_peak_names_desc">Labels the peaks that stand on the skyline with their name and height. Needs the real horizon.</string>
 
     <string name="horizon_consent_title">Download terrain elevation?</string>
-    <string name="horizon_consent_body">To draw the real skyline, the app needs elevation data for the square of the map you are standing in. Once allowed, data for your current location will be downloaded in the background as needed and cached for offline use; a larger download (over 50 MB by default) waits for your tap. In Settings you can switch to downloading on demand only. Peak names (a few kB per tile) are fetched the same way from a public GitHub repository. Each request carries only the name of that one-degree tile — no coordinates, no identifiers, nothing about you — but the host, like any server you connect to, sees your IP address.\n\nYou can also import the file by hand instead, or change your mind later in Settings.</string>
+    <string name="horizon_consent_body">To draw the real skyline, the app needs elevation data for the square of the map you are standing in. Once allowed, data for your current location will be downloaded in the background as needed and cached for offline use; a larger download (over 50 MB by default) waits for your tap. In Settings you can switch to downloading on demand only. Elevation comes from Amazon Web Services or, if you turn on smaller tiles in the debug options, from the app’s own server at Cloudflare, which is also asked for a level of detail and can tell from it which squares lie within about 10 km of you. Peak names (a few kB per tile) are fetched the same way from a public GitHub repository. Apart from that, each request carries only the name of that one-degree tile — no coordinates, no identifiers, nothing about you — but the host, like any server you connect to, sees your IP address.\n\nYou can also import the file by hand instead, or change your mind later in Settings.</string>
     <string name="horizon_consent_allow">Allow</string>
     <string name="horizon_consent_never">Not now</string>
 
@@ -522,7 +522,7 @@
     <string name="horizon_notif_failed">Terrain horizon unavailable</string>
 
     <string name="horizon_attribution_title">Terrain and peak data sources</string>
-    <string name="horizon_attribution_body">Terrain elevation comes from the Tilezen Terrain Tiles on the AWS Open Data programme, which combine:\n\n• 3DEP, SRTM and GMTED2010 data courtesy of the U.S. Geological Survey\n• DOC/NOAA/NESDIS/NCEI — National Centers for Environmental Information\n• © Kartverket (CC BY 4.0)\n• Produced using Copernicus data and information funded by the European Union — EU-DEM layers\n• © Commonwealth of Australia (Geoscience Australia) 2017 (CC BY 4.0)\n• Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government\n• Contains information licensed under the Open Government Licence – Canada\n• © Environment Agency copyright and/or database right 2015\n• © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich\n• Source: INEGI, Continental relief, 2016\n\nThe model describes bare ground: it knows the hills, not the trees or the buildings on them.\n\nPeak names and heights: © OpenStreetMap contributors, available under the Open Database Licence (ODbL, openstreetmap.org/copyright), distributed as map extracts by mapsforge.\n\nBasemap of the offline terrain picker: Natural Earth (public domain, naturalearthdata.com).</string>
+    <string name="horizon_attribution_body">Terrain elevation comes from the Tilezen Terrain Tiles on the AWS Open Data programme, which combine:\n\n• 3DEP, SRTM and GMTED2010 data courtesy of the U.S. Geological Survey\n• DOC/NOAA/NESDIS/NCEI — National Centers for Environmental Information\n• © Kartverket (CC BY 4.0)\n• Produced using Copernicus data and information funded by the European Union — EU-DEM layers\n• © Commonwealth of Australia (Geoscience Australia) 2017 (CC BY 4.0)\n• Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government\n• Contains information licensed under the Open Government Licence – Canada\n• © Environment Agency copyright and/or database right 2015 (Open Government Licence v3.0)\n• © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich (CC BY 3.0 AT)\n• Source: INEGI, Continental relief, 2016\n\nThe smaller tiles from dem.caelis-app.com are a modified version of this data: re-encoded and partly resampled for Caelis. Licences: creativecommons.org/licenses/by/4.0, creativecommons.org/licenses/by/3.0/at, nationalarchives.gov.uk/doc/open-government-licence/version/3.\n\nThe model describes bare ground: it knows the hills, not the trees or the buildings on them.\n\nPeak names and heights: © OpenStreetMap contributors, available under the Open Database Licence (ODbL, openstreetmap.org/copyright), distributed as map extracts by mapsforge.\n\nBasemap of the offline terrain picker: Natural Earth (public domain, naturalearthdata.com).</string>
     <string name="sun_ar_max_elevation">Peak elevation</string>
     <string name="sun_ar_current_elevation">Elevation</string>
     <string name="sun_ar_current_azimuth">Azimuth</string>
@@ -807,6 +807,8 @@
     <string name="settings_debug_night_sky_focus_region_desc">Highlight active constellation focus area and threshold in Night Sky AR</string>
     <string name="settings_debug_terrain_metrics">Terrain horizon metrics</string>
     <string name="settings_debug_terrain_metrics_desc">Display real-time Auto-Range distance and active DEM tiles count in AR</string>
+    <string name="settings_debug_compact_dem">Smaller terrain tiles</string>
+    <string name="settings_debug_compact_dem_desc">Downloads elevation data in smaller files from dem.caelis-app.com (the app’s own server at Cloudflare). What is not there comes from AWS as before. Changing this switch deletes the stored horizons.</string>
     <string name="settings_debug_group_compass">Compass</string>
     <string name="settings_debug_log_compass">Compass diagnostics log</string>
     <string name="settings_debug_log_compass_desc">Writes what the compass warning is decided from to logcat (CaelisCompass), once a second</string>
@@ -820,6 +822,8 @@
     <string name="settings_debug_show_tap_indicator_desc">Draws a target circle at the tap location showing the active hit-test search radius in Night Sky AR</string>
     <string name="terrain_debug_auto_range">Auto-Range: %1$s</string>
     <string name="terrain_debug_dem_tiles">DEM Tiles: %1$d</string>
+    <string name="terrain_debug_run_tiles">Used: 1″ × %1$d, 3″ × %2$d</string>
+    <string name="terrain_debug_run_source">Downloaded: %1$s (Caelis %2$d, AWS %3$d)</string>
 
     <!-- Offline Terrain -->
     <string name="offline_terrain_title">Offline terrain</string>

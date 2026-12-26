@@ -952,6 +952,33 @@ class SettingsMappingTest {
     }
 
     @Test
+    fun `the compact tiles switch is off by default, survives a round trip and counts as debug on`() {
+        assertFalse(SettingsMapping.readDebugPreferences(emptyPreferences()).compactDemTiles)
+
+        val prefs = mutablePreferencesOf()
+        val custom = DebugPreferences(compactDemTiles = true)
+        SettingsMapping.writeDebugPreferences(prefs, custom)
+        assertEquals(custom, SettingsMapping.readDebugPreferences(prefs))
+        assertTrue(custom.anyEnabled)
+
+        // The legacy debug flag must not send anyone to another server.
+        val legacy = mutablePreferencesOf()
+        SettingsMapping.writeDebugModeEnabled(legacy, true)
+        assertFalse(SettingsMapping.readDebugPreferences(legacy).compactDemTiles)
+    }
+
+    @Test
+    fun `only the compact tiles switch changes where terrain comes from`() {
+        val stored = DebugPreferences(compactDemTiles = true)
+
+        assertTrue(stored.copy(compactDemTiles = false).changesDemSource(stored))
+        assertTrue(stored.changesDemSource(DebugPreferences()))
+        assertFalse(stored.changesDemSource(stored))
+        // Anything else would throw the stored horizons away for a tap on an unrelated switch.
+        assertFalse(stored.copy(showTerrainMetrics = true, starTapRadiusDp = 60).changesDemSource(stored))
+    }
+
+    @Test
     fun `debug preferences survive round trip when true and false`() {
         val prefs = mutablePreferencesOf()
         val custom = DebugPreferences(

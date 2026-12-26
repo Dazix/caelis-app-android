@@ -1,5 +1,6 @@
 package com.dazix.caelis.ui.horizon
 
+import android.text.format.Formatter
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,23 +14,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dazix.caelis.R
+import com.dazix.caelis.data.horizon.DemRunStats
 
 /**
  * Isolated diagnostic HUD overlay for the Terrain Horizon subsystem.
  *
- * Passes primitive values so live range/tile updates only recompose this isolated card
+ * Passes plain values so live range/tile updates only recompose this isolated card
  * and never trigger recompositions of the heavy AR vector canvas or hardware AGSL shaders.
  */
 @Composable
 fun TerrainDebugOverlay(
     effectiveRangeKm: Int?,
     activeTileCount: Int,
+    runStats: DemRunStats?,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -76,6 +80,26 @@ fun TerrainDebugOverlay(
                         fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp,
                     ),
+                    color = Color.White,
+                )
+            }
+            // What the last computed horizon was made of: the only place the two tile sources can be
+            // told apart, because the skyline they draw is the same.
+            if (runStats != null) {
+                val style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                Text(
+                    text = stringResource(R.string.terrain_debug_run_tiles, runStats.fullTiles, runStats.coarseTiles),
+                    style = style,
+                    color = Color.White,
+                )
+                Text(
+                    text = stringResource(
+                        R.string.terrain_debug_run_source,
+                        Formatter.formatShortFileSize(LocalContext.current, runStats.downloadedBytes),
+                        runStats.fromHost,
+                        runStats.fromSkadi,
+                    ),
+                    style = style,
                     color = Color.White,
                 )
             }

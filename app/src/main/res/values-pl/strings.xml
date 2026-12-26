@@ -486,7 +486,7 @@
     <string name="horizon_peak_names_desc">Podpisuje szczyty leżące na linii horyzontu nazwą i wysokością. Wymaga prawdziwego horyzontu.</string>
 
     <string name="horizon_consent_title">Pobrać wysokości terenu?</string>
-    <string name="horizon_consent_body">Aby narysować prawdziwą linię horyzontu, aplikacja potrzebuje danych wysokościowych dla kwadratu mapy, w którym stoisz. Po zezwoleniu dane dla Twojej bieżącej lokalizacji będą w razie potrzeby pobierane w tle i zapisywane w pamięci podręcznej do użytku offline; większe pobieranie (domyślnie ponad 50 MB) czeka na Twoje potwierdzenie. W Ustawieniach możesz przełączyć na pobieranie tylko na żądanie. Nazwy szczytów (kilka kB na kafelek) są pobierane w ten sam sposób z publicznego repozytorium GitHub. Każde żądanie zawiera tylko nazwę jednego kafelka o boku jednego stopnia – bez współrzędnych, bez identyfikatorów, nic o Tobie – ale host, jak każdy serwer, z którym się łączysz, widzi Twój adres IP.\n\nMożesz też zaimportować plik ręcznie albo zmienić zdanie później w Ustawieniach.</string>
+    <string name="horizon_consent_body">Aby narysować prawdziwą linię horyzontu, aplikacja potrzebuje danych wysokościowych dla kwadratu mapy, w którym stoisz. Po zezwoleniu dane dla Twojej bieżącej lokalizacji będą w razie potrzeby pobierane w tle i zapisywane w pamięci podręcznej do użytku offline; większe pobieranie (domyślnie ponad 50 MB) czeka na Twoje potwierdzenie. W Ustawieniach możesz przełączyć na pobieranie tylko na żądanie. Dane wysokościowe pochodzą z Amazon Web Services, a po włączeniu mniejszych kafelków w opcjach debugowania z własnego serwera aplikacji w Cloudflare. Otrzymuje on też żądaną szczegółowość i może z niej poznać, które kwadraty leżą w promieniu około 10 km od Ciebie. Nazwy szczytów (kilka kB na kafelek) są pobierane w ten sam sposób z publicznego repozytorium GitHub. Poza tym każde żądanie zawiera tylko nazwę jednego kafelka o boku jednego stopnia – bez współrzędnych, bez identyfikatorów, nic o Tobie – ale host, jak każdy serwer, z którym się łączysz, widzi Twój adres IP.\n\nMożesz też zaimportować plik ręcznie albo zmienić zdanie później w Ustawieniach.</string>
     <string name="horizon_consent_allow">Zezwól</string>
     <string name="horizon_consent_never">Nie teraz</string>
 
@@ -545,7 +545,7 @@
     <string name="horizon_notif_failed">Horyzont terenu niedostępny</string>
 
     <string name="horizon_attribution_title">Źródła danych o terenie i szczytach</string>
-    <string name="horizon_attribution_body">Wysokości terenu pochodzą z Tilezen Terrain Tiles w programie AWS Open Data, które łączą:\n\n• dane 3DEP, SRTM i GMTED2010 dzięki uprzejmości U.S. Geological Survey\n• DOC/NOAA/NESDIS/NCEI — National Centers for Environmental Information\n• © Kartverket (CC BY 4.0)\n• Produced using Copernicus data and information funded by the European Union — warstwy EU-DEM\n• © Commonwealth of Australia (Geoscience Australia) 2017 (CC BY 4.0)\n• Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government\n• Contains information licensed under the Open Government Licence – Canada\n• © Environment Agency copyright and/or database right 2015\n• © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich\n• Źródło: INEGI, Continental relief, 2016\n\nModel opisuje nagą ziemię: zna wzgórza, ale nie drzewa ani budynki na nich.\n\nNazwy i wysokości szczytów: © współtwórcy OpenStreetMap, dostępne na licencji Open Database Licence (ODbL, openstreetmap.org/copyright), rozpowszechniane jako wycinki map przez mapsforge.\n\nMapa podkładowa wyboru terenu offline: Natural Earth (domena publiczna, naturalearthdata.com).</string>
+    <string name="horizon_attribution_body">Wysokości terenu pochodzą z Tilezen Terrain Tiles w programie AWS Open Data, które łączą:\n\n• dane 3DEP, SRTM i GMTED2010 dzięki uprzejmości U.S. Geological Survey\n• DOC/NOAA/NESDIS/NCEI — National Centers for Environmental Information\n• © Kartverket (CC BY 4.0)\n• Produced using Copernicus data and information funded by the European Union — warstwy EU-DEM\n• © Commonwealth of Australia (Geoscience Australia) 2017 (CC BY 4.0)\n• Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government\n• Contains information licensed under the Open Government Licence – Canada\n• © Environment Agency copyright and/or database right 2015 (Open Government Licence v3.0)\n• © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich (CC BY 3.0 AT)\n• Źródło: INEGI, Continental relief, 2016\n\nMniejsze kafelki z dem.caelis-app.com to zmodyfikowana wersja tych danych: zakodowana na nowo i częściowo przepróbkowana dla Caelis. Licencje: creativecommons.org/licenses/by/4.0, creativecommons.org/licenses/by/3.0/at, nationalarchives.gov.uk/doc/open-government-licence/version/3.\n\nModel opisuje nagą ziemię: zna wzgórza, ale nie drzewa ani budynki na nich.\n\nNazwy i wysokości szczytów: © współtwórcy OpenStreetMap, dostępne na licencji Open Database Licence (ODbL, openstreetmap.org/copyright), rozpowszechniane jako wycinki map przez mapsforge.\n\nMapa podkładowa wyboru terenu offline: Natural Earth (domena publiczna, naturalearthdata.com).</string>
     <string name="sun_ar_max_elevation">Maksymalna wysokość</string>
     <string name="sun_ar_current_elevation">Wysokość</string>
     <string name="sun_ar_current_azimuth">Azymut</string>
@@ -838,6 +838,8 @@
     <string name="settings_debug_night_sky_focus_region_desc">Podświetla aktywny obszar skupienia gwiazdozbioru i próg w Nocnym niebie AR</string>
     <string name="settings_debug_terrain_metrics">Metryki horyzontu terenu</string>
     <string name="settings_debug_terrain_metrics_desc">Wyświetla w AR odległość Auto-Range w czasie rzeczywistym i liczbę aktywnych kafelków DEM</string>
+    <string name="settings_debug_compact_dem">Mniejsze kafelki terenu</string>
+    <string name="settings_debug_compact_dem_desc">Pobiera dane wysokościowe w mniejszych plikach z dem.caelis-app.com (własny serwer aplikacji w Cloudflare). Czego tam nie ma, pochodzi jak dotąd z AWS. Zmiana przełącznika usuwa zapisane horyzonty.</string>
     <string name="settings_debug_group_compass">Kompas</string>
     <string name="settings_debug_log_compass">Dziennik diagnostyczny kompasu</string>
     <string name="settings_debug_log_compass_desc">Co sekundę zapisuje w logcat (CaelisCompass), na podstawie czego pojawia się ostrzeżenie kompasu</string>
@@ -851,6 +853,8 @@
     <string name="settings_debug_show_tap_indicator_desc">Rysuje okrąg celu w miejscu stuknięcia, pokazujący aktywny promień wyszukiwania w Nocnym niebie AR</string>
     <string name="terrain_debug_auto_range">Auto-Range: %1$s</string>
     <string name="terrain_debug_dem_tiles">Kafelki DEM: %1$d</string>
+    <string name="terrain_debug_run_tiles">Użyto: 1″ × %1$d, 3″ × %2$d</string>
+    <string name="terrain_debug_run_source">Pobrano: %1$s (Caelis %2$d, AWS %3$d)</string>
 
     <!-- Offline Terrain -->
     <string name="offline_terrain_title">Teren offline</string>
