@@ -8,7 +8,9 @@ Invariants that were bugs once covering network isolation, manifest queries, clo
   `ForecastClient` builds no URL of its own (`ForecastRequest` does, see `docs/invariants/forecast.md`).
   The app used to prove "nothing leaves the device" through the *absence* of `INTERNET`; that permission
   is `normal`, so once declared it cannot be withheld or revoked, and the guarantee is now the source's
-  to keep. The terrain downloader sends a tile name, the Open-Meteo/NOAA forecast client sends the
+  to keep. The terrain downloader sends a tile name (to AWS and GitHub, and with the
+  debug option for compact tiles on, to `dem.caelis-app.com`, which the developer runs on Cloudflare: the
+  privacy policy says so and says no log is kept, so the bucket's access logging stays off), the Open-Meteo/NOAA forecast client sends the
   chosen place's position (a saved place as entered, four decimals; "My location" only rounded to 0.1°, about 10 km, from approximate location permission; the viewpoint height is never sent) plus derived points 30 and 80 km toward sunrise and sunset and 7 km around it (rounded, to
   Open-Meteo), and nothing about the user to NOAA SWPC; both servers see the IP address like any website.
   The second file was added by the owner's explicit decision for the forecast, behind its own consent. Play Data safety must declare approximate location shared with a third party for app functionality; keep it in step when what is sent changes.

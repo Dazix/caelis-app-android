@@ -72,8 +72,8 @@ scripts/e2e_pixel_camera.sh    # end-to-end proof: real Pixel camera, real photo
 ```
 
 Read totals (`tests` / `failures` / `errors` / `skipped`) from
-`app/build/test-results/testDebugUnitTest/*.xml`, not the console. Baseline: **1803 JVM tests (548
-intervalometer, 979 solar/horizon/pose, 515 night sky, 116 forecast, plus 31 in `docs`), 53 instrumented, 0 failures,
+`app/build/test-results/testDebugUnitTest/*.xml`, not the console. Baseline: **1859 JVM tests (551
+intervalometer, 1032 solar/horizon/pose, 515 night sky, 116 forecast, plus 31 in `docs`), 53 instrumented, 0 failures,
 0 skips, lint 0 errors.** Less is a regression. The suites sum to 386 more than the total: the shared
 packages below run in more than one suite, so not adding up is not a regression.
 
@@ -99,7 +99,7 @@ forces the coordinate path), the broadcasts that start a session from the shell.
 | --- | --- |
 | `domain/` | Pure Kotlin, no Android imports, all unit-tested. |
 | `domain/solar/` | Sun and Moon ephemeris (PSA), rise/set incl. terrain, golden hour, twilight, day trajectories; `TwilightCalculator` (geometric-elevation bisection, also used by the forecast). |
-| `domain/horizon/` | Terrain horizon, no network: `.hgt` decoder, peaks (`HorizonLandmark`, `.peaks` codec, `LandmarkVisibility`), ray-marched 1440-sample `HorizonProfile`, `HorizonRangeEstimator`, auto-alignment fit (`SkylineExtractor`, `SkylineMatcher`). |
+| `domain/horizon/` | Terrain horizon, no network: `.hgt` and `.dem` (`CompactDemCodec`, made by `data_pipeline/generate_dem.py`) decoders, `DemResolutionPolicy`, peaks (`HorizonLandmark`, `.peaks` codec, `LandmarkVisibility`), ray-marched 1440-sample `HorizonProfile`, `HorizonRangeEstimator`, auto-alignment fit (`SkylineExtractor`, `SkylineMatcher`). |
 | `domain/arframe/` | Filament-sky geometry and pose hand-over decisions, no ARCore types: projection (`SkyProjector`, `HorizonMeshBuilder`, …), camera crop (`CameraBackgroundUv`), `PoseTimestampPolicy`, heading (`HeadingLock`, `HeadingFusion`), `PoseArbiter` (which tracker draws), `CameraOwnerPolicy` (who owns the camera). |
 | `domain/nightsky/` | Meeus GMST/LST, RA/Dec to Az/Alt, culling, star optics, planets, constellations, DSOs, meteor showers, `CelestialVisibilityCalculator`, search, `SkyNames`. |
 | `domain/map/` | Offline-terrain picker, pure Kotlin: `WebMercator`, `BasemapCodec` (reads `res/raw/basemap.bin`, made by `data_pipeline/generate_basemap.py`), `TileSelection` (`Circle` = only the intersected tiles, `Tiles`), `OfflineDraft`, `DownloadConfirmPolicy`, `MapGesturePolicy`, `PlaceLabelDeclutter`. Never a network call. |
@@ -111,7 +111,7 @@ forces the coordinate path), the broadcasts that start a session from the shell.
 | `ar/pose/` | `ArCoreSessionController`: the only place a `com.google.ar.core.Session` is constructed, resumed or installed, behind per-call consent; the only importer of ARCore types. ARCore-free rest: `PoseSource` (sensor or ARCore), `PoseHandoff`, `SkyPoseRig` (camera owner, per-vsync decision), `ArCoreHost` behind the `ArFrameSource` seam. |
 | `ar/scene/` | Filament sky renderer of both AR screens: `SkySurface`, `NightSkyScene`, `SunArScene`, `CameraBackground`, batches, marks (`SpriteAtlas`, `LabelBatch`, `GlyphBatch`), `TerrainRing`, `SkyPalette`. Materials: `app/src/main/materials/`, compiled by `compileFilamentMaterials`. |
 | `data/` | DataStore settings (`SettingsStore`, advanced), ARCore + Geospatial consent (`ArCoreSettings`: both default off, Geospatial never on without ARCore), `SessionRepository`, `SessionHistoryStore`. |
-| `data/horizon/` | `DemTileDownloader`: **one of the two files in the app that touch the network** (the other is `data/forecast/ForecastClient.kt`). Tile import, mmap DEM and peak tile caches, profile codec (v4 carries named peaks in every language), `ProfileNamer`, `HorizonRepository` orchestrating them. |
+| `data/horizon/` | `DemTileDownloader`: **one of the two files in the app that touch the network** (the other is `data/forecast/ForecastClient.kt`). `DemTileSource` picks each tile's host (own `dem.caelis-app.com` behind a debug option, else Skadi). Tile import, mmap DEM and peak tile caches, profile codec (v4 carries named peaks in every language), `ProfileNamer`, `HorizonRepository` orchestrating them. |
 | `domain/forecast/` | Photographer's forecast, pure Kotlin: `ForecastRequest` (builds every URL, `RoundedPoint` the only position that may be sent), `GoldenScore`, `FogOutlook`, `NightSkyScore`, `AuroraOutlook`, `ForecastPlanner`/`ForecastDay`, `ForecastModel`. |
 | `data/forecast/` | **Second network file:** `ForecastClient` (Open-Meteo, NOAA SWPC; own consent per call). `ForecastCodec` (org.json), `ForecastRepository` (process singleton, cache in `cacheDir/forecast/`). |
 | `data/nightsky/` | FlatBuffers catalog accessors, hand-kept in step with `night_sky.fbs` and `data_pipeline/generate_catalog.py` (no `flatc` in the build); `SkyNamesResource` loads `res/raw*/sky_names.tsv` for the locale. |

@@ -2,6 +2,7 @@ package com.dazix.caelis.data.horizon
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.dazix.caelis.domain.horizon.DemResolution
 import com.dazix.caelis.domain.horizon.DemTileKey
 import com.dazix.caelis.domain.horizon.LandmarkPeak
 import com.dazix.caelis.domain.horizon.LandmarkTileCodec
@@ -56,6 +57,7 @@ class OfflineTerrainDownloaderTest {
         announcedLengths.clear()
         lengthAsked.clear()
         landmarkServerDown = false
+        File(context.cacheDir, DemTileCache.COARSE_DIR_NAME).deleteRecursively()
         landmarkDir = File(context.cacheDir, "landmarks").apply { deleteRecursively() }
 
         repository = OfflineRegionRepository(context)
@@ -267,6 +269,125 @@ class OfflineTerrainDownloaderTest {
         announcedLengths[a] = 7_000_000L
 
         assertEquals(null, offlineDownloader.exactLength(listOf(a, b)))
+    }
+
+    // ---- With the app's own host switched on ----
+
+    private val host = mutableMapOf<DemTileKey, ByteArray>()
+    private val hostAsked = mutableListOf<String>()
+    private var hostDown = false
+    private var hostDamaged = false
+
+    private lateinit var regionDownloader: OfflineTerrainDownloader
+    private val statesWhileAsked = mutableListOf<OfflineDownloadState>()
+
+    /** The host's half on top of [fakeDownloader]: it has the tiles in [host], and knows nothing of the rest. */
+    private fun withHost(): OfflineTerrainDownloader {
+        val downloader = object : DemTileDownloader(consent = { true }) {
+            override suspend fun compactLength(key: DemTileKey, resolution: DemResolution): Long? {
+                hostAsked += "HEAD ${resolution.path} $key"
+                statesWhileAsked += regionDownloader.state.value
+                if (hostDown) throw java.net.SocketTimeoutException("down")
+                return if (key in host) 4_000_000L else null
+            }
+
+            override suspend fun downloadCompact(
+                key: DemTileKey,
+                resolution: DemResolution,
+                out: OutputStream,
+                onProgress: ((receivedBytes: Long, totalBytes: Long) -> Unit)?,
+            ) {
+                hostAsked += "GET ${resolution.path} $key"
+                if (hostDamaged) {
+                    out.write(ByteArray(100))
+                    throw java.io.IOException("damaged")
+                }
+                out.write(host.getValue(key))
+            }
+
+            override suspend fun download(key: DemTileKey, out: OutputStream, onProgress: ((receivedBytes: Long, totalBytes: Long) -> Unit)?) =
+                fakeDownloader.download(key, out, onProgress)
+
+            override suspend fun contentLength(key: DemTileKey) = fakeDownloader.contentLength(key)
+            override suspend fun downloadLandmarks(key: DemTileKey, out: OutputStream) = fakeDownloader.downloadLandmarks(key, out)
+        }
+        regionDownloader =
+            OfflineTerrainDownloader(context, repository, tileCache, downloader, source = DemTileSource(downloader) { true })
+        return regionDownloader
+    }
+
+    @Test
+    fun `a region takes full tiles from the host and the rest from Skadi`() = runBlocking {
+        val onHost = DemTileKey(50, 14)
+        val elsewhere = DemTileKey(50, 15)
+        val grid = ByteArray(3601 * 3601 * 2) { (it % 11).toByte() }
+        host[onHost] = grid
+
+        val region = withHost().downloadRegion("Praha", OfflineRegion.Shape.TileSet, listOf(onHost, elsewhere))
+
+        assertTrue(region.isSuccess)
+        assertTrue(grid.contentEquals(File(offlineDir, onHost.fileName).readBytes()))
+        assertEquals(listOf(elsewhere), downloadedKeys)
+        assertTrue("an offline region holds full tiles only: $hostAsked", hostAsked.none { "3s" in it })
+    }
+
+    @Test
+    fun `a host that is down costs a region one timeout, not one per tile`() = runBlocking {
+        hostDown = true
+        val tiles = listOf(DemTileKey(50, 14), DemTileKey(50, 15), DemTileKey(50, 16))
+
+        assertTrue(withHost().downloadRegion("Praha", OfflineRegion.Shape.TileSet, tiles).isSuccess)
+
+        assertEquals(1, hostAsked.size)
+        assertEquals(tiles, downloadedKeys)
+    }
+
+    @Test
+    fun `a tile the host delivers damaged comes from Skadi, and the host is left alone after that`() = runBlocking {
+        val tiles = listOf(DemTileKey(50, 14), DemTileKey(50, 15), DemTileKey(50, 16))
+        tiles.forEach { host[it] = ByteArray(0) }
+        hostDamaged = true
+
+        assertTrue(withHost().downloadRegion("Praha", OfflineRegion.Shape.TileSet, tiles).isSuccess)
+
+        assertEquals(1, hostAsked.count { it.startsWith("GET") })
+        assertEquals(tiles, downloadedKeys)
+        assertEquals(tiles.map { it.fileName }.toSet(), offlineDir.list()!!.filter { ".hgt" in it || ".part" in it }.toSet())
+    }
+
+    @Test
+    fun `the download shows as running while the host is asked for the tiles`() = runBlocking {
+        val tiles = listOf(DemTileKey(50, 14), DemTileKey(50, 15))
+
+        withHost().downloadRegion("Praha", OfflineRegion.Shape.TileSet, tiles)
+
+        assertEquals(2, statesWhileAsked.size)
+        assertTrue("got $statesWhileAsked", statesWhileAsked.all { it is OfflineDownloadState.Downloading })
+    }
+
+    @Test
+    fun `exactLength adds up what each tile's own server announces`() = runBlocking {
+        val onHost = DemTileKey(50, 14)
+        val elsewhere = DemTileKey(50, 15)
+        host[onHost] = ByteArray(0)
+        announcedLengths[elsewhere] = 7_000_000L
+
+        assertEquals(11_000_000L, withHost().exactLength(listOf(onHost, elsewhere)))
+        assertEquals(listOf(elsewhere), lengthAsked)
+    }
+
+    @Test
+    fun `a tile the cache has only coarse is downloaded, never promoted`() = runBlocking {
+        val key = DemTileKey(50, 14)
+        tileCache.store(key, DemResolution.COARSE) { it.write(ByteArray(1201 * 1201 * 2) { 1 }) }
+        host[key] = ByteArray(3601 * 3601 * 2)
+        val downloader = withHost()
+
+        assertEquals(emptySet<DemTileKey>(), downloader.cachedTileKeys())
+        assertEquals(listOf(key), downloader.estimate(listOf(key)).needNetworkDownload)
+        assertTrue(downloader.downloadRegion("Praha", OfflineRegion.Shape.TileSet, listOf(key)).isSuccess)
+
+        assertEquals(3601L * 3601 * 2, File(offlineDir, key.fileName).length())
     }
 
     @Test

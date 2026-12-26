@@ -46,6 +46,7 @@ import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -410,7 +411,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setDebugPreferences(preferences: com.dazix.caelis.data.DebugPreferences) {
-        viewModelScope.launch { settings.saveDebugPreferences(preferences) }
+        viewModelScope.launch {
+            // Against what is stored: the state flow starts with the defaults and lags behind a save.
+            val stored = settings.debugPreferences.first()
+            // Leaving the screen right after the tap must not save the switch and keep the horizons.
+            withContext(NonCancellable) {
+                settings.saveDebugPreferences(preferences)
+                if (preferences.changesDemSource(stored)) horizonRepository.onDemSourceChanged()
+            }
+            if (preferences.changesDemSource(stored)) refreshStorageMetrics()
+        }
     }
 
     /** The shortest interval the chosen camera app can sustain, straight from its profile. */
@@ -698,6 +708,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun missingTerrainTiles(): List<DemTileKey> = horizonRepository.missingTilesFor(
         horizonLocationProvider.location.value,
         horizonSettings.value,
+        compact = debugPreferences.value.compactDemTiles,
     )
 
     fun cachedTerrainBytes(): Long = horizonRepository.cachedTileBytes()

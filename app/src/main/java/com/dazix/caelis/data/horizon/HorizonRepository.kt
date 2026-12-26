@@ -7,7 +7,10 @@ import android.util.Log
 import com.dazix.caelis.data.HorizonSettings
 import com.dazix.caelis.data.SettingsStore
 import com.dazix.caelis.domain.horizon.CompositeElevationGrid
+import com.dazix.caelis.domain.horizon.DemResolution
+import com.dazix.caelis.domain.horizon.DemResolutionPolicy
 import com.dazix.caelis.domain.horizon.DemTileKey
+import com.dazix.caelis.domain.horizon.DemTileRequest
 import com.dazix.caelis.domain.horizon.DownloadGate
 import com.dazix.caelis.domain.horizon.HorizonProfile
 import com.dazix.caelis.domain.horizon.HorizonProfileCalculator
@@ -22,9 +25,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.cos
@@ -95,19 +102,23 @@ sealed interface HorizonState {
  *
  * The tiles are disposable; the profile is not. See [DemTileCache] and [HorizonProfileCodec].
  */
-class HorizonRepository private constructor(
+class HorizonRepository internal constructor(
     context: Context,
     private val settingsStore: SettingsStore,
     private val scope: CoroutineScope,
+    // Internal for tests, which play the servers; everything else goes through getInstance.
+    private val downloader: DemTileDownloader = DemTileDownloader(
+        // Read per call, not captured once: turning consent off in settings must take effect now.
+        consent = { settingsStore.currentHorizon().networkDownloadAllowed },
+    ),
 ) {
 
     private val appContext = context.applicationContext
     private val cache = DemTileCache(appContext)
     private val importer = DemTileImporter(appContext)
-    private val downloader = DemTileDownloader(
-        // Read per call, not captured once: turning consent off in settings must take effect now.
-        consent = { settingsStore.currentHorizon().networkDownloadAllowed },
-    )
+
+    private val tileSource = DemTileSource(downloader, compactEnabled = ::compactTilesEnabled)
+    private val offerMemory = DemOfferMemory(tileSource)
 
     private val landmarkCache = LandmarkTileCache(appContext)
     private val landmarkSource = LandmarkSource(
@@ -124,7 +135,13 @@ class HorizonRepository private constructor(
     private val notifications = TerrainNotifications(appContext)
 
     val offlineRegionRepository = OfflineRegionRepository(appContext)
-    val offlineDownloader = OfflineTerrainDownloader(appContext, offlineRegionRepository, cache, downloader)
+    val offlineDownloader = OfflineTerrainDownloader(
+        appContext,
+        offlineRegionRepository,
+        cache,
+        downloader,
+        source = tileSource,
+    )
 
     private val _state = MutableStateFlow<HorizonState>(HorizonState.Idle)
     val state: StateFlow<HorizonState> = _state.asStateFlow()
@@ -140,6 +157,13 @@ class HorizonRepository private constructor(
 
     private var inFlight: Job? = null
 
+    /**
+     * When the profile on screen was drawn with a coarse tile where a full one belongs, because the
+     * full one could not be fetched; null for a proper one. Such a profile is shown, never stored.
+     */
+    @Volatile
+    private var approximateSinceMs: Long? = null
+
     /** Names being added to a profile that is already shown; separate from [inFlight], which is a whole resolve. */
     private var namingJob: Job? = null
     private var lastNamingAttemptMs: Long? = null
@@ -152,6 +176,11 @@ class HorizonRepository private constructor(
 
     /** The number of DEM tiles spanning the current effective search radius. */
     val activeTileCount: StateFlow<Int> = _activeTileCount.asStateFlow()
+
+    private val _lastRunStats = MutableStateFlow<DemRunStats?>(null)
+
+    /** What the last profile computed in this process was made of; null until there is one. */
+    val lastRunStats: StateFlow<DemRunStats?> = _lastRunStats.asStateFlow()
 
     /** Automatic radius per rounded position, so a settling GPS does not re-probe every few seconds. */
     private val estimatedRangeKm = mutableMapOf<Pair<Double, Double>, Int>()
@@ -166,12 +195,6 @@ class HorizonRepository private constructor(
     /** What the last [ensureProfile] was for, so a new height can ask again for the same spot. */
     private var lastLocation: GeoLocation? = null
     private var lastSettings: HorizonSettings? = null
-
-    /**
-     * Announced tile sizes, so a location fix every few seconds does not send another round of HEAD
-     * requests for a run that is waiting for a tap. A tile's size does not change within a process.
-     */
-    private val probedSizes = java.util.concurrent.ConcurrentHashMap<DemTileKey, Long>()
 
     private val _heightAboveTerrainCm = MutableStateFlow(HorizonSettings.DEFAULT_EYE_HEIGHT_CM)
 
@@ -246,7 +269,9 @@ class HorizonRepository private constructor(
         if (request == lastRequest && !userConfirmed && _state.value is HorizonState.AwaitingConfirmation) return
         // A profile still on screen while this request waits for a tap is the previous one (another
         // height, the last spot), kept drawn meanwhile; it is not this request's answer.
-        if (request == lastRequest && _profile.value != null && _state.value !is HorizonState.AwaitingConfirmation) {
+        if (request == lastRequest && _profile.value != null && _state.value !is HorizonState.AwaitingConfirmation &&
+            !canImproveApproximate()
+        ) {
             // Same spot, same settings, a profile on screen: nothing to compute, but one shown without
             // names (offline at the time, consent since given) is named now, from its stored form.
             retryNames(location, settings)
@@ -257,6 +282,12 @@ class HorizonRepository private constructor(
         namingJob?.cancel()
         inFlight?.cancel()
         inFlight = scope.launch { resolve(location, settings) }
+    }
+
+    /** Whether it is worth asking for the full tile again that an approximate profile went without. */
+    private fun canImproveApproximate(): Boolean {
+        val since = approximateSinceMs ?: return false
+        return SystemClock.elapsedRealtime() - since >= APPROXIMATE_RETRY_MS && NetworkAvailability.isConnected(appContext)
     }
 
     /**
@@ -277,6 +308,7 @@ class HorizonRepository private constructor(
 
     /** Forgets the current position so the next [ensureProfile] recomputes rather than reusing. */
     fun invalidate() {
+        approximateSinceMs = null
         namingJob?.cancel()
         lastNamingAttemptMs = null
         lastRequest = null
@@ -317,19 +349,29 @@ class HorizonRepository private constructor(
 
         val cached = withContext(Dispatchers.IO) { readStoredProfile(location, settings) }
         if (cached != null) {
+            approximateSinceMs = null
             publish(cached)
             // A profile from before peak names existed, or from a run with no connection, gets them now.
             if (!cached.landmarksResolved) addLandmarks(cached, keys, settings)
             return
         }
 
-        val (present, missing) = cache.partition(keys)
+        val compact = compactTilesEnabled()
+        val requests = DemResolutionPolicy.requests(
+            lat = location.latitude,
+            lon = location.longitude,
+            keys = keys,
+            compact = compact,
+        )
+        val missing = cache.missing(requests)
+        var usable = requests
         if (missing.isNotEmpty()) {
             val fetched = fetchMissing(missing, settings, run, moreMayFollow = false)
-            if (!fetched) return
+            if (!fetched) usable = coarseStandIns(requests, observerKey).takeIf { compact } ?: return
         }
+        val approximate = usable !== requests
 
-        val tiles = withContext(Dispatchers.IO) { keys.mapNotNull { cache.open(it) } }
+        val tiles = withContext(Dispatchers.IO) { usable.mapNotNull { cache.open(it.key, it.resolution) } }
         // Trim only now, and never the tiles this run needs. Reclaiming space from the working set
         // does not save a download; it corrupts the answer.
         withContext(Dispatchers.IO) { cache.trim(protect = keys.toSet()) }
@@ -339,7 +381,8 @@ class HorizonRepository private constructor(
             _state.value = HorizonState.NeedsTiles(listOf(observerKey))
             return
         }
-        Log.i(TAG, "computing horizon from ${tiles.size} tile(s), ${present.size} were already cached")
+        Log.i(TAG, "computing horizon from ${tiles.size} tile(s), ${requests.size - missing.size} were already cached")
+        val coarse = tiles.count { it.gridSize == DemResolution.COARSE.side }
 
         val profile = withContext(Dispatchers.Default) {
             HorizonProfileCalculator.compute(
@@ -359,18 +402,45 @@ class HorizonRepository private constructor(
             return
         }
 
+        _lastRunStats.value = DemRunStats(
+            fullTiles = tiles.size - coarse,
+            coarseTiles = coarse,
+            fromHost = run.fromHost,
+            fromSkadi = run.doneTiles - run.fromHost,
+            downloadedBytes = run.doneBytes,
+        )
+
         // The skyline is stored and shown before any name is looked for: peak tiles are a second round
         // of requests, and a slow or absent connection must not hold the horizon back.
-        withContext(Dispatchers.IO) { writeStoredProfile(profile, settings) }
+        approximateSinceMs = if (approximate) SystemClock.elapsedRealtime() else null
+        if (!approximate) withContext(Dispatchers.IO) { writeStoredProfile(profile, settings) }
         publish(profile)
         addLandmarks(profile, keys, settings)
+    }
+
+    /**
+     * [requests] with the coarse tiles on disk accepted in place of the full neighbours that could not
+     * be fetched, or null when that is not the situation or still leaves a hole. A near ridge drawn from
+     * every third post was at most 0.26 degrees off (measured 2026-12-06), which beats no skyline in a
+     * valley with no signal.
+     *
+     * Never the observer's own tile: there the error was 5 to 16 degrees. And only when the download was
+     * not possible; one that waits for a tap or was refused is the user's to decide.
+     */
+    private fun coarseStandIns(requests: List<DemTileRequest>, observerKey: DemTileKey): List<DemTileRequest>? {
+        val reason = (_state.value as? HorizonState.Failed)?.reason
+        // Without any network the system reports the connection as metered, hence both.
+        if (reason != HorizonState.Failed.Reason.NETWORK && reason != HorizonState.Failed.Reason.METERED) return null
+        val relaxed = requests.map { if (it.key == observerKey) it else it.copy(resolution = DemResolution.COARSE) }
+        return relaxed.takeIf { cache.missing(it).isEmpty() }
     }
 
     private suspend fun addLandmarks(profile: HorizonProfile, keys: List<DemTileKey>, settings: HorizonSettings) {
         lastNamingAttemptMs = SystemClock.elapsedRealtime()
         ProfileNamer(
             source = landmarkSource,
-            store = { withContext(Dispatchers.IO) { writeStoredProfile(it, settings) } },
+            // Naming rewrites the stored profile, and an approximate one must not get there this way.
+            store = { if (approximateSinceMs == null) withContext(Dispatchers.IO) { writeStoredProfile(it, settings) } },
             current = { _profile.value },
             publish = ::publish,
         ).name(profile, keys)
@@ -401,8 +471,10 @@ class HorizonRepository private constructor(
             return requested.copy(maxRangeKm = it)
         }
 
-        if (cache.partition(listOf(observerKey)).second.isNotEmpty()) {
-            if (!fetchMissing(listOf(observerKey), requested, run, moreMayFollow = true)) return null
+        // In full whatever the source: the estimate marches rays from the observer's own feet.
+        if (!cache.contains(observerKey)) {
+            val request = DemTileRequest(observerKey, DemResolution.FULL)
+            if (!fetchMissing(listOf(request), requested, run, moreMayFollow = true)) return null
         }
         val observerTile = withContext(Dispatchers.IO) { cache.open(observerKey) }
         if (observerTile == null) {
@@ -460,6 +532,17 @@ class HorizonRepository private constructor(
         var doneBytes = 0L
         var plannedBytes = 0L
         var anyUnknown = false
+        var fromHost = 0
+
+        /** The app's own host did not answer in this run; asking it again costs another timeout. */
+        var hostDown = false
+
+        /** Drops what was planned but not fetched, before the rest is planned again. */
+        fun replan() {
+            plannedTiles = doneTiles
+            plannedBytes = doneBytes
+            anyUnknown = false
+        }
 
         val totalBytes: Long get() = if (anyUnknown) DemTileDownloader.UNKNOWN_LENGTH else plannedBytes
     }
@@ -473,13 +556,13 @@ class HorizonRepository private constructor(
      * @return true when every missing tile is now on disk.
      */
     private suspend fun fetchMissing(
-        missing: List<DemTileKey>,
+        missing: List<DemTileRequest>,
         settings: HorizonSettings,
         run: RunProgress,
         moreMayFollow: Boolean,
     ): Boolean {
         if (!canDownload || !settings.networkDownloadAllowed) {
-            _state.value = HorizonState.NeedsTiles(missing)
+            _state.value = HorizonState.NeedsTiles(missing.map { it.key })
             return false
         }
         // Before the HEAD requests too: they are network contact on the metered connection the user
@@ -489,16 +572,18 @@ class HorizonRepository private constructor(
             return false
         }
 
-        val sizes = try {
-            probeSizes(missing)
+        val offers = try {
+            locate(missing, run)
         } catch (e: DemTileDownloader.NotPermittedException) {
-            _state.value = HorizonState.NeedsTiles(missing)
+            _state.value = HorizonState.NeedsTiles(missing.map { it.key })
             return false
         } catch (e: IOException) {
             Log.w(TAG, "sizing ${missing.size} tile(s) failed: ${e.logClass}", e.inDebug())
             _state.value = HorizonState.Failed(HorizonState.Failed.Reason.NETWORK, e)
             return false
         }
+
+        val sizes = offers.map { if (it.bytes >= 0) it.bytes else DownloadGate.UNKNOWN }
 
         val confirmed = confirmedRequest != null && confirmedRequest == lastRequest
         when (
@@ -511,7 +596,7 @@ class HorizonRepository private constructor(
             )
         ) {
             DownloadGate.Decision.Refuse -> {
-                _state.value = HorizonState.NeedsTiles(missing)
+                _state.value = HorizonState.NeedsTiles(missing.map { it.key })
                 return false
             }
             is DownloadGate.Decision.Ask -> {
@@ -529,7 +614,9 @@ class HorizonRepository private constructor(
         run.plannedTiles += missing.size
         sizes.forEach { if (it >= 0) run.plannedBytes += it else run.anyUnknown = true }
 
-        missing.forEach { key ->
+        val context = currentCoroutineContext()
+        missing.zip(offers).forEach { (request, offer) ->
+            val key = offer.key
             val index = run.doneTiles + 1
             fun publishProgress(received: Long) {
                 val totalBytes = run.totalBytes
@@ -546,36 +633,65 @@ class HorizonRepository private constructor(
             publishProgress(0L)
             var tileBytes = 0L
             try {
-                cache.store(key) { out ->
-                    downloader.download(key, out) { received, _ ->
+                // Under what arrives, not what was asked for: Skadi has no coarse tiles.
+                cache.store(key, offer.resolution) { out ->
+                    tileSource.fetch(offer, out) { received, _ ->
+                        // The read blocks; without this a cancelled run goes on to the tile's end.
+                        context.ensureActive()
                         tileBytes = received
                         publishProgress(received)
                     }
                 }
             } catch (e: DemTileDownloader.NotPermittedException) {
-                _state.value = HorizonState.NeedsTiles(missing)
+                _state.value = HorizonState.NeedsTiles(missing.map { it.key })
                 return false
             } catch (e: IOException) {
                 Log.w(TAG, "tile ${key.logName()} failed: ${e.logClass}", e.inDebug())
+                if (offer.compact) {
+                    // The host announced the tile and did not deliver it: gone since, or the file is
+                    // damaged, and then asking again would end the same way every time. The rest of the
+                    // run goes to Skadi, through the gate once more, because its files are larger.
+                    offerMemory.forget(request)
+                    run.hostDown = true
+                    run.replan()
+                    return fetchMissing(cache.missing(missing), settings, run, moreMayFollow)
+                }
                 _state.value = HorizonState.Failed(HorizonState.Failed.Reason.NETWORK, e)
                 return false
             }
             run.doneTiles += 1
+            if (offer.compact) run.fromHost += 1
             run.doneBytes += tileBytes
         }
         return true
     }
 
-    /** The announced size of each of [keys], [DownloadGate.UNKNOWN] where none was; cached per tile. */
-    private suspend fun probeSizes(keys: List<DemTileKey>): List<Long> {
-        if (keys.any { !probedSizes.containsKey(it) }) _state.value = HorizonState.Sizing
-        return withContext(Dispatchers.IO) {
-            keys.map { key ->
-                probedSizes.getOrPut(key) {
-                    downloader.contentLength(key).takeIf { it >= 0 } ?: DownloadGate.UNKNOWN
-                }
-            }
-        }
+    /** Where each of [requests] will come from and how large it is. */
+    private suspend fun locate(requests: List<DemTileRequest>, run: RunProgress): List<DemTileOffer> {
+        if (!offerMemory.knows(requests)) _state.value = HorizonState.Sizing
+        val offers = withContext(Dispatchers.IO) { offerMemory.locate(requests, skipHost = run.hostDown) }
+        if (offers.any { it.provisional }) run.hostDown = true
+        return offers
+    }
+
+    private suspend fun compactTilesEnabled(): Boolean = settingsStore.debugPreferences.first().compactDemTiles
+
+    /**
+     * Terrain now comes from another source: every stored horizon is dropped and nothing computed from
+     * the old one may appear afterwards. Waits for the runs in progress to end, because the write of a
+     * finished profile is not interrupted by a cancellation and would land after the clean-up.
+     *
+     * Tiles stay. A full tile is the same in both, and a coarse one never answers for a full one.
+     */
+    suspend fun onDemSourceChanged() {
+        // Before the wait as well: the switch is already saved, and a process killed during the wait
+        // would come back to the old horizons under the new source.
+        withContext(Dispatchers.IO) { clearProfiles() }
+        inFlight?.cancelAndJoin()
+        namingJob?.cancelAndJoin()
+        offerMemory.clear()
+        _lastRunStats.value = null
+        withContext(Dispatchers.IO) { clearProfiles() }
     }
 
     private fun publish(profile: HorizonProfile) {
@@ -600,9 +716,11 @@ class HorizonRepository private constructor(
         )
     }
 
-    /** Tiles the search radius needs that are not on disk yet. */
-    fun missingTilesFor(location: GeoLocation, settings: HorizonSettings): List<DemTileKey> =
-        cache.partition(tilesFor(location, settings)).second
+    /** Tiles the search radius needs that are not on disk yet; [compact] as a run would ask for them. */
+    fun missingTilesFor(location: GeoLocation, settings: HorizonSettings, compact: Boolean): List<DemTileKey> =
+        cache.missing(
+            DemResolutionPolicy.requests(location.latitude, location.longitude, tilesFor(location, settings), compact),
+        ).map { it.key }
 
     suspend fun importTile(uri: Uri): DemTileImporter.Result = withContext(Dispatchers.IO) {
         importer.import(uri, cache).also { if (it is DemTileImporter.Result.Imported) lastRequest = null }
@@ -717,6 +835,9 @@ class HorizonRepository private constructor(
 
         /** Stands in for "work it out yourself" in the de-duplication key. Not a real radius. */
         private const val AUTO_RANGE_REQUEST = -1
+
+        /** Positions arrive every second; a full tile that could not be had is asked for at most this often. */
+        private const val APPROXIMATE_RETRY_MS = 30_000L
 
         @Volatile
         private var instance: HorizonRepository? = null

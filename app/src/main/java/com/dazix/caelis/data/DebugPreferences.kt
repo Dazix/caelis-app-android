@@ -28,7 +28,18 @@ data class DebugPreferences(
      * screenshots once cut it out of the captures, which broke the sky grid where it had been.
      */
     val screenshotMode: Boolean = false,
+    /**
+     * Fetch terrain from the app's own host (`dem.caelis-app.com`) in smaller files, and distant
+     * terrain in every third post. Offered in a release too: it is what the switch is there to try.
+     */
+    val compactDemTiles: Boolean = false,
 ) {
+    /**
+     * Whether going from [stored] to this changes what the terrain is computed from. The stored
+     * horizons are dropped then, or the comparison the switch exists for would show the old ones.
+     */
+    fun changesDemSource(stored: DebugPreferences): Boolean = compactDemTiles != stored.compactDemTiles
+
     /**
      * Whether the AR screens hide the compass chip. Never in a release, whatever is stored: there
      * the chip is the user's only sign that the overlay may point the wrong way.
@@ -43,6 +54,7 @@ data class DebugPreferences(
             logCompass ||
             disableTiltRecovery ||
             screenshotMode ||
+            compactDemTiles ||
             starTapRadiusDp != DEFAULT_STAR_TAP_RADIUS_DP
 
     companion object {

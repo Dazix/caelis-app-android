@@ -486,7 +486,7 @@
     <string name="horizon_peak_names_desc">Popíše vrcholy, které stojí na skutečném horizontu, jménem a výškou. Vyžaduje skutečný horizont.</string>
 
     <string name="horizon_consent_title">Stáhnout výškopis terénu?</string>
-    <string name="horizon_consent_body">Aby aplikace mohla vykreslit skutečný obzor, potřebuje výšková data pro čtverec mapy, ve kterém právě stojíte. Po povolení se data pro aktuální polohu budou podle potřeby stahovat na pozadí a ukládat pro offline použití; větší stahování (ve výchozím nastavení nad 50 MB) počká na vaše potvrzení. V Nastavení můžete přepnout na stahování jen na vyžádání. Názvy vrcholů (několik kB na dlaždici) se stahují stejně z veřejného repozitáře na GitHubu. Každý požadavek nese jen název této jednostupňové dlaždice — žádné souřadnice, žádné identifikátory, nic o vás — ale server, jako každý, ke kterému se připojíte, vidí vaši IP adresu.\n\nSoubor můžete místo toho naimportovat ručně nebo si to později rozmyslet v Nastavení.</string>
+    <string name="horizon_consent_body">Aby aplikace mohla vykreslit skutečný obzor, potřebuje výšková data pro čtverec mapy, ve kterém právě stojíte. Po povolení se data pro aktuální polohu budou podle potřeby stahovat na pozadí a ukládat pro offline použití; větší stahování (ve výchozím nastavení nad 50 MB) počká na vaše potvrzení. V Nastavení můžete přepnout na stahování jen na vyžádání. Výšková data jdou z Amazon Web Services, nebo když v možnostech ladění zapnete menší dlaždice, z vlastního serveru aplikace u Cloudflare. Ten dostane i požadovanou podrobnost a pozná z ní, které čtverce jsou od vás do zhruba 10 km. Názvy vrcholů (několik kB na dlaždici) se stahují stejně z veřejného repozitáře na GitHubu. Jinak každý požadavek nese jen název této jednostupňové dlaždice — žádné souřadnice, žádné identifikátory, nic o vás — ale server, jako každý, ke kterému se připojíte, vidí vaši IP adresu.\n\nSoubor můžete místo toho naimportovat ručně nebo si to později rozmyslet v Nastavení.</string>
     <string name="horizon_consent_allow">Povolit</string>
     <string name="horizon_consent_never">Nyní ne</string>
 
@@ -545,7 +545,7 @@
     <string name="horizon_notif_failed">Horizont terénu není k dispozici</string>
 
     <string name="horizon_attribution_title">Zdroje dat o terénu a vrcholech</string>
-    <string name="horizon_attribution_body">Výškopis pochází z Tilezen Terrain Tiles v programu AWS Open Data, který kombinuje:\n\n• 3DEP, SRTM a GMTED2010 data courtesy of the U.S. Geological Survey\n• DOC/NOAA/NESDIS/NCEI — National Centers for Environmental Information\n• © Kartverket (CC BY 4.0)\n• Produced using Copernicus data and information funded by the European Union — EU-DEM layers\n• © Commonwealth of Australia (Geoscience Australia) 2017 (CC BY 4.0)\n• Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government\n• Contains information licensed under the Open Government Licence – Canada\n• © Environment Agency copyright and/or database right 2015\n• © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich\n• Source: INEGI, Continental relief, 2016\n\nModel popisuje holý terén: zná kopce, ale ne stromy ani budovy na nich.\n\nNázvy a výšky vrcholů: © přispěvatelé OpenStreetMap, dostupné pod licencí Open Database License (ODbL, openstreetmap.org/copyright), šířeno jako mapové výřezy projektu mapsforge.\n\nPodkladová mapa výběru offline terénu: Natural Earth (volné dílo, naturalearthdata.com).</string>
+    <string name="horizon_attribution_body">Výškopis pochází z Tilezen Terrain Tiles v programu AWS Open Data, který kombinuje:\n\n• 3DEP, SRTM a GMTED2010 data courtesy of the U.S. Geological Survey\n• DOC/NOAA/NESDIS/NCEI — National Centers for Environmental Information\n• © Kartverket (CC BY 4.0)\n• Produced using Copernicus data and information funded by the European Union — EU-DEM layers\n• © Commonwealth of Australia (Geoscience Australia) 2017 (CC BY 4.0)\n• Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government\n• Contains information licensed under the Open Government Licence – Canada\n• © Environment Agency copyright and/or database right 2015 (Open Government Licence v3.0)\n• © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich (CC BY 3.0 AT)\n• Source: INEGI, Continental relief, 2016\n\nMenší dlaždice z dem.caelis-app.com jsou upravená verze těchto dat: překódovaná a zčásti převzorkovaná pro Caelis. Licence: creativecommons.org/licenses/by/4.0, creativecommons.org/licenses/by/3.0/at, nationalarchives.gov.uk/doc/open-government-licence/version/3.\n\nModel popisuje holý terén: zná kopce, ale ne stromy ani budovy na nich.\n\nNázvy a výšky vrcholů: © přispěvatelé OpenStreetMap, dostupné pod licencí Open Database License (ODbL, openstreetmap.org/copyright), šířeno jako mapové výřezy projektu mapsforge.\n\nPodkladová mapa výběru offline terénu: Natural Earth (volné dílo, naturalearthdata.com).</string>
     <string name="sun_ar_max_elevation">Nejvyšší výška</string>
     <string name="sun_ar_current_elevation">Výška</string>
     <string name="sun_ar_current_azimuth">Azimut</string>
@@ -839,6 +839,8 @@
     <string name="settings_debug_night_sky_focus_region_desc">Zobrazí aktivní oblast zaměření a práh zobrazení souhvězdí v noční obloze</string>
     <string name="settings_debug_terrain_metrics">Metriky terénního horizontu</string>
     <string name="settings_debug_terrain_metrics_desc">Zobrazí v reálném čase vzdálenost Auto-Range a počet aktivních DEM dlaždic v AR</string>
+    <string name="settings_debug_compact_dem">Menší dlaždice terénu</string>
+    <string name="settings_debug_compact_dem_desc">Stahuje výšková data v menších souborech z dem.caelis-app.com (vlastní server aplikace u Cloudflare). Co tam není, jde dál z AWS. Přepnutí smaže uložené horizonty.</string>
     <string name="settings_debug_group_compass">Kompas</string>
     <string name="settings_debug_log_compass">Diagnostický log kompasu</string>
     <string name="settings_debug_log_compass_desc">Jednou za sekundu zapisuje do logcatu (CaelisCompass), z čeho se rozhoduje varování kompasu</string>
@@ -852,6 +854,8 @@
     <string name="settings_debug_show_tap_indicator_desc">Po kliknutí na oblohu vykreslí vizuální kružnici znázorňující přesnou oblast detekce a vyhledávání hvězd</string>
     <string name="terrain_debug_auto_range">Auto-Range: %1$s</string>
     <string name="terrain_debug_dem_tiles">DEM dlaždice: %1$d</string>
+    <string name="terrain_debug_run_tiles">Použito: 1″ × %1$d, 3″ × %2$d</string>
+    <string name="terrain_debug_run_source">Staženo: %1$s (Caelis %2$d, AWS %3$d)</string>
 
     <!-- Offline Terrain -->
     <string name="offline_terrain_title">Offline terén</string>

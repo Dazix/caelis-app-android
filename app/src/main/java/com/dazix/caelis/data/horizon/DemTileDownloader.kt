@@ -1,8 +1,12 @@
 package com.dazix.caelis.data.horizon
 
+import com.dazix.caelis.domain.horizon.CompactDemCodec
+import com.dazix.caelis.domain.horizon.DemResolution
 import com.dazix.caelis.domain.horizon.DemTileKey
 import com.dazix.caelis.domain.horizon.HgtTile
+import java.io.FilterInputStream
 import java.io.IOException
+import java.io.InputStream
 import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URL
@@ -11,7 +15,11 @@ import java.util.zip.GZIPInputStream
 /**
  * Fetches one elevation tile, or one tile of named peaks, over HTTPS.
  *
- * ## This is the only file in `app/src/main` that is allowed to touch the network
+ * Elevation has two hosts: Skadi on AWS, which covers the world, and the app's own
+ * `dem.caelis-app.com` (run by the developer on Cloudflare), which has smaller files for a part of it.
+ * [DemTileSource] chooses between them.
+ *
+ * ## One of the two files in `app/src/main` that are allowed to touch the network
  *
  * The app used to declare no `INTERNET` permission at all, and that was an argument worth something:
  * an app holding the accessibility permission could be shown, by the operating system rather than by
@@ -19,10 +27,12 @@ import java.util.zip.GZIPInputStream
  * in the manifest the system will not withhold it and the user cannot revoke it.
  *
  * What replaces that guarantee is deliberately narrow and checkable:
- *  - every socket in the app is opened here, and `NetworkIsolationTest` fails the build if a second
- *    place ever appears;
+ *  - every socket in the app is opened here or in the forecast's `ForecastClient`, and
+ *    `NetworkIsolationTest` fails the build if a third place ever appears;
  *  - nothing is sent but a tile number in a URL path — no identifiers, no coordinates finer than the
- *    1° square, no request body at all;
+ *    1° square, no request body at all. The app's own host is also asked for a resolution, and a full
+ *    tile means "within 10 km of the observer", so the requests of a run together narrow the place
+ *    down near the edge of a square; the consent text and the privacy policy say so;
  *  - [consent] is consulted on every single call, not once at construction, so revoking it in
  *    settings takes effect immediately rather than at the next process start;
  *  - a build made from source with the `INTERNET` line deleted from the manifest still works — the
@@ -34,6 +44,7 @@ open class DemTileDownloader(
     private val consent: suspend () -> Boolean,
     private val baseUrl: String = DEFAULT_BASE_URL,
     private val landmarkBaseUrl: String = DEFAULT_LANDMARK_BASE_URL,
+    private val compactBaseUrl: String = DEFAULT_COMPACT_BASE_URL,
 ) {
 
     /** Thrown instead of connecting when the user has not agreed, or has said no. */
@@ -60,7 +71,63 @@ open class DemTileDownloader(
         if (!consent()) throw NotPermittedException()
 
         val connection = connect("$baseUrl/${key.remotePath}")
+        receive(connection, onProgress) { body ->
+            GZIPInputStream(body, GZIP_BUFFER).use {
+                it.copyTo(BoundedOutputStream(out, HgtTile.MAX_GRID_BYTES), COPY_BUFFER)
+            }
+            out.flush()
+        }
+    }
 
+    /**
+     * Downloads [key] in [resolution] from the app's own host and writes the same plain `.hgt` grid as
+     * [download] would. Every rule of [download] holds here too: consent, the URL, [onProgress].
+     */
+    open suspend fun downloadCompact(
+        key: DemTileKey,
+        resolution: DemResolution,
+        out: OutputStream,
+        onProgress: ((receivedBytes: Long, totalBytes: Long) -> Unit)? = null,
+    ) {
+        if (!consent()) throw NotPermittedException()
+
+        val connection = connect(compactUrl(key, resolution), userAgent = COMPACT_USER_AGENT)
+        receive(connection, onProgress) { body ->
+            CompactDemCodec.decode(body, out, resolution.side)
+            out.flush()
+        }
+    }
+
+    /**
+     * The size of [key] in [resolution] on the app's own host, or null when the host does not have it:
+     * it covers a part of the world, and leaves out tiles it could not make smaller (open sea).
+     *
+     * @return the announced length, or [UNKNOWN_LENGTH] when the server gives none.
+     * @throws ServerException for any status other than 200 and 404.
+     */
+    open suspend fun compactLength(key: DemTileKey, resolution: DemResolution): Long? {
+        if (!consent()) throw NotPermittedException()
+
+        val connection = connect(compactUrl(key, resolution), method = "HEAD", userAgent = COMPACT_USER_AGENT)
+        try {
+            val status = connection.responseCode
+            if (status == HttpURLConnection.HTTP_NOT_FOUND) return null
+            if (status != HttpURLConnection.HTTP_OK) throw ServerException(status)
+            return connection.contentLengthLong.takeIf { it > 0 } ?: UNKNOWN_LENGTH
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun compactUrl(key: DemTileKey, resolution: DemResolution) =
+        "$compactBaseUrl/${resolution.path}/${key.directory}/${key.name}.dem"
+
+    /** Hands the body of a 200 response to [consume], counting the bytes that cross the network. */
+    private fun receive(
+        connection: HttpURLConnection,
+        onProgress: ((receivedBytes: Long, totalBytes: Long) -> Unit)?,
+        consume: (InputStream) -> Unit,
+    ) {
         try {
             val status = connection.responseCode
             if (status != HttpURLConnection.HTTP_OK) throw ServerException(status)
@@ -69,21 +136,18 @@ open class DemTileDownloader(
             var received = 0L
 
             connection.inputStream.use { raw ->
-                val counting = object : java.io.FilterInputStream(raw) {
-                    override fun read(b: ByteArray, off: Int, len: Int): Int {
-                        val n = super.read(b, off, len)
-                        if (n > 0) {
-                            received += n
-                            onProgress?.invoke(received, totalBytes)
-                        }
-                        return n
+                consume(object : FilterInputStream(raw) {
+                    override fun read(): Int = super.read().also { if (it >= 0) count(1) }
+
+                    override fun read(b: ByteArray, off: Int, len: Int): Int =
+                        super.read(b, off, len).also { if (it > 0) count(it) }
+
+                    private fun count(n: Int) {
+                        received += n
+                        onProgress?.invoke(received, totalBytes)
                     }
-                }
-                GZIPInputStream(counting, GZIP_BUFFER).use {
-                    it.copyTo(BoundedOutputStream(out, HgtTile.MAX_GRID_BYTES), COPY_BUFFER)
-                }
+                })
             }
-            out.flush()
             // Done is done even when the length was never announced.
             onProgress?.invoke(received, received)
         } finally {
@@ -155,13 +219,18 @@ open class DemTileDownloader(
         }
     }
 
-    private fun connect(url: String, method: String = "GET"): HttpURLConnection = (URL(url).openConnection() as HttpURLConnection).apply {
+    private fun connect(
+        url: String,
+        method: String = "GET",
+        userAgent: String? = null,
+    ): HttpURLConnection = (URL(url).openConnection() as HttpURLConnection).apply {
         requestMethod = method
         connectTimeout = CONNECT_TIMEOUT_MS
         readTimeout = READ_TIMEOUT_MS
         instanceFollowRedirects = true
         // No cookies, no custom identifying headers: the request carries the tile name and nothing else.
         setRequestProperty("Accept-Encoding", "identity")
+        if (userAgent != null) setRequestProperty("User-Agent", userAgent)
     }
 
     companion object {
@@ -195,6 +264,21 @@ open class DemTileDownloader(
          * Australia, LINZ, INEGI and others) is required and is shown in Settings.
          */
         const val DEFAULT_BASE_URL = "https://s3.amazonaws.com/elevation-tiles-prod"
+
+        /**
+         * The app's own tiles: the same data re-encoded to about half (`1s`) or thinned to every third
+         * post (`3s`), built by `data_pipeline/generate_dem.py`. Cloudflare R2, run by the developer.
+         *
+         * `v1` is the file format. Another format is another path and another constant here, so an
+         * installed app never downloads something it cannot read.
+         */
+        const val DEFAULT_COMPACT_BASE_URL = "https://dem.caelis-app.com/v1"
+
+        /**
+         * Android's default names the phone's model and system version. The developer's own server must
+         * not learn them: the privacy policy lists what it receives, and they are not on the list.
+         */
+        private const val COMPACT_USER_AGENT = "Caelis"
 
         private const val CONNECT_TIMEOUT_MS = 15_000
         private const val READ_TIMEOUT_MS = 30_000

@@ -539,6 +539,7 @@ fun SunArScreen(
             com.dazix.caelis.ui.horizon.TerrainDebugOverlay(
                 effectiveRangeKm = uiState.effectiveRangeKm,
                 activeTileCount = uiState.activeTileCount,
+                runStats = uiState.terrainRunStats,
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(top = 92.dp + hudTopShift, start = 12.dp),

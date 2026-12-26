@@ -124,6 +124,28 @@ Invariants that were bugs once in `domain/horizon/`, `data/horizon/`, `domain/lo
   `filesDir/horizons/` (5.8 kB each) and are what makes the layer work with no signal. Tiles live in
   `cacheDir/dem/` (up to 26 MB each) and Android may reclaim them at any time. Never move a tile into
   `filesDir`, and never make a drawn horizon depend on one still being there.
+- **A 3 arcsecond tile lives in `cacheDir/dem3/`, never in `dem/` or `dem_offline/`.** With compact tiles on
+  (`DebugPreferences.compactDemTiles`), a skyline takes terrain beyond 10 km in every third post
+  (`DemResolutionPolicy`). The offline map counts everything in `cacheDir/dem/` as on the device and a region
+  promotes it into `dem_offline/` for good, where a coarse tile would pass every length check and stand in for
+  the ground under the observer. A coarse tile answers only a coarse request, a full one answers both, and
+  storing the full one deletes the coarse. Offline regions ask for full tiles only.
+- **Without a connection a coarse neighbour stands in for a full one, for the screen only.** Walking within
+  10 km of a tile held only in `dem3/` needs it in full; when it cannot be fetched (`NETWORK`, `METERED`), the
+  coarse one is used (at most 0.26 degrees off) instead of showing no horizon. Never for the observer's own
+  tile, where the error was 5 to 16 degrees. The profile is not stored, by naming either, or the full tile
+  would never be asked for again; `ensureProfile` retries once connected, at most every 30 s.
+- **Where a tile comes from is decided before the download, by `DemTileSource`.** The app's own host
+  (`dem.caelis-app.com`) has a part of the world and leaves out tiles it could not make smaller, so a 404 is a
+  normal answer and means Skadi, which only has full tiles. A coarse request can thus bring a full tile: it is
+  stored under what arrived (`DemTileOffer.resolution`), and its size is what the user is asked about. A host
+  that does not answer is Skadi's too, asked once per run (a 15 s timeout before every tile of a region would
+  be minutes) and never remembered. One that announces a tile and then fails to deliver it (a damaged file)
+  loses the rest of the run to Skadi, through `DownloadGate` again, because Skadi's files are larger; without
+  that every retry met the same file. A refused consent is not a host that is down: it goes straight out.
+- **Switching the tile source drops the stored profiles, after the running ones have ended.**
+  `HorizonRepository.onDemSourceChanged` joins the cancelled jobs before the final clean-up: writing a finished profile is not
+  interrupted by a cancellation, and one landing after the clean-up would be served as the new source's.
 - **A tile is stored atomically or not at all.** `DemTileCache.store` writes to a `.part` file of its
   own per call (`createTempFile`, as `LandmarkTileCache`; a shared `<name>.part` let a download and an
   import of one tile truncate each other) and renames only after the length is checked against

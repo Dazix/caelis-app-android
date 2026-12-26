@@ -2,7 +2,9 @@ package com.dazix.caelis.data.horizon
 
 import android.content.Context
 import android.util.Log
+import com.dazix.caelis.domain.horizon.DemResolution
 import com.dazix.caelis.domain.horizon.DemTileKey
+import com.dazix.caelis.domain.horizon.DemTileRequest
 import com.dazix.caelis.domain.horizon.HgtTile
 import com.dazix.caelis.domain.horizon.OfflineRegion
 import com.dazix.caelis.domain.map.OfflineEstimator
@@ -12,6 +14,8 @@ import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -51,15 +55,16 @@ data class DownloadEstimate(
  * Checks storage layers in order:
  * 1. `filesDir/dem_offline/` -> Skip download if present.
  * 2. `cacheDir/dem/` -> Gracefully promote (move/copy) to `dem_offline/` to save network bandwidth.
- * 3. Network -> Fetch decompressed tile stream via [DemTileDownloader] directly into `dem_offline/`.
+ * 3. Network -> Fetch decompressed tile stream via [DemTileSource] directly into `dem_offline/`.
  */
 class OfflineTerrainDownloader(
     context: Context,
     private val regionRepository: OfflineRegionRepository,
     private val tileCache: DemTileCache,
-    private val downloader: DemTileDownloader,
+    downloader: DemTileDownloader,
     // The user started this download on purpose, so no Wi-Fi-only policy here; consent is still the downloader's.
     private val landmarks: LandmarkSource = LandmarkSource(LandmarkTileCache(context), downloader, mayDownload = { true }),
+    private val source: DemTileSource = DemTileSource(downloader) { false },
 ) {
 
     private val offlineDirectory = File(context.filesDir, OfflineRegionRepository.OFFLINE_DIR_NAME)
@@ -100,20 +105,29 @@ class OfflineTerrainDownloader(
 
     /**
      * The exact compressed download size of the tiles in [tiles] that need the network, from one HEAD
-     * request each (consent is asked per call by [DemTileDownloader.contentLength]). Null when any
+     * request each (consent is asked per call by [DemTileDownloader]). Null when any
      * tile's server gives no length: the caller then shows the average estimate marked "≈" instead of
      * a sum with a hole in it. Errors (no consent, server status, no connection) propagate.
      */
     suspend fun exactLength(tiles: Collection<DemTileKey>): Long? = withContext(Dispatchers.IO) {
         var total = 0L
+        var hostDown = false
         for (key in tiles) {
             if (regionRepository.hasOfflineTile(key) || isCached(key)) continue
-            val length = downloader.contentLength(key)
-            if (length == DemTileDownloader.UNKNOWN_LENGTH) return@withContext null
-            total += length
+            val offer = locate(listOf(key), wantSizes = true, skipHost = hostDown).single()
+            if (offer.provisional) hostDown = true
+            if (offer.bytes == DemTileDownloader.UNKNOWN_LENGTH) return@withContext null
+            total += offer.bytes
         }
         total
     }
+
+    /**
+     * Where [tiles] will come from. Full ones only: an offline region serves an observer standing
+     * anywhere in it, and has to do so with no connection.
+     */
+    private suspend fun locate(tiles: List<DemTileKey>, wantSizes: Boolean, skipHost: Boolean = false): List<DemTileOffer> =
+        source.locate(tiles.map { DemTileRequest(it, DemResolution.FULL) }, wantSizes, skipHost)
 
     /** The tiles in `cacheDir/dem` that are whole enough to promote; a file listing, so off the main thread. */
     fun cachedTileKeys(): Set<DemTileKey> {
@@ -148,6 +162,21 @@ class OfflineTerrainDownloader(
         val totalCount = requiredTiles.size
 
         try {
+            // All at once, so a host that is down is waited for once and not before every tile.
+            val toFetch = requiredTiles.filterNot { regionRepository.hasOfflineTile(it) || isCached(it) }
+            toFetch.firstOrNull()?.let { first ->
+                // Shown as running from here: a request per tile takes seconds, a dead host its timeout.
+                _state.value = OfflineDownloadState.Downloading(
+                    regionName = name,
+                    currentTile = first,
+                    tileIndex = 1,
+                    totalTiles = totalCount,
+                    tileProgress = 0f,
+                    overallProgress = 0f,
+                )
+            }
+            val offers = locate(toFetch, wantSizes = false).associateBy { it.key }
+            var hostDown = offers.values.any { it.provisional }
             requiredTiles.forEachIndexed { index, key ->
                 val tileIndex = index + 1
                 val offlineDestination = regionRepository.fileFor(key)
@@ -184,47 +213,69 @@ class OfflineTerrainDownloader(
                     }
                 }
 
-                // 3. Otherwise download via DemTileDownloader directly to offline directory
+                // 3. Otherwise download directly to offline directory
                 // A name of its own per call, as in DemTileCache: two downloads of overlapping regions
                 // must not write into one `<tile>.part`. This folder is never evicted, so a crash
                 // leftover stays until sweepStaleParts removes it.
-                val tempPart = File.createTempFile("${key.name}-", DemTileCache.PART_SUFFIX, offlineDirectory)
-                try {
-                    _state.value = OfflineDownloadState.Downloading(
-                        regionName = name,
-                        currentTile = key,
-                        tileIndex = tileIndex,
-                        totalTiles = totalCount,
-                        tileProgress = 0f,
-                        overallProgress = (tileIndex - 1).toFloat() / totalCount,
-                    )
+                val context = currentCoroutineContext()
+                suspend fun transfer(offer: DemTileOffer) {
+                    val tempPart = File.createTempFile("${key.name}-", DemTileCache.PART_SUFFIX, offlineDirectory)
+                    try {
+                        _state.value = OfflineDownloadState.Downloading(
+                            regionName = name,
+                            currentTile = key,
+                            tileIndex = tileIndex,
+                            totalTiles = totalCount,
+                            tileProgress = 0f,
+                            overallProgress = (tileIndex - 1).toFloat() / totalCount,
+                        )
 
-                    tempPart.outputStream().use { out ->
-                        downloader.download(key, out) { received, total ->
-                            val tileProgress = DemTileDownloader.fraction(received, total)
-                            val overall = (tileIndex - 1 + tileProgress) / totalCount
-                            _state.value = OfflineDownloadState.Downloading(
-                                regionName = name,
-                                currentTile = key,
-                                tileIndex = tileIndex,
-                                totalTiles = totalCount,
-                                tileProgress = tileProgress,
-                                overallProgress = overall,
-                            )
+                        tempPart.outputStream().use { out ->
+                            source.fetch(offer, out) { received, total ->
+                                // The read blocks; without this a cancelled download runs to the tile's end.
+                                context.ensureActive()
+                                val tileProgress = DemTileDownloader.fraction(received, total)
+                                val overall = (tileIndex - 1 + tileProgress) / totalCount
+                                _state.value = OfflineDownloadState.Downloading(
+                                    regionName = name,
+                                    currentTile = key,
+                                    tileIndex = tileIndex,
+                                    totalTiles = totalCount,
+                                    tileProgress = tileProgress,
+                                    overallProgress = overall,
+                                )
+                            }
                         }
-                    }
 
-                    val length = tempPart.length()
-                    if (length < DemTileCache.MIN_PLAUSIBLE_TILE_BYTES || !HgtTile.isPlausibleGridLength(length)) {
-                        throw IOException("tile ${key.name} came back as $length bytes (corrupted grid)")
-                    }
+                        val length = tempPart.length()
+                        if (length < DemTileCache.MIN_PLAUSIBLE_TILE_BYTES || !HgtTile.isPlausibleGridLength(length)) {
+                            throw IOException("tile ${key.name} came back as $length bytes (corrupted grid)")
+                        }
 
-                    if (offlineDestination.exists()) offlineDestination.delete()
-                    if (!tempPart.renameTo(offlineDestination)) {
-                        throw IOException("cannot rename ${tempPart.name} to ${offlineDestination.name}")
+                        if (offlineDestination.exists()) offlineDestination.delete()
+                        if (!tempPart.renameTo(offlineDestination)) {
+                            throw IOException("cannot rename ${tempPart.name} to ${offlineDestination.name}")
+                        }
+                    } finally {
+                        tempPart.delete()
                     }
-                } finally {
-                    tempPart.delete()
+                }
+
+                // Asked again when the host has gone down since, or when Android reclaimed a tile that
+                // was in the cache a moment ago.
+                val offer = offers[key]?.takeUnless { it.compact && hostDown }
+                    ?: locate(listOf(key), wantSizes = false, skipHost = hostDown).single()
+                try {
+                    transfer(offer)
+                } catch (e: DemTileDownloader.NotPermittedException) {
+                    throw e
+                } catch (e: IOException) {
+                    if (!offer.compact) throw e
+                    // It announced the tile and did not deliver it. Skadi has the same one, and trying
+                    // the host again would end the same way for as long as its file is damaged.
+                    Log.w(TAG, "tile ${key.logName()} failed on the app's host: ${e.logClass}", e.inDebug())
+                    hostDown = true
+                    transfer(locate(listOf(key), wantSizes = false, skipHost = true).single())
                 }
             }
 

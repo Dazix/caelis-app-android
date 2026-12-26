@@ -165,7 +165,12 @@ only after you say yes. There is no analytics of any kind and no request body.
   views. All that is sent is the name of a 1°×1° map square — no coordinates, no identifiers. Elevation
   comes from the Tilezen tiles on AWS; peak names come from the public
   [`Dazix/caelis-landmarks`](https://github.com/Dazix/caelis-landmarks) repository, pinned to the tag `v2`
-  so an installed app only ever downloads a format it can read.
+  so an installed app only ever downloads a format it can read. With **Smaller terrain tiles** on (debug
+  options, off by default, in releases too) elevation is asked for at `dem.caelis-app.com` first, which the
+  developer runs on Cloudflare R2, and at AWS for what is not there or when that host does not answer.
+  That host also learns the resolution, and full detail means "within 10 km of the observer"; its requests
+  carry a fixed `User-Agent`, not the phone's model;
+  see [Regenerating the elevation tiles](#regenerating-the-elevation-tiles).
 - **Forecast**: weather for the Forecast screen. To Open-Meteo (`api.open-meteo.com`) goes the chosen
   saved place's position as entered (four decimals) or, for "My location", the phone's position rounded to 0.1° (about 10 km; the screen asks for approximate location only), the points 30 and 80 km toward sunrise and sunset (rounded to 0.1°; for "My location" computed from the rounded position), six points 7 km around it (rounded to 0.01°) and
   the variable list; to NOAA SWPC (`services.swpc.noaa.gov`, the 3-day Kp forecast) goes nothing about
@@ -461,6 +466,39 @@ python3 data_pipeline/test_generate_basemap.py                                  
 The script pins the Natural Earth zips by SHA-256 and refuses a changed download. The owner capped the map
 at 10 MB of release APK (target about 6 MB): after regenerating, measure the release APK, not the file,
 and when over the cap raise `--tol10` / `--min-pop10` first (see the script's header for the order).
+
+## Regenerating the elevation tiles
+
+`https://dem.caelis-app.com/v1/{1s|3s}/N50/N50E014.dem` serves the Skadi tiles of Europe re-encoded: `1s`
+without loss, at about half the size, `3s` with every third post. The format, and why some tiles are left
+out on purpose, are documented at the top of `data_pipeline/generate_dem.py`; the Kotlin reader is
+`domain/horizon/CompactDemCodec.kt`. **Never change the format under `v1/`**: installed apps read it. A new
+format is a new path and a new constant, and `v1/` stays.
+
+```bash
+python3 -m venv /tmp/dem-venv && /tmp/dem-venv/bin/pip install --require-hashes -r data_pipeline/requirements-dem.txt
+/tmp/dem-venv/bin/python data_pipeline/test_generate_dem.py                                             # encoder tests
+/tmp/dem-venv/bin/python -I data_pipeline/generate_dem.py data_pipeline/cache/dem --bbox=34,-25,71,44   # hours; can be stopped and resumed
+/tmp/dem-venv/bin/python data_pipeline/test_generate_dem.py --write-fixture app/src/test/resources/dem  # for CompactDemCodecTest
+```
+
+Upload with `upload_dem.py`, which runs [rclone](https://rclone.org) (`rclone config`: provider Cloudflare, a
+token limited to the bucket `caelis-dem`; the keys never go into the repository). `r2` is the name given to the
+remote there:
+
+```bash
+/tmp/dem-venv/bin/python data_pipeline/test_upload_dem.py
+/tmp/dem-venv/bin/python data_pipeline/upload_dem.py data_pipeline/cache/dem r2:caelis-dem --dry-run    # only adds up the sizes
+/tmp/dem-venv/bin/python data_pipeline/upload_dem.py data_pipeline/cache/dem r2:caelis-dem              # copies, then compares every checksum
+curl -I https://dem.caelis-app.com/v1/1s/N50/N50E014.dem    # 200, the exact Content-Length, no Content-Encoding
+```
+
+R2 stores 10 GB for free. The script refuses to send anything when the bucket would end up over 9.8 GB
+(`LIMIT_BYTES`), counting what is in it already; leave squares out with `--exclude=south,west,north,east` then
+(the app takes those from AWS). The free tier is per Cloudflare account and the script sees this bucket only.
+
+Cloudflare remembers a 404 for a while: after uploading a tile that was asked for before, purge the cache of
+`dem.caelis-app.com`. Leave access logging of the bucket off; the privacy policy says no log is kept.
 
 ## Testing
 

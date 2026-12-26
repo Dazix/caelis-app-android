@@ -100,6 +100,28 @@ class NetworkIsolationTest {
         }
     }
 
+    /** One method that asks is not enough: with two hosts there are more ways in, and each has to ask. */
+    @Test
+    fun `every method of the tile downloader that connects asks for consent first`() {
+        val text = mainSources()
+            .single { it.invariantPath().endsWith("com/dazix/caelis/data/horizon/DemTileDownloader.kt") }
+            .readText()
+        val methods = Regex("""\n    (?:[a-z]+ )*fun (?:<\w+> )?(\w+)\(""").findAll(text).toList()
+        val connecting = methods.mapIndexedNotNull { i, match ->
+            val end = methods.getOrNull(i + 1)?.range?.first ?: text.length
+            val body = text.substring(match.range.first, end)
+            val name = match.groupValues[1]
+            if (name == "connect" || !body.contains(" connect(")) null else name to body
+        }
+
+        assertTrue("only ${connecting.map { it.first }} found", connecting.size >= 4)
+        for ((name, body) in connecting) {
+            val consent = body.indexOf("if (!consent()) throw NotPermittedException()")
+            assertTrue("$name connects without asking", consent in 0 until body.indexOf(" connect("))
+        }
+        assertEquals("one place opens the connection", 1, Regex("""openConnection\(""").findAll(text).count())
+    }
+
     // ---- The forecast client: what it may send ----
 
     private val forecastClient = "com/dazix/caelis/data/forecast/ForecastClient.kt"
