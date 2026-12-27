@@ -241,9 +241,12 @@ p { margin: 0; text-wrap: pretty; }
    phone, silver rim, black bezel, punch hole and two keys on the right, no logo. The screen is the
    whole capture at its own 1080 x 2340 shape, rendered by design/play-store/render.py with the
    coordinates rewritten, so nothing of the app is cropped. Hole and keys are sized from the
-   phone's width (cqw), which changes from section to section. */
+   phone's width (cqw), which changes from section to section.
+   A phone is its screen plus 20px of rim and bezel, and the screen is 300 or 240 px wide wherever
+   there is room: the widths the images are made in (SITE_WIDTHS in render.py), so nothing is
+   resampled. Another width needs its own images there and its own sizes= in template.html. */
 .phone {
-  position: relative; width: min(300px, 70vw); container-type: inline-size;
+  position: relative; width: min(320px, 70vw); container-type: inline-size;
   padding: 4px; border-radius: var(--radius-phone);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 6%, rgba(0, 0, 0, 0) 94%, rgba(0, 0, 0, 0.25)),
@@ -255,7 +258,7 @@ p { margin: 0; text-wrap: pretty; }
     0 20px 60px -20px rgba(52, 60, 112, 0.7);
 }
 .phone img {
-  display: block; box-sizing: border-box; width: 100%; height: auto; aspect-ratio: 540 / 1170; object-fit: cover;
+  display: block; box-sizing: content-box; width: calc(100% - 12px); height: auto; aspect-ratio: 6 / 13;
   border: 6px solid #050608; border-radius: calc(var(--radius-phone) - 4px); background: #131313;
 }
 .phone::before {
@@ -272,7 +275,7 @@ p { margin: 0; text-wrap: pretty; }
   background: radial-gradient(closest-side, rgba(111, 214, 232, 0.28), transparent);
   filter: blur(30px);
 }
-.phone-small { width: min(270px, 66vw); }
+.phone-small { width: min(260px, 66vw); }
 
 .float-chip {
   position: absolute; display: flex; align-items: center; gap: 10px;
@@ -362,7 +365,7 @@ p { margin: 0; text-wrap: pretty; }
 .feature-alt { background: linear-gradient(180deg, transparent, rgba(255, 138, 61, 0.06) 50%, transparent); }
 
 /* Overlapped by layout, never rotated or scaled: a transformed screenshot is resampled and goes soft. */
-.duo .phone { width: min(250px, 42vw); flex: none; }
+.duo .phone { width: min(260px, 42vw); flex: none; }
 .duo .phone-back { margin: -64px -56px 0 0; opacity: 0.8; }
 .duo .phone-front { margin-top: 64px; z-index: 1; }
 .js .duo.is-visible .phone-back { animation: slide-back 1.1s var(--ease-out) both; }
@@ -426,7 +429,7 @@ p { margin: 0; text-wrap: pretty; }
 
 /* Carousel: the slide in the middle is lit, the others wait in the dark beside it.
    Slides change only opacity and outline, never transform: a scaled screenshot goes soft. */
-.carousel { --slide: clamp(210px, 62vw, 280px); position: relative; isolation: isolate; }
+.carousel { --slide: clamp(210px, 62vw, 320px); position: relative; isolation: isolate; }
 .carousel::before {
   content: ""; position: absolute; left: 50%; top: 0; width: min(900px, 140vw); height: 85%; z-index: -1;
   transform: translateX(-50%); pointer-events: none;

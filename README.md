@@ -28,10 +28,10 @@ planets and constellations over the camera picture.
 No ads, no analytics, no account. Open source under GPL-3.0.
 
 <p align="center">
-  <img src="site/assets/img/time-lapse-en-540.webp" width="200" alt="Time-lapse session over the camera app"/>
-  <img src="site/assets/img/sun-path-en-540.webp" width="200" alt="Sun path over the landscape"/>
-  <img src="site/assets/img/horizon-peaks-en-540.webp" width="200" alt="Real horizon with named peaks"/>
-  <img src="site/assets/img/night-sky-en-540.webp" width="200" alt="Night sky with constellations"/>
+  <img src="site/assets/img/time-lapse-en-600.webp" width="200" alt="Time-lapse session over the camera app"/>
+  <img src="site/assets/img/sun-path-en-600.webp" width="200" alt="Sun path over the landscape"/>
+  <img src="site/assets/img/horizon-peaks-en-600.webp" width="200" alt="Real horizon with named peaks"/>
+  <img src="site/assets/img/night-sky-en-600.webp" width="200" alt="Night sky with constellations"/>
 </p>
 
 ## Features
