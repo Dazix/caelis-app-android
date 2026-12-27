@@ -12,8 +12,8 @@
    same way. The forecast captures lose the status bar.
 2. Headless Chrome renders phone-screenshot.html: ?i=&lang= for the store listing (1080 x 1920,
    into metadata/android/<locale>/images/phoneScreenshots/), ?screen=1 for the bare edited screen
-   (1080 x 2340), saved as site/assets/img/<name>-<lang>-{1080,540}.webp; the website draws its own
-   frame around it in CSS.
+   (1080 x 2340), saved as site/assets/img/<name>-<lang>-<width>.webp in every width of
+   SITE_WIDTHS; the website draws its own frame around it in CSS.
 
 Needs Pillow and Google Chrome (or Chromium); the page loads its fonts from Google Fonts.
 """
@@ -41,6 +41,12 @@ OUTPUTS = [
     (4, '06-ramping', 'ramping'),
     (5, '07-setup', 'setup'),
 ]
+
+# The phones on the website have a screen 300 or 240 CSS px wide (style.css, .phone): these are those
+# two at 1x and 2x, so the browser shows an image pixel for pixel, and the full size for denser phone
+# displays. With 540 as the smallest, an ordinary monitor had the browser shrink it to an odd 286 px,
+# and the small text in the captures came out jagged. All are multiples of 6, for whole heights at 6:13.
+SITE_WIDTHS = (1080, 600, 480, 300, 240)
 
 STATUS_BAR = 120  # rows of the status bar at the top of a forecast capture
 SUN_AR = REPO / 'docs' / 'screenshots' / '09_sun_ar_trajectory.png'
@@ -140,9 +146,10 @@ def main():
             for i, store_name, site_name in OUTPUTS:
                 render(browser, f'i={i}&lang={lang}', (1080, 1920), shot).save(listing / f'{store_name}.png', optimize=True)
                 screen = render(browser, f'i={i}&lang={lang}&screen=1', (1080, 2340), shot)
-                for width in (1080, 540):
-                    img = screen if width == 1080 else screen.resize((540, 1170), Image.LANCZOS)
-                    img.save(REPO / 'site' / 'assets' / 'img' / f'{site_name}-{lang}-{width}.webp', quality=82, method=6)
+                for width in SITE_WIDTHS:
+                    img = screen if width == 1080 else screen.resize((width, width * 13 // 6), Image.LANCZOS)
+                    img.save(REPO / 'site' / 'assets' / 'img' / f'{site_name}-{lang}-{width}.webp',
+                             quality=82 if width == 1080 else 92, method=6)
                 print(f'{lang} {store_name}')
 
 
