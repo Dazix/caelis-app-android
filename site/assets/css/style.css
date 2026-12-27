@@ -248,7 +248,10 @@ p { margin: 0; text-wrap: pretty; }
 .phone {
   position: relative; width: min(320px, 70vw); container-type: inline-size;
   padding: 4px; border-radius: var(--radius-phone);
+  /* The first layer is black under the whole image: where the image meets its own bezel both edges are
+     antialiased, and the silver rim below shone through the round corners as a thin light line. */
   background:
+    linear-gradient(#050608, #050608) content-box,
     linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 6%, rgba(0, 0, 0, 0) 94%, rgba(0, 0, 0, 0.25)),
     linear-gradient(90deg, #7f858e 0%, #f3f4f6 2.2%, #b4b9c1 6%, #d9dce1 30%, #c9cdd3 70%, #b4b9c1 94%, #f6f7f9 97.8%, #7a8089 100%);
   box-shadow:
