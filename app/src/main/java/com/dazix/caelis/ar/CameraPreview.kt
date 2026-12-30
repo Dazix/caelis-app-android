@@ -12,6 +12,7 @@ import androidx.camera.camera2.interop.Camera2Interop
 import androidx.camera.camera2.interop.ExperimentalCamera2Interop
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraControl
+import androidx.camera.core.CameraInfo
 import androidx.camera.core.CameraState
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
@@ -30,6 +31,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
+import com.dazix.caelis.domain.arframe.CameraFocusPolicy
 import com.dazix.caelis.domain.arframe.CameraFrameRatePolicy
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
@@ -161,6 +163,10 @@ fun CameraPreview(
                 // different values for one option in one session conflict.
                 val fpsRange = aeTargetFpsRange(cameraProvider)
                 fpsRange?.let { previewExtender.setCaptureRequestOption(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, it) }
+                // Focus fixed at infinity: continuous AF hunted in fog and haze, and the lens's focus
+                // breathing swelled the photographed skyline under a still overlay (CameraFocusPolicy).
+                val infinityFocus = focusAtInfinity(cameraProvider)
+                if (infinityFocus) previewExtender.focusAtInfinity()
 
                 // Assigned once the camera is bound. The first capture results can arrive before that,
                 // so this stays nullable rather than lateinit: an early frame simply updates the crop
@@ -218,6 +224,7 @@ fun CameraPreview(
                         CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE_OFF,
                     )
                     fpsRange?.let { analysisExtender.setCaptureRequestOption(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, it) }
+                    if (infinityFocus) analysisExtender.focusAtInfinity()
                     analysisBuilder.build()
                 } else {
                     null
@@ -355,16 +362,34 @@ private fun surfaceRotation(rotation: Int): Int = when (rotation) {
  */
 @androidx.annotation.OptIn(ExperimentalCamera2Interop::class)
 private fun aeTargetFpsRange(provider: ProcessCameraProvider): Range<Int>? {
-    val info = try {
-        CameraSelector.DEFAULT_BACK_CAMERA.filter(provider.availableCameraInfos).firstOrNull()
-    } catch (_: IllegalArgumentException) {
-        null
-    } ?: return null
+    val info = backCameraInfo(provider) ?: return null
     val offered = Camera2CameraInfo.from(info)
         .getCameraCharacteristic(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES)
         ?.map { CameraFrameRatePolicy.FpsRange(it.lower, it.upper) }
         ?: return null
     return CameraFrameRatePolicy.choose(offered)?.let { Range(it.lower, it.upper) }
+}
+
+/** Whether the back camera's focus is fixed at infinity ([CameraFocusPolicy]); false when it cannot be asked. */
+@androidx.annotation.OptIn(ExperimentalCamera2Interop::class)
+private fun focusAtInfinity(provider: ProcessCameraProvider): Boolean {
+    val info = backCameraInfo(provider) ?: return false
+    return CameraFocusPolicy.lockAtInfinity(
+        Camera2CameraInfo.from(info).getCameraCharacteristic(CameraCharacteristics.LENS_INFO_MINIMUM_FOCUS_DISTANCE),
+    )
+}
+
+/** Sets manual focus at infinity on a use case's builder. */
+@androidx.annotation.OptIn(ExperimentalCamera2Interop::class)
+private fun <T> Camera2Interop.Extender<T>.focusAtInfinity() {
+    setCaptureRequestOption(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_OFF)
+    setCaptureRequestOption(CaptureRequest.LENS_FOCUS_DISTANCE, CameraFocusPolicy.INFINITY_DIOPTERS)
+}
+
+private fun backCameraInfo(provider: ProcessCameraProvider): CameraInfo? = try {
+    CameraSelector.DEFAULT_BACK_CAMERA.filter(provider.availableCameraInfos).firstOrNull()
+} catch (_: IllegalArgumentException) {
+    null
 }
 
 /** What this composable has bound, so that leaving the screen can unbind exactly that. Main thread only. */

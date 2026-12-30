@@ -14,6 +14,7 @@ import com.dazix.caelis.domain.arframe.CompassEvidence
 import com.dazix.caelis.domain.arframe.GameVectorSettle
 import com.dazix.caelis.domain.arframe.HeadingLock
 import com.dazix.caelis.domain.arframe.HeadingState
+import com.dazix.caelis.domain.arframe.PsiHistory
 import com.dazix.caelis.domain.arframe.RollEase
 import com.dazix.caelis.domain.arframe.TiltRecovery
 import com.dazix.caelis.domain.arframe.YawOffset
@@ -115,6 +116,13 @@ class OrientationTracker(private val context: Context) : SensorEventListener {
     /** [HeadingLock.correctionDegrees], folded into the world-Z term next to the declination. */
     @Volatile
     private var headingOffsetDeg = 0f
+
+    /**
+     * ψ by instant, so a pose drawn at a camera image's instant gets the lock's correction from that
+     * instant too ([northCorrectionDegAt]); with the newest one the overlay twitched sideways with
+     * every step of the magnetometer fusion after an alignment.
+     */
+    private val psiHistory = PsiHistory()
 
     /**
      * The part of a hand alignment the ±[MAX_CALIBRATION_AZIMUTH] calibration cannot hold
@@ -281,7 +289,7 @@ class OrientationTracker(private val context: Context) : SensorEventListener {
      * @return true if interpolated from bracketing sensor events; false if falling back to live matrix.
      */
     fun getSynchronizedMatrix(timestampNs: Long, outMatrix16: FloatArray): Boolean =
-        synchronizedMatrix(timestampNs, outMatrix16, northCorrectionDeg(), calibrationAzimuthOffsetDeg, calibrationPitchOffsetDeg)
+        synchronizedMatrix(timestampNs, outMatrix16, northCorrectionDegAt(timestampNs), calibrationAzimuthOffsetDeg, calibrationPitchOffsetDeg)
 
     /**
      * The same pose as [getSynchronizedMatrix] but without the standing calibration: declination,
@@ -297,7 +305,7 @@ class OrientationTracker(private val context: Context) : SensorEventListener {
      * past its newest (one sample period or so at 200 Hz).
      */
     fun getReferenceMatrix(timestampNs: Long, outMatrix16: FloatArray): Boolean =
-        referenceMatrix(timestampNs, outMatrix16, northCorrectionDeg())
+        referenceMatrix(timestampNs, outMatrix16, northCorrectionDegAt(timestampNs))
 
     /**
      * [getReferenceMatrix] without the coarse heading correction either: the north the sensors
@@ -308,7 +316,7 @@ class OrientationTracker(private val context: Context) : SensorEventListener {
      * outlier for 30 samples and only then restart the estimate.
      */
     fun getCompassReferenceMatrix(timestampNs: Long, outMatrix16: FloatArray): Boolean =
-        referenceMatrix(timestampNs, outMatrix16, northCorrectionDeg() - coarseHeadingOffsetDeg)
+        referenceMatrix(timestampNs, outMatrix16, northCorrectionDegAt(timestampNs) - coarseHeadingOffsetDeg)
 
     private fun referenceMatrix(timestampNs: Long, outMatrix16: FloatArray, northDeg: Float): Boolean {
         require(outMatrix16.size >= 16) { "outMatrix16 must have at least 16 elements" }
@@ -623,6 +631,7 @@ class OrientationTracker(private val context: Context) : SensorEventListener {
         hasTiltPose = false
         latestRateRadS = Double.POSITIVE_INFINITY
         headingOffsetDeg = 0f
+        psiHistory.clear()
         coarseHeadingOffsetDeg = 0f
         headingUncertaintyDeg = Float.NaN
         hasGameSample = false
@@ -831,6 +840,7 @@ class OrientationTracker(private val context: Context) : SensorEventListener {
             val psi = YawOffset.extractDegrees(compassMatrix, gameMatrix)
             headingLock.addCompass(psi, settled)
             headingOffsetDeg = headingLock.correctionDegrees()
+            psiHistory.add(latestCompassTimestampNs, psi)
             // The back camera's direction in the game vector's frame (-Z of the device): the phone's
             // own turning, with no magnetometer in it, against which ψ is compared.
             val east = -gameMatrix[2]
@@ -880,6 +890,16 @@ class OrientationTracker(private val context: Context) : SensorEventListener {
 
     /** Everything that turns the rotation vector's north into true north, except the calibration. */
     private fun northCorrectionDeg(): Float = magneticDeclinationDeg + headingOffsetDeg + coarseHeadingOffsetDeg
+
+    /**
+     * [northCorrectionDeg] for a pose from [timestampNs]: the lock's correction with ψ from that
+     * instant ([PsiHistory]), not the newest. The rest (declination, the coarse correction) are not
+     * sensor readings and are taken as they are now.
+     */
+    private fun northCorrectionDegAt(timestampNs: Long): Float {
+        val lockDeg = if (dualMode) headingLock.correctionDegreesAt(psiHistory.at(timestampNs)) else headingOffsetDeg
+        return magneticDeclinationDeg + lockDeg + coarseHeadingOffsetDeg
+    }
 
     private fun readQuaternion(values: FloatArray, out: FloatArray) {
         out[0] = values[0]

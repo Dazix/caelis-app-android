@@ -90,6 +90,17 @@ class HeadingLock {
     /** Degrees to add to the rotation vector's heading; zero until the lock holds. */
     fun correctionDegrees(): Float = if (isHolding) wrap(lockedPsi - latestPsi) else 0f
 
+    /**
+     * The correction for a pose from the instant ψ was [psiAtPoseDegrees] ([PsiHistory]): a pose
+     * taken earlier than the newest sample must be corrected with ψ from its own instant, or every
+     * change of ψ in between shows as a sideways twitch. NaN (no history) falls back to the newest.
+     */
+    fun correctionDegreesAt(psiAtPoseDegrees: Float): Float = when {
+        !isHolding -> 0f
+        psiAtPoseDegrees.isNaN() -> correctionDegrees()
+        else -> wrap(lockedPsi - psiAtPoseDegrees)
+    }
+
     /** Back to the compass: an explicit calibration reset, or a new session. */
     fun reset() {
         isLocked = false

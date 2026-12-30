@@ -29,6 +29,15 @@ import kotlin.math.abs
  * ([com.dazix.caelis.domain.arframe.TiltRecovery]) and the frame is sharp; a result for a frame
  * from before a later swing is dropped.
  *
+ * One fit is not trusted on its own. Found on the device (Ještěd, a sea of fog with two hilltops
+ * standing out of it): the photographed skyline was the fog's flat top, the terrain under it had just
+ * enough relief to pass the matcher, and the fit's minimum was a broad, shallow valley whose bottom
+ * wandered by a degree or two from frame to frame. Every answer was within [maxStepDegrees], so each
+ * check glided the whole overlay and its labels a little one way and then back. Now a step is taken
+ * only when a second fit [confirmMs] later says the same within [agreeDegrees] (and then their mean),
+ * and two steps in opposite directions with no swing between them mean the fit is wandering, not the heading, so
+ * refining stops until the next alignment.
+ *
  * Pure and clock-free (the caller passes `nowMs` and a swing counter), so every transition is a JVM
  * test. Degrees throughout.
  */
@@ -38,6 +47,8 @@ class HeadingRefinePolicy(
     private val periodMs: Long = PERIOD_MS,
     private val maxStepDegrees: Double = MAX_STEP_DEGREES,
     private val minStepDegrees: Double = MIN_STEP_DEGREES,
+    private val confirmMs: Long = CONFIRM_MS,
+    private val agreeDegrees: Double = AGREE_DEGREES,
 ) {
 
     enum class Decision { WAIT, MEASURE_BASELINE, REFINE }
@@ -58,6 +69,18 @@ class HeadingRefinePolicy(
     private var lastFailureMs = Long.MIN_VALUE
     private var inFlight = false
 
+    /** A first fit's step waiting for a second one to confirm it; null when none waits. */
+    var pendingStepDegrees: Double? = null
+        private set
+
+    /** The sign of the last step taken, 0 when none since the alignment. */
+    private var lastStepSign = 0
+    private var swingSinceStep = false
+
+    /** Two opposite steps without a swing between them: the fit wanders, nothing is refined. */
+    var suspended: Boolean = false
+        private set
+
     /**
      * @param ready a profile is drawn, a frame can be grabbed, the sensors own the pose and nothing
      *   else is fitting.
@@ -71,12 +94,16 @@ class HeadingRefinePolicy(
             lastSwingMs = nowMs
             // Measured now, the baseline would contain the jump it is there to take out.
             if (awaitingBaseline) awaitingBaseline = false else swingSinceCheck = true
+            // A step measured before the swing is not confirmed by one measured after it.
+            pendingStepDegrees = null
+            swingSinceStep = true
         }
         if (inFlight || !ready || !still || !headingHeld) return Decision.WAIT
         if (lastSwingMs != Long.MIN_VALUE && nowMs - lastSwingMs < settleMs) return Decision.WAIT
         if (lastFailureMs != Long.MIN_VALUE && nowMs - lastFailureMs < retryMs) return Decision.WAIT
         if (awaitingBaseline) return Decision.MEASURE_BASELINE
-        if (!hasBaseline) return Decision.WAIT
+        if (!hasBaseline || suspended) return Decision.WAIT
+        if (pendingStepDegrees != null) return if (nowMs - lastCheckMs >= confirmMs) Decision.REFINE else Decision.WAIT
         if (swingSinceCheck || lastCheckMs == Long.MIN_VALUE || nowMs - lastCheckMs >= periodMs) return Decision.REFINE
         return Decision.WAIT
     }
@@ -137,22 +164,44 @@ class HeadingRefinePolicy(
     /**
      * A refine attempt's answer. Returns the azimuth step to add to the calibration, 0.0 when the
      * heading is still right, or null when nothing is to be done (a refusal, a step too large to be
-     * a swing's jump, or a frame from before a later swing).
+     * a swing's jump, a frame from before a later swing, a first fit waiting for its confirmation, a
+     * second one that disagrees, or a step back against the last one).
      */
     fun onRefine(nowMs: Long, fitAzimuthDegrees: Double?, calibrationDegrees: Double): Double? {
         if (!inFlight) return null
         inFlight = false
-        if (!hasBaseline || countAtStart != knownSwingCount) return null
+        if (!hasBaseline || suspended || countAtStart != knownSwingCount) return null
         val step = fitAzimuthDegrees?.let { wrap(it - baselineDegrees - calibrationDegrees) }
         if (step == null || abs(step) > maxStepDegrees) {
             lastFailureMs = nowMs
+            pendingStepDegrees = null
             // A refused periodic check waits for the next period; only a swing's is retried sooner.
             if (!swingSinceCheck) lastCheckMs = nowMs
             return null
         }
         lastCheckMs = nowMs
         swingSinceCheck = false
-        return if (abs(step) < minStepDegrees) 0.0 else step
+        if (abs(step) < minStepDegrees) {
+            pendingStepDegrees = null
+            return 0.0
+        }
+        val pending = pendingStepDegrees
+        if (pending == null) {
+            pendingStepDegrees = step
+            return null
+        }
+        pendingStepDegrees = null
+        // Disagreeing fits wait for the next period (or swing), not for a third opinion now.
+        if (abs(step - pending) > agreeDegrees) return null
+        val taken = (step + pending) / 2.0
+        val sign = if (taken > 0.0) 1 else -1
+        if (lastStepSign != 0 && sign != lastStepSign && !swingSinceStep) {
+            suspended = true
+            return null
+        }
+        lastStepSign = sign
+        swingSinceStep = false
+        return taken
     }
 
     /** A calibration reset or a new session: nothing to refine until the next alignment. */
@@ -165,6 +214,10 @@ class HeadingRefinePolicy(
         lastCheckMs = Long.MIN_VALUE
         lastFailureMs = Long.MIN_VALUE
         inFlight = false
+        pendingStepDegrees = null
+        lastStepSign = 0
+        swingSinceStep = false
+        suspended = false
     }
 
     companion object {
@@ -182,6 +235,12 @@ class HeadingRefinePolicy(
 
         /** Below this a fit-to-fit difference is noise, and a step would make a steady view tick. */
         const val MIN_STEP_DEGREES = 0.2
+
+        /** The second fit of a pair: a few frames later, still before the user looks elsewhere. */
+        const val CONFIRM_MS = 1_000L
+
+        /** On a clear ridge two fits agree within a tenth; over a sea of fog they were degrees apart. */
+        const val AGREE_DEGREES = 0.3
 
         private fun wrap(deg: Double): Double {
             var a = deg % 360.0
